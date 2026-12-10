@@ -1,0 +1,34 @@
+name: Project checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'project.godot'
+      - 'scripts/**'
+      - 'scenes/**'
+      - 'resources/**'
+      - 'tests/**'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    paths:
+      - 'project.godot'
+      - 'scripts/**'
+      - 'scenes/**'
+      - 'resources/**'
+      - 'tests/**'
+      - '.github/workflows/ci.yml'
+
+jobs:
+  godot-project-check:
+    name: Godot project check
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.7.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import and parse project
+        run: godot --headless --path . --editor --quit
+      - name: Headless startup
+        run: timeout 10s godot --headless --path . --quit-after 3
+      - name: P0 smoke test
+        run: godot --headless --path . --script res://tests/project_smoke.gd

@@ -1,0 +1,115 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/laboratory.gd" id="1_core"]
+[ext_resource type="Script" path="res://scripts/player/laboratory_player.gd" id="2_player"]
+[ext_resource type="Script" path="res://scripts/physics/laboratory_body.gd" id="3_body"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_world"]
+size = Vector2(1280, 40)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape_player"]
+radius = 18.0
+height = 50.0
+
+[sub_resource type="CircleShape2D" id="CircleShape_body"]
+radius = 16.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_platform"]
+size = Vector2(310, 20)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
+bg_color = Color(0.0901961, 0.129412, 0.168627, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.396078, 0.854902, 0.8, 0.4)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+
+[node name="MotionLaboratory" type="Node2D"]
+script = ExtResource("1_core")
+
+[node name="WorldFloor" type="StaticBody2D" parent="."]
+position = Vector2(640, 620)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldFloor"]
+shape = SubResource("RectangleShape_world")
+
+[node name="Platform" type="StaticBody2D" parent="."]
+position = Vector2(640, 470)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform"]
+shape = SubResource("RectangleShape_platform")
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(340, 540)
+script = ExtResource("2_player")
+collision_layer = 2
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+shape = SubResource("CapsuleShape_player")
+
+[node name="MassA" type="RigidBody2D" parent="."]
+position = Vector2(690, 530)
+mass = 1.0
+collision_layer = 4
+collision_mask = 5
+script = ExtResource("3_body")
+label_text = "MASS 1"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MassA"]
+shape = SubResource("CircleShape_body")
+
+[node name="MassB" type="RigidBody2D" parent="."]
+position = Vector2(770, 350)
+mass = 2.5
+collision_layer = 4
+collision_mask = 5
+script = ExtResource("3_body")
+body_tint = Color(0.396078, 0.854902, 0.8, 1)
+label_text = "MASS 2.5"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MassB"]
+shape = SubResource("CircleShape_body")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Status" type="Label" parent="Interface"]
+offset_left = 72.0
+offset_top = 232.0
+offset_right = 650.0
+offset_bottom = 310.0
+theme_override_colors/font_color = Color(0.870588, 0.898039, 0.87451, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.35)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 16
+
+[node name="InfoPanel" type="PanelContainer" parent="Interface"]
+offset_left = 888.0
+offset_top = 232.0
+offset_right = 1208.0
+offset_bottom = 352.0
+theme_override_styles/panel = SubResource("StyleBox_panel")
+
+[node name="Text" type="Label" parent="Interface/InfoPanel"]
+theme_override_colors/font_color = Color(0.396078, 0.854902, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "VECTOR SYSTEM\nImpulse     READY\nRedirect    LOCK TARGET\nEnergy      100 / 100"
+
+[node name="Footer" type="Label" parent="Interface"]
+offset_left = 72.0
+offset_top = 650.0
+offset_right = 1208.0
+offset_bottom = 680.0
+theme_override_colors/font_color = Color(0.341176, 0.403922, 0.45098, 1)
+theme_override_font_sizes/font_size = 12
+text = "MOTION LABORATORY  /  PROTOTYPE 0.1  /  PHYSICS SIMULATION ACTIVE"

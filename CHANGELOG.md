@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.1.0-dev - 2026-12-11
+
+### 新增
+
+- 初始化 Vector Shift 独立 Godot 工程。
+- 创建 Motion Laboratory 空白物理实验室场景。
+- 加入维护机器人基础移动、跳跃和闪避入口。
+- 加入两个可观察的 RigidBody2D 实验物。
+- 加入项目设计、技术、开发路线、IP 和第三方资源规范。
+- 加入 GitHub Actions 工程检查工作流。

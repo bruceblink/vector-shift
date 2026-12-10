@@ -1,0 +1,21 @@
+# Vector Shift 技术设计
+
+## 命名规则
+
+Vector System（矢量系统）只计算目标选择、锁定状态、运动改变请求和能量成本。Physics System（物理系统）只执行刚体和角色的物理行为。Combat System（战斗系统）只接收物理碰撞结果并产生伤害和战斗事件。World 场景负责房间节点和环境机关。UI 负责向玩家显示目标、方向和能量状态。
+
+## 当前架构
+
+Godot 原生 Node2D、CharacterBody2D、RigidBody2D、StaticBody2D、CanvasLayer、场景和 GDScript 组成初始工程。`scenes/laboratory/motion_laboratory.tscn` 是当前入口。`scripts/core/laboratory.gd` 负责实验室背景和提示。`scripts/player/laboratory_player.gd` 负责玩家移动、跳跃和闪避。`scripts/physics/laboratory_body.gd` 负责实验刚体的可视化和碰撞监听准备。
+
+## 物理边界
+
+物理更新使用 Godot 2D 默认固定物理步长，每秒 60 次。移动对象必须使用质量、速度和冲量计算。跨平台逐帧确定性不属于产品要求，测试检查结果范围和规则约束。目标锁定不冻结对象。后续 Vector System 只能通过刚体 API 改变速度或施加冲量，不能直接替代 Physics System 的位置积分。
+
+## 事件边界
+
+后续实现通过信号传递 `target_locked`、`target_released`、`impulse_applied`、`redirect_applied`、`control_energy_changed` 和 `collision_resolved`。事件应携带目标实例、速度、质量、成本和结果状态。不得记录凭据或私密数据。
+
+## 失败处理
+
+目标失效、超出距离、质量超限、能量不足和静止目标缺少先行冲击时，操作请求必须拒绝并提供 UI 反馈。物理对象删除时应清理锁定引用。场景切换时应停止输入和释放临时预览。
