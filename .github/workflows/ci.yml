@@ -32,3 +32,5 @@ jobs:
         run: timeout 10s godot --headless --path . --quit-after 3
       - name: P0 smoke test
         run: godot --headless --path . --script res://tests/project_smoke.gd
+      - name: P1 vector system smoke test
+        run: godot --headless --path . --script res://tests/vector_system_smoke.gd

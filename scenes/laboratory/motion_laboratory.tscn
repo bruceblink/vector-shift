@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/core/laboratory.gd" id="1_core"]
 [ext_resource type="Script" path="res://scripts/player/laboratory_player.gd" id="2_player"]
 [ext_resource type="Script" path="res://scripts/physics/laboratory_body.gd" id="3_body"]
+[ext_resource type="Script" path="res://scripts/vector/vector_system.gd" id="4_vector"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape_world"]
 size = Vector2(1280, 40)
@@ -79,6 +80,9 @@ label_text = "MASS 2.5"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MassB"]
 shape = SubResource("CircleShape_body")
+
+[node name="VectorSystem" type="Node2D" parent="."]
+script = ExtResource("4_vector")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 

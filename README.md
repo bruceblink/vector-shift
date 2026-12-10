@@ -43,7 +43,7 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - [x] Godot 4.7.2 空白物理实验室场景
 - [x] 玩家基础移动、跳跃和闪避入口
 - [x] 两个可观察的刚体实验物
-- [ ] P1 Vector System
+- [x] P1 Vector System 第一段目标选择、冲击、折轨和限制
 - [ ] P2 Combat System
 - [ ] P3 装备构筑
 - [ ] P4 原型验收
