@@ -3,6 +3,7 @@ extends RigidBody2D
 
 signal damage_taken(amount: float, remaining_health: float)
 signal destroyed
+signal collision_detected(other: RigidBody2D, relative_speed: float)
 
 @export var max_health := 40.0
 @export var impact_threshold := 100.0
@@ -23,6 +24,7 @@ func _on_body_entered(body: Node) -> void:
 	if other_body == null:
 		return
 	var relative_speed := linear_velocity.distance_to(other_body.linear_velocity)
+	collision_detected.emit(other_body, relative_speed)
 	resolve_impact(relative_speed)
 
 func resolve_impact(relative_speed: float) -> void:

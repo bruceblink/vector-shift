@@ -12,3 +12,4 @@
 - 加入 GitHub Actions 工程检查工作流。
 - 加入 Vector System 第一段实现，支持目标选择、冲击、折轨和操控限制。
 - 加入 Combat System 第一段实现，支持碰撞伤害、基础敌人生命值和战斗事件反馈。
+- 加入 Rechain 连锁碰撞事件和速度阈值检查。
