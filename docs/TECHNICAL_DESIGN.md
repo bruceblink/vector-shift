@@ -6,7 +6,7 @@ Vector System（矢量系统）只计算目标选择、锁定状态、运动改�
 
 ## 当前架构
 
-Godot 原生 Node2D、CharacterBody2D、RigidBody2D、StaticBody2D、CanvasLayer、场景和 GDScript 组成初始工程。`scenes/laboratory/motion_laboratory.tscn` 是当前入口。`scripts/core/laboratory.gd` 负责实验室背景和提示。`scripts/player/laboratory_player.gd` 负责玩家移动、跳跃和闪避。`scripts/physics/laboratory_body.gd` 负责实验刚体的可视化和碰撞监听准备。`scripts/vector/vector_system.gd` 负责目标点查询、Impulse、Redirect、能量成本和操控限制。
+Godot 原生 Node2D、CharacterBody2D、RigidBody2D、StaticBody2D、CanvasLayer、场景和 GDScript 组成初始工程。`scenes/laboratory/motion_laboratory.tscn` 是当前入口。`scripts/core/laboratory.gd` 负责实验室背景和提示。`scripts/player/laboratory_player.gd` 负责玩家移动、跳跃和闪避。`scripts/physics/laboratory_body.gd` 负责实验刚体的可视化和碰撞监听准备。`scripts/vector/vector_system.gd` 负责目标点查询、Impulse、Redirect、能量成本和操控限制。`scripts/enemies/kinetic_enemy.gd` 负责基础敌人的碰撞伤害和生命值。`scripts/combat/combat_system.gd` 接收敌人事件并显示战斗反馈。
 
 ## 物理边界
 

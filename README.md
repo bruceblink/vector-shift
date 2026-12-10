@@ -44,7 +44,7 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - [x] 玩家基础移动、跳跃和闪避入口
 - [x] 两个可观察的刚体实验物
 - [x] P1 Vector System 第一段目标选择、冲击、折轨和限制
-- [ ] P2 Combat System
+- [x] P2 Combat System 第一段碰撞伤害与基础敌人
 - [ ] P3 装备构筑
 - [ ] P4 原型验收
 

@@ -1,9 +1,11 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/laboratory.gd" id="1_core"]
 [ext_resource type="Script" path="res://scripts/player/laboratory_player.gd" id="2_player"]
 [ext_resource type="Script" path="res://scripts/physics/laboratory_body.gd" id="3_body"]
 [ext_resource type="Script" path="res://scripts/vector/vector_system.gd" id="4_vector"]
+[ext_resource type="Script" path="res://scripts/enemies/kinetic_enemy.gd" id="5_enemy"]
+[ext_resource type="Script" path="res://scripts/combat/combat_system.gd" id="6_combat"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape_world"]
 size = Vector2(1280, 40)
@@ -17,6 +19,9 @@ radius = 16.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape_platform"]
 size = Vector2(310, 20)
+
+[sub_resource type="CircleShape2D" id="CircleShape_enemy"]
+radius = 18.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
 bg_color = Color(0.0901961, 0.129412, 0.168627, 0.88)
@@ -53,7 +58,7 @@ shape = SubResource("RectangleShape_platform")
 position = Vector2(340, 540)
 script = ExtResource("2_player")
 collision_layer = 2
-collision_mask = 1
+collision_mask = 9
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
 shape = SubResource("CapsuleShape_player")
@@ -62,7 +67,7 @@ shape = SubResource("CapsuleShape_player")
 position = Vector2(690, 530)
 mass = 1.0
 collision_layer = 4
-collision_mask = 5
+collision_mask = 13
 script = ExtResource("3_body")
 label_text = "MASS 1"
 
@@ -73,7 +78,7 @@ shape = SubResource("CircleShape_body")
 position = Vector2(770, 350)
 mass = 2.5
 collision_layer = 4
-collision_mask = 5
+collision_mask = 13
 script = ExtResource("3_body")
 body_tint = Color(0.396078, 0.854902, 0.8, 1)
 label_text = "MASS 2.5"
@@ -83,6 +88,34 @@ shape = SubResource("CircleShape_body")
 
 [node name="VectorSystem" type="Node2D" parent="."]
 script = ExtResource("4_vector")
+
+[node name="EnemyA" type="RigidBody2D" parent="."]
+position = Vector2(930, 530)
+mass = 1.2
+collision_layer = 8
+collision_mask = 7
+groups = ["vector_enemies"]
+script = ExtResource("5_enemy")
+enemy_label = "DRONE A"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyA"]
+shape = SubResource("CircleShape_enemy")
+
+[node name="EnemyB" type="RigidBody2D" parent="."]
+position = Vector2(1040, 270)
+mass = 0.8
+collision_layer = 8
+collision_mask = 7
+groups = ["vector_enemies"]
+script = ExtResource("5_enemy")
+enemy_label = "DRONE B"
+max_health = 28.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyB"]
+shape = SubResource("CircleShape_enemy")
+
+[node name="CombatSystem" type="Node" parent="."]
+script = ExtResource("6_combat")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 
@@ -108,6 +141,14 @@ theme_override_styles/panel = SubResource("StyleBox_panel")
 theme_override_colors/font_color = Color(0.396078, 0.854902, 0.8, 1)
 theme_override_font_sizes/font_size = 14
 text = "VECTOR SYSTEM\nImpulse     READY\nRedirect    LOCK TARGET\nEnergy      100 / 100"
+
+[node name="CombatLog" type="Label" parent="Interface"]
+offset_left = 72.0
+offset_top = 370.0
+offset_right = 700.0
+offset_bottom = 400.0
+theme_override_colors/font_color = Color(0.85098, 0.454902, 0.439216, 1)
+theme_override_font_sizes/font_size = 13
 
 [node name="Footer" type="Label" parent="Interface"]
 offset_left = 72.0
