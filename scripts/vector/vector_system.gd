@@ -99,7 +99,7 @@ func _complete_redirect() -> void:
 
 func _update_interface() -> void:
 	status_label.text = "MOTION LABORATORY  /  P1\nA / D 移动    Space 跳跃    Shift 闪避\n左键 冲击    右键锁定并移动鼠标    松开右键折轨\n状态  " + feedback
-	info_label.text = "VECTOR SYSTEM\nImpulse     READY\nRedirect    " + feedback + "\nEnergy      %d / %d\nRange       %d px    Mass <= %.1f" % [roundi(control_energy), roundi(MAX_ENERGY), roundi(MAX_DISTANCE), MAX_MASS]
+	info_label.text = "VECTOR SYSTEM\nImpulse     READY\nRedirect    " + feedback + "\nEnergy      %d / %d\nHull        %d / 100\nRange       %d px    Mass <= %.1f" % [roundi(control_energy), roundi(MAX_ENERGY), roundi(player.health), roundi(MAX_DISTANCE), MAX_MASS]
 
 func _draw() -> void:
 	if locked_target == null:

@@ -21,9 +21,14 @@ func _ready() -> void:
 
 func _on_body_entered(body: Node) -> void:
 	var other_body := body as RigidBody2D
+	var relative_speed := linear_velocity.length()
+	if other_body != null:
+		relative_speed = linear_velocity.distance_to(other_body.linear_velocity)
+	if body.has_method("apply_damage"):
+		var player_damage: float = maxf(0.0, (relative_speed - impact_threshold) * 0.08)
+		body.apply_damage(player_damage)
 	if other_body == null:
 		return
-	var relative_speed := linear_velocity.distance_to(other_body.linear_velocity)
 	collision_detected.emit(other_body, relative_speed)
 	resolve_impact(relative_speed)
 
