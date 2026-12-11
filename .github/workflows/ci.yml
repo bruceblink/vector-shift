@@ -40,3 +40,5 @@ jobs:
         run: godot --headless --path . --script res://tests/chain_collision_smoke.gd
       - name: P2 player health smoke test
         run: godot --headless --path . --script res://tests/player_health_smoke.gd
+      - name: P2 hazard zone smoke test
+        run: godot --headless --path . --script res://tests/hazard_zone_smoke.gd

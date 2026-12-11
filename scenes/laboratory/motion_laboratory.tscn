@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/laboratory.gd" id="1_core"]
 [ext_resource type="Script" path="res://scripts/player/laboratory_player.gd" id="2_player"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/vector/vector_system.gd" id="4_vector"]
 [ext_resource type="Script" path="res://scripts/enemies/kinetic_enemy.gd" id="5_enemy"]
 [ext_resource type="Script" path="res://scripts/combat/combat_system.gd" id="6_combat"]
+[ext_resource type="Script" path="res://scripts/world/hazard_zone.gd" id="7_hazard"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape_world"]
 size = Vector2(1280, 40)
@@ -22,6 +23,9 @@ size = Vector2(310, 20)
 
 [sub_resource type="CircleShape2D" id="CircleShape_enemy"]
 radius = 18.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_hazard"]
+size = Vector2(120, 20)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
 bg_color = Color(0.0901961, 0.129412, 0.168627, 0.88)
@@ -118,6 +122,15 @@ shape = SubResource("CircleShape_enemy")
 
 [node name="CombatSystem" type="Node" parent="."]
 script = ExtResource("6_combat")
+
+[node name="HazardZone" type="Area2D" parent="."]
+position = Vector2(1120, 580)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("7_hazard")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HazardZone"]
+shape = SubResource("RectangleShape_hazard")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 
