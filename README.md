@@ -20,6 +20,8 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --quit-after 3
 ```
 
+正常运行的初始窗口为 `1920×1080`，逻辑视口保持 `1280×720` 以兼容现有物理布局。Linux 黑盒工具的固定窗口尺寸属于自动化验证参数。
+
 ## 当前操作
 
 启动时选择四个装备槽位，实时预览参数，点击 ENTER LABORATORY 进入四房间试验。完成当前房间后点击 NEXT ROOM 进入下一间；第四间完成后点击 FINISH / LOADOUT 返回装备界面。ABANDON TRIAL 需再次点击 CONFIRM ABANDON 才会放弃整轮，清除进度且不计完成。玩家普通重启不刷新能量。RETRY ROOM 需再点击 CONFIRM RETRY，才会重建未完成的当前房间；丢弃该房间的全部状态，保留此前通过的房间及装配。
@@ -162,7 +164,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/full_loadout_matri
 
 ## P4-S3-B2A 导出版本完整试玩回归
 
-Linux X11 黑盒工具 `tools/verify_linux_playtest.py` 从经过 SHA-256 校验的最终试玩归档解包，以系统键鼠及屏幕观察完成四房间并点击游戏内保存按钮，校验实际 JSON。它不读取或修改游戏内存、能量、伤害、场景位置或清场状态。工具依赖 Linux X11、xdotool、xwininfo、Python 3.12+ 与 Pillow；使用独立 Xvfb，避免操作用户实际桌面。失败保留截图和日志；第二房间最多三次正常尝试。当前工具固定原型布局和 1280×720 窗口，不保证不同设备上的输入时序。
+Linux X11 黑盒工具 `tools/verify_linux_playtest.py` 从经过 SHA-256 校验的最终试玩归档解包，以系统键鼠及屏幕观察完成四房间并点击游戏内保存按钮，校验实际 JSON。它不读取或修改游戏内存、能量、伤害、场景位置或清场状态。工具依赖 Linux X11、xdotool、xwininfo、Python 3.12+ 与 Pillow；使用独立 Xvfb，避免操作用户实际桌面。失败保留截图和日志；第二房间最多三次正常尝试。当前工具固定原型逻辑视口和验证窗口为 `1280×720`，不保证不同设备上的输入时序。
 
 `tools/verify_playtest_report.py` 可独立校验 Linux、Windows 或 macOS 完成报告与相应构建 manifest.json；这仅是结构和身份校验，不是签名或真人认证。复跑说明见 [本地试玩构建](docs/PLAYTEST_BUILD.md)，人工验收使用 [真人试玩清单](docs/PLAYTEST_ACCEPTANCE.md)。
 
