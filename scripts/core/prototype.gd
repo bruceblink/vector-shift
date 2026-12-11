@@ -4,6 +4,8 @@ const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const Menu = preload("res://scripts/ui/loadout_menu.gd")
 const Route = preload("res://scripts/world/laboratory_route.gd")
 const MENU_SCENE = preload("res://scenes/ui/loadout_menu.tscn")
+const TrialPause = preload("res://scripts/ui/trial_pause.gd")
+const Report = preload("res://scripts/core/playtest_report.gd")
 
 signal room_entered(index: int)
 signal room_retried(index: int, retry_count: int)
@@ -14,9 +16,13 @@ var active_room: Node
 var return_button: Button
 var abort_button: Button
 var retry_button: Button
+var pause_layer: TrialPause
 var _abort_armed := false
 var _retry_armed := false
 var _trial_ticks := 0
+var _trial_wall_start := 0
+var _paused_wall_msec := 0
+var _pause_started_msec := -1
 var retry_count := 0
 var _room_started_tick := 0
 var _room_retry_base := 0
@@ -38,6 +44,14 @@ func _physics_process(_delta: float) -> void:
 func elapsed_trial_seconds() -> float:
 	return float(_trial_ticks) / float(Engine.physics_ticks_per_second)
 
+func _on_pause_changed(paused: bool) -> void:
+	var now := Time.get_ticks_msec()
+	if paused:
+		_pause_started_msec = now
+	elif _pause_started_msec >= 0:
+		_paused_wall_msec += now - _pause_started_msec
+		_pause_started_msec = -1
+
 func _show_menu() -> void:
 	menu = MENU_SCENE.instantiate() as Menu
 	menu.initial_indices.assign(_selection)
@@ -53,6 +67,9 @@ func _request_start(driver: Driver, indices: Array[int]) -> void:
 	_run_driver = driver.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as Driver
 	completed_rooms = 0
 	_trial_ticks = 0
+	_trial_wall_start = Time.get_ticks_msec()
+	_paused_wall_msec = 0
+	_pause_started_msec = -1
 	retry_count = 0
 	_room_results.clear()
 	_enter_room.call_deferred(0)
@@ -63,6 +80,10 @@ func _enter_room(index: int, retry: bool = false) -> void:
 		_transition_pending = false
 		if is_instance_valid(retry_button):
 			retry_button.disabled = false
+		if is_instance_valid(return_button):
+			return_button.disabled = false
+		if is_instance_valid(pause_layer):
+			pause_layer.restore_after_failed_transition()
 		push_error("Invalid laboratory route room")
 		return
 	if is_instance_valid(menu):
@@ -80,6 +101,10 @@ func _enter_room(index: int, retry: bool = false) -> void:
 	add_child(active_room)
 	_add_abort_button()
 	_add_retry_button()
+	pause_layer = TrialPause.new()
+	pause_layer.name = "TrialPause"
+	pause_layer.pause_changed.connect(_on_pause_changed)
+	active_room.add_child(pause_layer)
 	_transition_pending = false
 	if retry:
 		completed_rooms = index
@@ -112,7 +137,7 @@ func _add_retry_button() -> void:
 	active_room.get_node("Interface").add_child(retry_button)
 
 func _request_retry() -> void:
-	if _transition_pending or not is_instance_valid(active_room) or not is_instance_valid(retry_button):
+	if get_tree().paused or _transition_pending or not is_instance_valid(active_room) or not is_instance_valid(retry_button):
 		return
 	if active_room.get_node("CombatRoom").room_is_cleared:
 		return
@@ -123,11 +148,12 @@ func _request_retry() -> void:
 		retry_button.text = "CONFIRM RETRY"
 		return
 	_transition_pending = true
+	pause_layer.disable_for_transition()
 	retry_button.disabled = true
 	_enter_room.call_deferred(room_index, true)
 
 func _request_abort() -> void:
-	if _transition_pending or not is_instance_valid(active_room):
+	if get_tree().paused or _transition_pending or not is_instance_valid(active_room):
 		return
 	_retry_armed = false
 	if is_instance_valid(retry_button):
@@ -137,6 +163,7 @@ func _request_abort() -> void:
 		abort_button.text = "CONFIRM ABANDON"
 		return
 	_transition_pending = true
+	pause_layer.disable_for_transition()
 	abort_button.disabled = true
 	_abort_route.call_deferred()
 
@@ -144,6 +171,9 @@ func _abort_route() -> void:
 	_dispose_room()
 	completed_rooms = 0
 	_trial_ticks = 0
+	_trial_wall_start = 0
+	_paused_wall_msec = 0
+	_pause_started_msec = -1
 	retry_count = 0
 	_room_results.clear()
 	room_index = -1
@@ -171,11 +201,12 @@ func _show_return() -> void:
 	active_room.get_node("Interface").add_child(return_button)
 
 func _request_return() -> void:
-	if _transition_pending or not is_instance_valid(active_room) or not is_instance_valid(return_button):
+	if get_tree().paused or _transition_pending or not is_instance_valid(active_room) or not is_instance_valid(return_button):
 		return
 	if not active_room.get_node("CombatRoom").room_is_cleared or active_room.get_node("Player").is_disabled:
 		return
 	_transition_pending = true
+	pause_layer.disable_for_transition()
 	return_button.disabled = true
 	_record_room_result()
 	if room_index + 1 < Route.ROOM_NAMES.size():
@@ -210,15 +241,23 @@ func _dispose_room() -> void:
 	return_button = null
 	abort_button = null
 	retry_button = null
+	pause_layer = null
 	_abort_armed = false
 	_retry_armed = false
 
 func _finish_route() -> void:
+	var wall_seconds := maxf(0.0, float(Time.get_ticks_msec() - _trial_wall_start) / 1000.0)
+	var module_ids: Array[String] = []
+	for module in _run_driver.modules:
+		module_ids.append(String(module.module_id))
+	var report := Report.snapshot(_room_results, _selection, _run_driver.snapshot(), elapsed_trial_seconds(), wall_seconds, float(_paused_wall_msec) / 1000.0, retry_count)
+	report["module_ids"] = module_ids
 	_dispose_room()
 	room_index = -1
 	_run_driver = null
 	_show_menu()
 	menu.set_completion_message(completed_rooms, elapsed_trial_seconds(), retry_count)
 	menu.set_trial_report(_room_results)
+	menu.set_playtest_report(report)
 	_transition_pending = false
 	route_completed.emit()

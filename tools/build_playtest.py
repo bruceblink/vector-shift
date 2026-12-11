@@ -51,8 +51,11 @@ and not notarized. Only test on a trusted, authorized machine. No
 system-wide security policy changes are required or recommended.
 
 A/D Move | Space Jump | Shift Evade
-LMB Impulse | Hold RMB, aim, release Redirect | Esc Cancel
+LMB Impulse | Hold RMB, aim, release Redirect
+P Pause/resume | Esc Cancel lock, otherwise pause/resume
 Complete the four rooms, then open View trial report.
+Save JSON locally to preserve the build ID and trial results.
+No automatic data collection or transmission.
 Record the loadout, retries, duration, and any blocking issues.
 Automated simulation time is not a human playtest result.
 """
@@ -101,7 +104,7 @@ def safe_name(name):
     return bool(path.parts) and "\\" not in name and "\0" not in name and ":" not in name and not path.is_absolute() and ".." not in path.parts
 
 
-def verify_pck(data):
+def verify_pck(data, expected_identity=None):
     """只接受当前固定 Godot 版本生成的无加密独立 PCK v4，逐条校验目录和数据。"""
     require(len(data) >= 112, "Truncated PCK header")
     magic, fmt, major, minor, patch, flags, base, directory = struct.unpack_from("<4s5I2Q", data)
@@ -112,6 +115,7 @@ def verify_pck(data):
     require(0 < count <= 100000, "Invalid PCK entry count")
     cursor = directory + 4
     entries = {}
+    identity = None
     for _ in range(count):
         require(cursor + 4 <= len(data), "Truncated PCK path length")
         length = struct.unpack_from("<I", data, cursor)[0]
@@ -132,11 +136,15 @@ def verify_pck(data):
         require(name == "project.binary" or parts[0] in {"scenes", "scripts", "resources", "assets", ".godot"},
                 f"Unexpected PCK path: {name}")
         entries[name] = size
+        if name == "resources/playtest_build.json":
+            identity = json.loads(data[base + offset:base + offset + size])
     require(cursor == len(data), "Unexpected trailing PCK directory data")
     for required in ("project.binary", "scenes/core/prototype.tscn.remap",
                      "scenes/laboratory/motion_laboratory.tscn.remap",
                      "scripts/core/prototype.gdc", "scripts/ui/loadout_menu.gdc"):
         require(required in entries, f"Missing runtime entry: {required}")
+    if expected_identity is not None:
+        require(identity == expected_identity, "Missing or mismatched playtest build identity")
     return len(entries)
 
 
@@ -155,7 +163,7 @@ def verify_native(path, target):
                     and struct.unpack_from("<H", pe, 24)[0] == 0x20B, "Expected x86-64 PE32+")
 
 
-def verify_macos(path):
+def verify_macos(path, identity=None):
     with zipfile.ZipFile(path) as archive:
         names = archive.namelist()
         require(len(names) == len(set(names)) and all(safe_name(name) for name in names),
@@ -177,7 +185,7 @@ def verify_macos(path):
         require((archive.getinfo(binary).external_attr >> 16) & 0o111, "macOS binary lost execute permission")
         packs = [name for name in names if name.startswith(app + "/Contents/Resources/") and name.endswith(".pck")]
         require(len(packs) == 1, "Expected one macOS resource pack")
-        return verify_pck(archive.read(packs[0])), info.get("LSMinimumSystemVersionByArchitecture", {})
+        return verify_pck(archive.read(packs[0]), identity), info.get("LSMinimumSystemVersionByArchitecture", {})
 
 
 def notices(godot, source, work):
@@ -200,7 +208,7 @@ def notices(godot, source, work):
             "GODOT-NOTICES.txt": "\n".join(lines) + "\n", "PLAYTEST.txt": PLAYTEST}
 
 
-def package_target(target, godot, source, work, destination, legal):
+def package_target(target, godot, source, work, destination, legal, identity):
     preset, filename, extension = TARGETS[target]
     stage = work / target
     stage.mkdir()
@@ -212,16 +220,16 @@ def package_target(target, godot, source, work, destination, legal):
     result = {"target": target, "preset": preset, "native_execution": "not_verified"}
     if target == "macos":
         # 使用引擎原生 ZIP，保留 .app 内的可执行权限。
-        result["pack_entries"], result["minimum_macos"] = verify_macos(binary)
+        result["pack_entries"], result["minimum_macos"] = verify_macos(binary, identity)
         shutil.move(binary, artifact)
         with zipfile.ZipFile(artifact, "a", compression=zipfile.ZIP_DEFLATED) as archive:
             for name, content in legal.items():
                 archive.writestr(name, content)
-        verify_macos(artifact)
+        verify_macos(artifact, identity)
     else:
         verify_native(binary, target)
         pack = stage / "VectorShift.pck"
-        result["pack_entries"] = verify_pck(pack.read_bytes())
+        result["pack_entries"] = verify_pck(pack.read_bytes(), identity)
         expected = {binary.name, pack.name}
         require({item.name for item in stage.iterdir()} == expected, f"Unexpected export outputs: {target}")
         for name, content in legal.items():
@@ -283,12 +291,17 @@ def main():
         archive = subprocess.check_output(["git", "archive", "--format=tar", commit], cwd=root)
         with tarfile.open(fileobj=io.BytesIO(archive)) as reader:
             reader.extractall(source, filter="data")
+        # 唯一生成的构建身份资源只写到 Git archive 临时副本，不污染本地工作区。
+        identity = {"schema": 1, "source_commit": commit, "source_tree": tree, "version": VERSION, "engine": ENGINE}
+        identity_path = source / "resources" / "playtest_build.json"
+        require(not identity_path.exists(), "Build identity is generated, not a tracked source file")
+        identity_path.write_text(json.dumps(identity, sort_keys=True) + "\n", encoding="utf-8")
         destination = work / "output"
         destination.mkdir()
         run([godot, "--headless", "--path", source, "--editor", "--quit"], source,
             log=destination / "import.log", godot=True)
         legal = notices(godot, source, work)
-        results = [package_target(target, godot, source, work, destination, legal) for target in targets]
+        results = [package_target(target, godot, source, work, destination, legal, identity) for target in targets]
         manifest = {"schema": 1, "version": VERSION, "source_commit": commit, "source_tree": tree,
                     "engine": ENGINE, "host": platform.platform(), "private_playtest": True,
                     "signing": "unsigned", "templates": {t: TEMPLATES[t][1] for t in targets},

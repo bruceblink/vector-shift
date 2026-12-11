@@ -96,3 +96,5 @@ jobs:
         run: timeout 80s godot --headless --path . --script res://tests/physics_stability_smoke.gd
       - name: P4 full loadout matrix and trial report
         run: timeout 180s godot --headless --fixed-fps 60 --path . --script res://tests/full_loadout_matrix_smoke.gd
+      - name: P4 pause and local playtest report
+        run: timeout 100s godot --headless --path . --script res://tests/playtest_session_smoke.gd

@@ -2,6 +2,7 @@ extends Control
 ## 进入房间前的装备选择。使用原生 Godot 控件，实时显示资源计算结果。
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const Catalog = preload("res://scripts/equipment/equipment_catalog.gd")
+const Report = preload("res://scripts/core/playtest_report.gd")
 const ACCENT := Color("65DACE")
 const INK := Color("DEE5DF")
 const MUTED := Color("A8B6BF")
@@ -21,6 +22,9 @@ var _run_note: Label
 var report_button: Button
 var _report_dialog: AcceptDialog
 var _report_rows: Array[Dictionary] = []
+var _playtest_report: Dictionary = {}
+var _report_save_button: Button
+var _report_save_status := ""
 var _strategy_note: Label
 
 func _ready() -> void:
@@ -71,7 +75,10 @@ func _build_interface() -> void:
 	footer.add_child(report_button)
 	_report_dialog = AcceptDialog.new()
 	_report_dialog.title = "Motion Laboratory / Trial report"
+	_report_dialog.exclusive = true
 	add_child(_report_dialog)
+	_report_save_button = _report_dialog.add_button("Save JSON locally", true, "save_local_report")
+	_report_dialog.custom_action.connect(_on_report_action)
 	reset_button = Button.new()
 	reset_button.text = "Reset modules"
 	reset_button.custom_minimum_size = Vector2(142, 42)
@@ -240,10 +247,38 @@ func get_trial_report() -> Array[Dictionary]:
 	copy.assign(_report_rows.duplicate(true))
 	return copy
 
+func set_playtest_report(report: Dictionary) -> void:
+	_playtest_report = report.duplicate(true)
+	_report_save_status = ""
+
+func get_playtest_report() -> Dictionary:
+	return _playtest_report.duplicate(true)
+
+func _on_report_action(action: StringName) -> void:
+	if action != &"save_local_report":
+		return
+	var result := Report.save_local(_playtest_report)
+	if result.ok:
+		_report_save_status = "Saved locally: " + String(result.path).get_file()
+		_report_save_button.tooltip_text = String(result.path)
+	else:
+		_report_save_status = "Save failed: " + String(result.error)
+	_refresh_report_text()
+
 func _show_trial_report() -> void:
+	_report_save_button.disabled = _playtest_report.is_empty()
+	_refresh_report_text()
+	_report_dialog.popup_centered(Vector2i(760, 430))
+
+func _refresh_report_text() -> void:
 	var lines: PackedStringArray = ["Room departure snapshots / simulation time"]
+	if not _playtest_report.is_empty():
+		lines.append("Wall time %.2f s  |  Paused %.2f s  |  Simulation %.2f s" % [_playtest_report.wall_seconds, _playtest_report.paused_wall_seconds, _playtest_report.simulation_seconds])
+		lines.append("Build: " + String(_playtest_report.build.source_commit))
+		lines.append("Local JSON only. No report is sent automatically.")
 	for row in _report_rows:
 		lines.append("\n%02d  %s  |  %.2f s  |  Retries %d" % [row.room, row.name, row.seconds, row.retries])
 		lines.append("Hull %.1f / 100   Energy %.1f / %.0f   Reserve %.1f   Chain %d" % [row.hull, row.energy, row.capacity, row.reserve, row.chain])
+	if not _report_save_status.is_empty():
+		lines.append("\n" + _report_save_status)
 	_report_dialog.dialog_text = "\n".join(lines)
-	_report_dialog.popup_centered(Vector2i(720, 380))

@@ -33,6 +33,8 @@ var _driver_stats: Dictionary = {}
 var _loadout_valid := false
 var reserve_remaining := 0.0
 var _reserve_resume_frame := 0
+# 房间有效物理步时钟，暂停时不递增；玩家失效时仍随房间模拟推进。
+var _simulation_frame := 0
 # 每个目标最多保留最近一次付费折轨的回收资格；仅存实例 ID 和数值。
 var _reaction_tickets: Dictionary[int, Dictionary] = {}
 var locked_target: RigidBody2D
@@ -87,6 +89,15 @@ func _on_focus_exited() -> void:
 	if lock_active:
 		_cancel_redirect("FOCUS LOST")
 
+# 暂停与恢复只清理临时输入和锁定，保留已支付的反应资格及资源预算。
+func clear_transient_input(reason: String) -> void:
+	pending_inputs.clear()
+	_hover_target = null
+	_pointer_known = false
+	_cancel_redirect(reason if _loadout_valid and not player.is_disabled else ("PLAYER DISABLED" if player.is_disabled else "INVALID DRIVER"))
+	_update_interface()
+	queue_redraw()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if player.is_disabled or not _loadout_valid:
 		return
@@ -103,6 +114,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _physics_process(delta: float) -> void:
+	_simulation_frame += 1
 	# 只在物理步查询空间，禁止失效玩家继续操控。
 	if player.is_disabled or not _loadout_valid:
 		pending_inputs.clear()
@@ -279,14 +291,14 @@ func _register_paid_redirect(target: RigidBody2D, cost: float) -> void:
 	_reaction_tickets.erase(id)
 	if cost <= 0.000001:
 		return
-	var frame := Engine.get_physics_frames()
+	var frame := _simulation_frame
 	_reserve_resume_frame = frame + RESERVE_DELAY_FRAMES
 	var ratio: float = _driver_stats.reaction_refund_ratio
 	if ratio > 0.0:
 		_reaction_tickets[id] = {"credit": cost * ratio, "expires": frame + REACTION_WINDOW_FRAMES}
 
 func _prune_reaction_tickets() -> void:
-	var frame := Engine.get_physics_frames()
+	var frame := _simulation_frame
 	for id in _reaction_tickets.keys():
 		if not is_instance_id_valid(id) or frame > int(_reaction_tickets[id].expires):
 			_reaction_tickets.erase(id)
@@ -306,7 +318,7 @@ func _on_enemy_impact(source: RigidBody2D, _enemy: RigidBody2D, actual_damage: f
 		return
 	var ticket: Dictionary = _reaction_tickets[id]
 	_reaction_tickets.erase(id)
-	if Engine.get_physics_frames() > int(ticket.expires):
+	if _simulation_frame > int(ticket.expires):
 		return
 	var amount := minf(float(ticket.credit), maxf(0.0, float(_driver_stats.max_energy) - control_energy))
 	if amount > 0.0:
@@ -314,7 +326,7 @@ func _on_enemy_impact(source: RigidBody2D, _enemy: RigidBody2D, actual_damage: f
 
 # 储备是房间内有限资源；延迟后自动转移，不在锁定、失效或满能量时消耗。
 func _restore_from_reserve(delta: float) -> void:
-	if lock_active or reserve_remaining <= 0.0 or Engine.get_physics_frames() < _reserve_resume_frame:
+	if lock_active or reserve_remaining <= 0.0 or _simulation_frame < _reserve_resume_frame:
 		return
 	var amount := minf(reserve_remaining, minf(float(_driver_stats.reserve_rate) * delta, maxf(0.0, float(_driver_stats.max_energy) - control_energy)))
 	if amount > 0.0:
@@ -338,9 +350,10 @@ func _on_player_disabled() -> void:
 	_cancel_redirect("PLAYER DISABLED")
 
 func _update_interface() -> void:
+	var cancel_hint := "ESC Cancel" if get_parent().get_node_or_null("TrialPause") == null else "ESC Cancel / Pause   |   P Pause"
 	status_label.text = "A / D Move    SPACE Jump    SHIFT Evade
 LMB Impulse    Hold RMB / Aim / Release Redirect
-ESC Cancel   |   " + feedback
+" + cancel_hint + "   |   " + feedback
 	if not _loadout_valid:
 		info_label.text = "VECTOR SYSTEM
 INVALID DRIVER CONFIGURATION"
