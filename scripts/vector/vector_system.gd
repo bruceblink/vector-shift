@@ -19,6 +19,8 @@ const REDIRECT_COST_SCALE := Driver.BASE_REDIRECT_COST
 
 @export var driver_config: Driver = preload("res://resources/equipment/standard_driver.tres")
 const CONTROLLABLE_LAYER := 4
+# 只限制玩家冲击注入的速度，不截断引擎碰撞产生的速度或折轨速率。
+const IMPULSE_SPEED_LIMIT := 1400.0
 const REACTION_WINDOW_FRAMES := 120
 const RESERVE_DELAY_FRAMES := 45
 
@@ -177,7 +179,9 @@ func quote_redirect(body: RigidBody2D, point: Vector2) -> Dictionary:
 	var reason := _control_rejection(body)
 	if not reason.is_empty():
 		return {"reason": reason}
-	var before := body.linear_velocity
+	var before: Vector2 = PhysicsServer2D.body_get_state(body.get_rid(), PhysicsServer2D.BODY_STATE_LINEAR_VELOCITY)
+	if not before.is_finite() or not point.is_finite():
+		return {"reason": "INVALID MOTION"}
 	var speed := before.length()
 	if speed < MIN_REDIRECT_SPEED:
 		return {"reason": "IMPULSE FIRST", "speed": speed}
@@ -188,20 +192,43 @@ func quote_redirect(body: RigidBody2D, point: Vector2) -> Dictionary:
 	var cost := body.mass * before.distance_to(after) * float(_driver_stats.redirect_cost_scale)
 	return {"reason": "ENERGY LOW" if control_energy < cost else "READY", "speed": speed, "cost": cost, "before": before, "velocity": after}
 
+# 读取物理服务的即时速度，包含同一物理步内此前的冲量。
+# 在请求方向上求解允许的最大速度增量，不能用直接修改速度代替冲量。
+func quote_impulse(body: RigidBody2D, direction: Vector2) -> Dictionary:
+	var reason := _control_rejection(body)
+	if not reason.is_empty():
+		return {"reason": reason}
+	if not direction.is_finite() or direction.is_zero_approx():
+		return {"reason": "NO DIRECTION"}
+	var velocity: Vector2 = PhysicsServer2D.body_get_state(body.get_rid(), PhysicsServer2D.BODY_STATE_LINEAR_VELOCITY)
+	if not velocity.is_finite() or not is_finite(body.mass) or body.mass <= 0.0:
+		return {"reason": "INVALID MOTION"}
+	if velocity.length_squared() > IMPULSE_SPEED_LIMIT * IMPULSE_SPEED_LIMIT + 0.1:
+		return {"reason": "SPEED LIMIT"}
+	var axis := direction.normalized()
+	var along := velocity.dot(axis)
+	var remaining := IMPULSE_SPEED_LIMIT * IMPULSE_SPEED_LIMIT - velocity.length_squared()
+	var max_delta := maxf(0.0, sqrt(maxf(0.0, along * along + remaining)) - along)
+	var strength := minf(float(_driver_stats.impulse_strength), body.mass * max_delta)
+	if strength <= 0.001:
+		return {"reason": "SPEED LIMIT"}
+	return {"reason": "READY", "impulse": axis * strength, "limited": strength < float(_driver_stats.impulse_strength) - 0.001}
+
 func _apply_impulse_to_target(point: Vector2) -> void:
 	var target := _find_target(point)
 	if target == null:
 		feedback = "NO TARGET"
 		return
-	var direction := (target.global_position - player.global_position).normalized()
-	if direction.is_zero_approx():
-		feedback = "NO DIRECTION"
+	var direction := target.global_position - player.global_position
+	var quote := quote_impulse(target, direction)
+	if quote.reason != "READY":
+		feedback = quote.reason
 		return
-	var impulse := direction * float(_driver_stats.impulse_strength)
-	# 免费冲击改变轨迹，先前付费折轨的回收资格失效。
+	var impulse: Vector2 = quote.impulse
+	# 只有实际施加的冲量才使先前的折轨回收资格失效。
 	_reaction_tickets.erase(target.get_instance_id())
 	target.apply_central_impulse(impulse)
-	feedback = "IMPULSE APPLIED"
+	feedback = "IMPULSE LIMITED" if quote.limited else "IMPULSE APPLIED"
 	impulse_applied.emit(target, impulse)
 
 func _begin_redirect(point: Vector2) -> void:
@@ -210,7 +237,11 @@ func _begin_redirect(point: Vector2) -> void:
 	if locked_target == null:
 		feedback = "NO TARGET"
 		return
-	if locked_target.linear_velocity.length() < MIN_REDIRECT_SPEED:
+	var current_velocity: Vector2 = PhysicsServer2D.body_get_state(locked_target.get_rid(), PhysicsServer2D.BODY_STATE_LINEAR_VELOCITY)
+	if not current_velocity.is_finite():
+		_cancel_redirect("INVALID MOTION")
+		return
+	if current_velocity.length() < MIN_REDIRECT_SPEED:
 		_cancel_redirect("IMPULSE FIRST")
 		return
 	lock_active = true
@@ -327,6 +358,10 @@ Refund %d%%  |  Reserve %.1f / %.0f" % [roundi(float(_driver_stats.reaction_refu
 Aim cost %.1f  |  %s" % [float(quote.cost), String(quote.reason)]
 	elif is_instance_valid(_hover_target):
 		var reason := _control_rejection(_hover_target)
+		if reason.is_empty():
+			var impulse_quote := quote_impulse(_hover_target, _hover_target.global_position - player.global_position)
+			if impulse_quote.reason == "SPEED LIMIT":
+				reason = "IMPULSE SPEED LIMIT"
 		info_label.text += "
 Target: %s" % ("AVAILABLE" if reason.is_empty() else reason)
 
@@ -360,12 +395,19 @@ func _draw() -> void:
 	for axis in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
 		draw_line(origin + axis * 31.0, origin + axis * 38.0, tint, 2.0)
 	if not lock_active:
-		var description := "M %.2f  |  %.0f px/s  |  %s" % [target.mass, speed, "LMB / RMB" if reason.is_empty() else reason]
+		var action_hint := "LMB / RMB" if reason.is_empty() else reason
+		if reason.is_empty():
+			var impulse_quote := quote_impulse(target, target.global_position - player.global_position)
+			if impulse_quote.reason == "SPEED LIMIT":
+				action_hint = "RMB / SPEED LIMIT"
+			elif impulse_quote.reason == "READY" and impulse_quote.limited:
+				action_hint = "LMB LIMITED / RMB"
+		var description := "M %.2f  |  %.0f px/s  |  %s" % [target.mass, speed, action_hint]
 		_draw_caption(origin + Vector2(-38, -42), description, tint)
 		return
 	var quote := quote_redirect(target, _pointer_world)
 	# 箭头表示速度方向和相对量级，不是承诺未来碰撞路径。
-	var actual: Vector2 = target.linear_velocity
+	var actual: Vector2 = quote.get("before", target.linear_velocity)
 	_draw_arrow(origin, actual.limit_length(720.0) * 0.22, MUTED, 2.0)
 	if quote.has("velocity"):
 		var desired: Vector2 = quote.velocity

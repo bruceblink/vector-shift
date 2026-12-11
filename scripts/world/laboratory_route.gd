@@ -26,6 +26,10 @@ static func create(index: int, driver: Driver) -> Node2D:
 			_configure_relay(lab)
 		3:
 			_configure_combined(lab)
+	# 路线的所有刚体启用形状连续碰撞检测，保留旧独立实验室的固定回归布局。
+	for child in lab.get_children():
+		if child is RigidBody2D:
+			child.continuous_cd = RigidBody2D.CCD_MODE_CAST_SHAPE
 	var projectile := lab.get_node_or_null("EnemyProjectile")
 	if projectile != null:
 		projectile.retire_outside_room = true
