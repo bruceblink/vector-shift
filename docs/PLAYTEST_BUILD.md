@@ -6,7 +6,7 @@
 
 ## 工具与模板
 
-- 构建宿主：Linux x86-64；Python 3.12 或更新版本；Git。
+- 构建宿主：Linux x86-64；macOS 宿主支持仅导出 macOS Universal；Python 3.12 或更新版本；Git。
 - Godot 编辑器：`4.7.2.stable.official.ed1daf0bf`。
 - 官方模板：`Godot_v4.7.2-stable_export_templates.tpz`。
 - 下载来源：[Godot 官方发布 4.7.2-stable](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable)。
@@ -22,6 +22,16 @@
 python3 -m unittest discover -s tools -p test_build_playtest.py -v
 python3 tools/build_playtest.py --godot /path/to/Godot
 ```
+
+macOS 本机可使用已安装的 Godot 4.7.2 导出 macOS 试玩包：
+
+```bash
+python3 tools/build_playtest.py \
+  --godot /Applications/Godot.app/Contents/MacOS/Godot \
+  --platform macos
+```
+
+macOS 宿主只接受 `--platform macos`。Windows、Linux 和三平台交叉导出继续使用 Linux x86-64 构建宿主。
 
 可指定 `--platform linux`、`--platform windows` 或 `--platform macos`；默认全部导出。默认从 HEAD 创建独立的 Git archive 源码快照，也可用 `--ref <local-commit>` 指定已存在的本地提交。输出目录默认为 `.export/playtest/<commit>/`，也可用 `--output <new-directory>` 指定新目录；禁止覆盖。构建失败不保留被标记为完成的输出。
 

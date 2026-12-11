@@ -89,6 +89,23 @@ def check_engine(executable, root):
     require(actual == ENGINE, f"Expected Godot {ENGINE}, got {actual}")
 
 
+def template_folder(host, home=None, xdg_home=None):
+    """按宿主系统解析 Godot 官方导出模板目录。"""
+    if xdg_home:
+        return Path(xdg_home) / "godot/export_templates/4.7.2.stable"
+    if host == "Darwin":
+        return Path(home or Path.home()) / "Library/Application Support/Godot/export_templates/4.7.2.stable"
+    return Path(home or Path.home()) / ".local/share/godot/export_templates/4.7.2.stable"
+
+
+def validate_host_targets(host, targets):
+    """限制每个平台的构建宿主，避免把未经验证的交叉导出写入构建记录。"""
+    if host == "Linux":
+        return
+    require(host == "Darwin" and targets == ["macos"],
+            "macOS host supports only --platform macos; use Linux for cross-platform builds")
+
+
 def check_templates(targets, folder):
     require((folder / "version.txt").read_text().strip() == "4.7.2.stable",
             "Export template version mismatch")
@@ -275,9 +292,10 @@ def main():
     godot = Path(godot_path).resolve()
     check_engine(godot, root)
     targets = list(TARGETS) if args.platform == "all" else [args.platform]
-    data_home = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
-    require(platform.system() == "Linux", "This cross-export driver is verified on a Linux host only")
-    check_templates(targets, data_home / "godot/export_templates/4.7.2.stable")
+    host = platform.system()
+    validate_host_targets(host, targets)
+    template_path = template_folder(host, xdg_home=os.environ.get("XDG_DATA_HOME"))
+    check_templates(targets, template_path)
     commit = run(["git", "rev-parse", "--verify", "--end-of-options", args.ref + "^{commit}"], root)
     tree = run(["git", "rev-parse", commit + "^{tree}"], root)
     output = (args.output or root / ".export" / "playtest" / commit).resolve()

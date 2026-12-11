@@ -1,10 +1,11 @@
 """试玩包校验器的拒绝路径，构造独立最小 PCK v4 测试样本。"""
 import hashlib
 import json
+from pathlib import Path
 import struct
 import unittest
 
-from build_playtest import verify_pck, safe_name
+from build_playtest import safe_name, template_folder, validate_host_targets, verify_pck
 
 
 REQUIRED = [
@@ -35,6 +36,23 @@ def fixture(names, payloads=None):
 
 
 class PackTests(unittest.TestCase):
+    def test_template_folder_uses_macos_data_directory(self):
+        self.assertEqual(
+            template_folder("Darwin", "/tmp/vector-home"),
+            Path("/tmp/vector-home/Library/Application Support/Godot/export_templates/4.7.2.stable"),
+        )
+
+    def test_template_folder_prefers_xdg_directory(self):
+        self.assertEqual(
+            template_folder("Darwin", "/tmp/vector-home", "/tmp/vector-xdg"),
+            Path("/tmp/vector-xdg/godot/export_templates/4.7.2.stable"),
+        )
+
+    def test_macos_host_only_builds_macos_target(self):
+        validate_host_targets("Darwin", ["macos"])
+        with self.assertRaisesRegex(ValueError, "only --platform macos"):
+            validate_host_targets("Darwin", ["linux"])
+
     def test_valid_pack(self):
         self.assertEqual(verify_pck(fixture(REQUIRED)), 5)
 
