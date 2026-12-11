@@ -44,3 +44,5 @@ jobs:
         run: godot --headless --path . --script res://tests/hazard_zone_smoke.gd
       - name: P2 projectile smoke test
         run: godot --headless --path . --script res://tests/projectile_smoke.gd
+      - name: P2 combat room smoke test
+        run: godot --headless --path . --script res://tests/combat_room_smoke.gd

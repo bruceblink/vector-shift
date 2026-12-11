@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/laboratory.gd" id="1_core"]
 [ext_resource type="Script" path="res://scripts/player/laboratory_player.gd" id="2_player"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/combat/combat_system.gd" id="6_combat"]
 [ext_resource type="Script" path="res://scripts/world/hazard_zone.gd" id="7_hazard"]
 [ext_resource type="Script" path="res://scripts/enemies/kinetic_projectile.gd" id="8_projectile"]
+[ext_resource type="Script" path="res://scripts/world/combat_room.gd" id="9_room"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape_world"]
 size = Vector2(1280, 40)
@@ -71,24 +72,22 @@ collision_mask = 9
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
 shape = SubResource("CapsuleShape_player")
 
-[node name="MassA" type="RigidBody2D" parent="."]
+[node name="MassA" type="RigidBody2D" parent="." groups=["kinetic_objects"]]
 position = Vector2(690, 530)
 mass = 1.0
 collision_layer = 4
 collision_mask = 13
-groups = ["kinetic_objects"]
 script = ExtResource("3_body")
 label_text = "MASS 1"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MassA"]
 shape = SubResource("CircleShape_body")
 
-[node name="MassB" type="RigidBody2D" parent="."]
+[node name="MassB" type="RigidBody2D" parent="." groups=["kinetic_objects"]]
 position = Vector2(770, 350)
 mass = 2.5
 collision_layer = 4
 collision_mask = 13
-groups = ["kinetic_objects"]
 script = ExtResource("3_body")
 body_tint = Color(0.396078, 0.854902, 0.8, 1)
 label_text = "MASS 2.5"
@@ -99,24 +98,22 @@ shape = SubResource("CircleShape_body")
 [node name="VectorSystem" type="Node2D" parent="."]
 script = ExtResource("4_vector")
 
-[node name="EnemyA" type="RigidBody2D" parent="."]
+[node name="EnemyA" type="RigidBody2D" parent="." groups=["vector_enemies"]]
 position = Vector2(930, 530)
 mass = 1.2
 collision_layer = 8
 collision_mask = 7
-groups = ["vector_enemies"]
 script = ExtResource("5_enemy")
 enemy_label = "DRONE A"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyA"]
 shape = SubResource("CircleShape_enemy")
 
-[node name="EnemyB" type="RigidBody2D" parent="."]
+[node name="EnemyB" type="RigidBody2D" parent="." groups=["vector_enemies"]]
 position = Vector2(1040, 270)
 mass = 0.8
 collision_layer = 8
 collision_mask = 7
-groups = ["vector_enemies"]
 script = ExtResource("5_enemy")
 enemy_label = "DRONE B"
 max_health = 28.0
@@ -146,6 +143,9 @@ script = ExtResource("8_projectile")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyProjectile"]
 shape = SubResource("CircleShape_projectile")
+
+[node name="CombatRoom" type="Node" parent="."]
+script = ExtResource("9_room")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 
@@ -178,6 +178,14 @@ offset_top = 370.0
 offset_right = 700.0
 offset_bottom = 400.0
 theme_override_colors/font_color = Color(0.85098, 0.454902, 0.439216, 1)
+theme_override_font_sizes/font_size = 13
+
+[node name="RoomStatus" type="Label" parent="Interface"]
+offset_left = 72.0
+offset_top = 405.0
+offset_right = 700.0
+offset_bottom = 432.0
+theme_override_colors/font_color = Color(0.396078, 0.854902, 0.8, 1)
 theme_override_font_sizes/font_size = 13
 
 [node name="Footer" type="Label" parent="Interface"]
