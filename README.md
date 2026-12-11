@@ -63,7 +63,8 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - [x] P4-S2B-2B 地面冲撞守卫、悬空射击守卫及动态弹体折回验收（[PR #10](https://github.com/bruceblink/vector-shift/pull/10)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48736689514)）
 - [x] P4-S2C-1 高速冲量边界、同帧速度一致性、路线 CCD 与动态弹体生命周期验收（[PR #11](https://github.com/bruceblink/vector-shift/pull/11)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48738454686)）
 - [x] P4-S2C-2A 全部 36 套装配连续通关、装配策略提示与房间结果报告（本地验收）
-- [ ] P4-S2C-2A 远端 CI 与合并验收
+- [x] P4-S2C-2A 远端 CI 通过（[PR #12](https://github.com/bruceblink/vector-shift/pull/12)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48742464860)）
+- [ ] PR #12 保留未合并状态，等待用户明确授权
 - [ ] P4-S2C-2B 真人试玩、手感与关卡平衡收敛
 - [ ] P4-S3 三平台构建、外部试玩与原型阶段最终验收
 
