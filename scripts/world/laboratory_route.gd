@@ -21,7 +21,7 @@ static func create(index: int, driver: Driver) -> Node2D:
 		0:
 			_configure_training(lab)
 		1:
-			pass # 原有动态战斗房间保持已验收布局。
+			_configure_dynamic(lab)
 		2:
 			_configure_relay(lab)
 		3:
@@ -75,6 +75,13 @@ static func _configure_relay(lab: Node2D) -> void:
 	switch.position = Vector2(520, 575)
 	lab.add_child(switch)
 
+static func _configure_dynamic(lab: Node2D) -> void:
+	# 远距离仍可沿用既有物理攻击路线；接近守卫会触发主动冲撞。
+	for name in ["EnemyA", "EnemyB"]:
+		var enemy := lab.get_node(name)
+		enemy.behavior = enemy.Behavior.GROUND_CHARGER
+		enemy.enemy_label = "CHARGE GUARD"
+
 static func _configure_combined(lab: Node2D) -> void:
 	# 两个不同质量的刚体与危险区；保留原有接触伤害，不引入脚本击杀。
 	lab.get_node("Player").position = Vector2(200, 540)
@@ -87,9 +94,11 @@ static func _configure_combined(lab: Node2D) -> void:
 	elevated.gravity_scale = 0.0
 	elevated.max_health = 24.0
 	elevated.enemy_label = "AIR GUARD"
+	elevated.behavior = elevated.Behavior.AIR_SHOOTER
 	lab.get_node("HazardZone").position = Vector2(1060, 580)
 	lab.get_node("EnemyProjectile").position = Vector2(1140, 540)
-	lab.get_node("EnemyA").enemy_label = "GUARD A"
+	lab.get_node("EnemyA").enemy_label = "CHARGE GUARD"
+	lab.get_node("EnemyA").behavior = lab.get_node("EnemyA").Behavior.GROUND_CHARGER
 
 static func _set_free_motion(body: RigidBody2D) -> void:
 	body.gravity_scale = 0.0
