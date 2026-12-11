@@ -21,6 +21,13 @@ func _ready() -> void:
 	vector.redirect_committed.connect(_on_redirect)
 	combat.kinetic_contact.connect(_on_contact)
 	combat.enemy_impact.connect(_on_enemy_impact)
+	# 机关仅在实际路线房间存在；反馈使用机关真实事件，不改变物理状态。
+	var field := get_parent().get_node_or_null("BrakingField")
+	if field != null:
+		field.braked.connect(_on_braked)
+	var switch := get_parent().get_node_or_null("MomentumSwitch")
+	if switch != null:
+		switch.activated.connect(_on_switch_activated)
 
 func _on_impulse(body: RigidBody2D, impulse: Vector2) -> void:
 	_add_effect(body.global_position, VECTOR, "IMPULSE", impulse.normalized())
@@ -34,6 +41,15 @@ func _on_contact(a: RigidBody2D, b: RigidBody2D, speed: float) -> void:
 
 func _on_enemy_impact(_source: RigidBody2D, enemy: RigidBody2D, damage: float) -> void:
 	_add_effect(enemy.global_position, IMPACT, "-%.0f HP" % damage, Vector2.ZERO)
+
+func _on_braked(body: RigidBody2D, before: Vector2, after: Vector2) -> void:
+	if before.length() <= 0.0:
+		return
+	var decrease := 100.0 * (1.0 - after.length() / before.length())
+	_add_effect(body.global_position, Color("8CA9BA"), "BRAKE  -%.0f%%" % decrease, after.normalized())
+
+func _on_switch_activated(body: RigidBody2D, momentum: float) -> void:
+	_add_effect(body.global_position, VECTOR, "SWITCH  P %.0f" % momentum, Vector2.ZERO)
 
 func _add_effect(point: Vector2, tint: Color, text: String, direction: Vector2) -> void:
 	if _effects.size() >= MAX_EFFECTS:

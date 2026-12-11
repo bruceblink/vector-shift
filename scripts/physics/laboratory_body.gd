@@ -3,6 +3,7 @@ extends RigidBody2D
 
 @export var body_tint := Color("D6AD77")
 @export var label_text := "MASS"
+@export var elastic_shell := false
 
 func _ready() -> void:
 	contact_monitor = true
@@ -25,6 +26,12 @@ func _draw() -> void:
 		draw_line(axis * 8.0, axis * 13.0, body_tint, 4.0, true)
 	draw_circle(Vector2.ZERO, 7.0, Color(body_tint, 0.5))
 	draw_circle(Vector2.ZERO, 3.0, body_tint)
+	if elastic_shell:
+		# 弹性轮缘与标准/重载刚体使用不同轮廓。
+		draw_arc(Vector2.ZERO, 20.0, 0.0, TAU, 36, body_tint, 1.5, true)
+		for i in range(4):
+			var axis := Vector2.RIGHT.rotated(PI * float(i) / 2.0)
+			draw_line(axis * 16.0, axis * 22.0, body_tint, 2.0, true)
 	draw_set_transform(Vector2.ZERO, -global_rotation)
 	var label := "%s  /  M %.1f" % [label_text, mass]
 	var width := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x

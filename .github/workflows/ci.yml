@@ -84,3 +84,5 @@ jobs:
         run: timeout 45s godot --headless --path . --script res://tests/vector_feedback_smoke.gd
       - name: P4 representative loadouts and room retry test
         run: timeout 90s godot --headless --path . --script res://tests/representative_trial_smoke.gd
+      - name: P4 physical objects and environment interactions
+        run: timeout 60s godot --headless --path . --script res://tests/physical_interactions_smoke.gd

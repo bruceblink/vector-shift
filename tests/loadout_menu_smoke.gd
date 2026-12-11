@@ -202,7 +202,7 @@ func _relay(lab: Node) -> bool:
 	await _frames(2)
 	_click(a.position)
 	await _frames(65)
-	return _check(room.relayed and relay_hit and room.room_is_cleared and room.active_enemy_count == 0, "第三房间必须通过真实刚体中继造成敌人伤害")
+	return _check(room.relayed and room.switch_activated and relay_hit and room.room_is_cleared and room.active_enemy_count == 0, "第三房间必须通过真实刚体中继造成敌人伤害")
 
 func _combined(lab: Node) -> bool:
 	var a := lab.get_node("MassA") as RigidBody2D

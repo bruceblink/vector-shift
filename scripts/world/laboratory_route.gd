@@ -2,6 +2,9 @@ extends RefCounted
 ## 四个原型实验房间共享已验收的物理场景；仅在入树前配置布局与目标。
 const ROOM = preload("res://scenes/laboratory/motion_laboratory.tscn")
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
+const ELASTIC_PUCK = preload("res://scenes/physics/elastic_puck.tscn")
+const MOMENTUM_SWITCH = preload("res://scenes/world/momentum_switch.tscn")
+const BRAKING_FIELD = preload("res://scenes/world/braking_field.tscn")
 const ROOM_NAMES = ["MOTION & REDIRECT", "DYNAMIC COMBAT", "MOMENTUM RELAY", "COMBINED TRIAL"]
 
 static func create(index: int, driver: Driver) -> Node2D:
@@ -41,25 +44,36 @@ static func _configure_training(lab: Node2D) -> void:
 	body.position = Vector2(520, 520)
 	body.label_text = "TRAINING MASS"
 	_set_free_motion(body)
+	# 可选练习位于右侧，不阻断原基础教学路径。
+	var puck := ELASTIC_PUCK.instantiate() as RigidBody2D
+	puck.position = Vector2(960, 540)
+	lab.add_child(puck)
+	var field := BRAKING_FIELD.instantiate() as Area2D
+	field.position = Vector2(1110, 510)
+	lab.add_child(field)
 
 static func _configure_relay(lab: Node2D) -> void:
 	var objective := lab.get_node("CombatRoom")
 	objective.require_relay = true
+	objective.require_momentum_switch = true
 	for name in ["EnemyB", "EnemyProjectile", "HazardZone", "Platform"]:
 		lab.get_node(name).free()
-	lab.get_node("Player").position = Vector2(200, 540)
+	lab.get_node("Player").position = Vector2(200, 575)
 	var a := lab.get_node("MassA") as RigidBody2D
 	var b := lab.get_node("MassB") as RigidBody2D
 	var enemy := lab.get_node("EnemyA") as RigidBody2D
-	a.position = Vector2(350, 540)
-	b.position = Vector2(470, 540)
-	enemy.position = Vector2(575, 540)
+	a.position = Vector2(350, 575)
+	b.position = Vector2(470, 575)
+	enemy.position = Vector2(575, 575)
 	enemy.max_health = 14.0
 	enemy.enemy_label = "RELAY DRONE"
 	a.label_text = "RELAY A"
 	b.label_text = "RELAY B"
 	for body in [a, b, enemy]:
 		_set_free_motion(body)
+	var switch := MOMENTUM_SWITCH.instantiate() as Area2D
+	switch.position = Vector2(520, 575)
+	lab.add_child(switch)
 
 static func _configure_combined(lab: Node2D) -> void:
 	# 两个不同质量的刚体与危险区；保留原有接触伤害，不引入脚本击杀。

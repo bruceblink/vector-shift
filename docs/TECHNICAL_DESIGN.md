@@ -32,9 +32,17 @@ Godot 原生 Node2D、CharacterBody2D、RigidBody2D、StaticBody2D、CanvasLayer
 
 `scripts/world/laboratory_route.gd` 在场景入树前配置四种布局。复用原有 Motion Laboratory 的节点和物理组件；教学房与中继房在入树前去除不需要的初始节点，不把节点移除计为战斗击杀。路线场景加入物理边界，显示实际平台及墙体。原独立实验室场景保留 P2 调试与回归用途。
 
-`scripts/world/combat_room.gd` 仅统计本房间敌人。教学目标使用玩家位置、实际跳跃信号、冲击与正成本折轨事件。中继目标使用 Combat System 真实接触后发出的 `kinetic_contact(source, other, speed)`，不由直接调用连锁统计函数触发。动态战斗与综合房要求敌人全部失效且玩家有效。四房间按索引 0 至 3 推进，最后一次确认触发 `route_completed`；清场前无推进按钮。整轮放弃不触发完成事件。
+`scripts/world/combat_room.gd` 仅统计本房间敌人。教学目标使用玩家位置、实际跳跃信号、冲击与正成本折轨事件。中继目标使用 Combat System 真实接触后发出的 `kinetic_contact(source, other, speed)`，不由直接调用连锁统计函数触发；路线中继房还要求动量开关激活。动态战斗与综合房要求敌人全部失效且玩家有效。四房间按索引 0 至 3 推进，最后一次确认触发 `route_completed`；清场前无推进按钮。整轮放弃不触发完成事件。
 
 回归通过实际键鼠与物理帧完成标准装配四房间，验证中继物体和悬空守卫真实损伤来源。另验证第二轮装备参数、跨房间资源复制及放弃行为。自动化通过不代表真人手感或所有组合通关。
+
+## 物体与机关物理边界
+
+`scenes/physics/elastic_puck.tscn` 复用实验刚体脚本，质量 0.75，PhysicsMaterial 的 bounce 为 0.85，零重力与线性阻尼，启用形状连续碰撞检测。实际冲量与壁面回弹由 Godot 求解；显示轮缘只作视觉区分。标准刚体、重载刚体及敌方弹体保持原参数。
+
+`scripts/world/braking_field.gd` 使用 Area2D 的进入/退出事件记录本房间实验刚体实例 ID，每次进入仅排队一次。物理优先级 50，在矢量操作之后、Combat System 采样之前，读取实际线速度 v 并施加 J = -m × v × 0.45 的反向中心冲量。非实验刚体、冻结/删除目标、零速度及已离场目标不处理。退出允许下一次进入重新触发；不修改玩家、能量或敌人生命。MotionFeedback 监听实际减速事件显示速度变化。
+
+`scripts/world/momentum_switch.gd` 使用 Area2D 真实进入事件读取实验刚体质量与当前线速度，p = m × |v| >= 180 时一次性激活并发送 activated 事件。CombatRoom 监听该事件，要求中继接触、开关激活与敌人数量为零同时满足；不是阻挡运动的物理门，也不提供能量奖励。中继房入树前将玩家、刚体和开关高度对齐，避免玩家落地改变基础冲击角度。房间重建时状态自然初始化。
 
 ## 反应与有限供能
 
