@@ -16,7 +16,7 @@ func _ready() -> void:
 	feedback_layer.name = "MotionFeedback"
 	add_child(feedback_layer)
 	if route_room:
-		$Interface/Footer.text = "MOTION LABORATORY  /  ROOM RESOURCES RESET ON ADVANCE"
+		$Interface/Footer.text = "ROOM RESOURCES RESET ON ADVANCE OR RETRY"
 	queue_redraw()
 
 func _process(delta: float) -> void:
