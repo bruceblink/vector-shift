@@ -6,6 +6,7 @@ const Route = preload("res://scripts/world/laboratory_route.gd")
 const MENU_SCENE = preload("res://scenes/ui/loadout_menu.tscn")
 const TrialPause = preload("res://scripts/ui/trial_pause.gd")
 const Report = preload("res://scripts/core/playtest_report.gd")
+const MIN_WINDOW_SIZE := Vector2i(1920, 1080)
 
 signal room_entered(index: int)
 signal room_retried(index: int, retry_count: int)
@@ -34,6 +35,8 @@ var _run_driver: Driver
 var _transition_pending := false
 
 func _ready() -> void:
+	# 保证试玩窗口始终满足 1080P 最低尺寸，逻辑视口仍由 project.godot 负责缩放。
+	DisplayServer.window_set_min_size(MIN_WINDOW_SIZE)
 	_show_menu()
 
 # 只统计实际房间内的物理步，不包含装配菜单等待时间。
