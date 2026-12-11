@@ -161,6 +161,7 @@ theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 16
 
 [node name="InfoPanel" type="PanelContainer" parent="Interface"]
+mouse_filter = 2
 offset_left = 888.0
 offset_top = 232.0
 offset_right = 1208.0
@@ -168,6 +169,7 @@ offset_bottom = 352.0
 theme_override_styles/panel = SubResource("StyleBox_panel")
 
 [node name="Text" type="Label" parent="Interface/InfoPanel"]
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.396078, 0.854902, 0.8, 1)
 theme_override_font_sizes/font_size = 14
 text = "VECTOR SYSTEM\nImpulse     READY\nRedirect    LOCK TARGET\nEnergy      100 / 100"
