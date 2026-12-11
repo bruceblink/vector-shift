@@ -17,14 +17,21 @@ func _ready() -> void:
 	# 在玩家移动和 Vector System 请求完成后采样；冲量后的速度从物理服务读取。
 	process_physics_priority = 100
 	for node in get_parent().get_children():
-		var body := node as RigidBody2D
-		if body == null:
-			continue
-		body.body_entered.connect(_on_body_entered.bind(body))
-		if body.is_in_group("vector_enemies"):
-			_connect_enemy(body)
+		_register_body(node)
+	get_parent().child_entered_tree.connect(_register_body)
 	_sample_motion()
 	_update_log()
+
+# 动态发射的弹体也必须在碰撞前接入同一物理采样与去重路径。
+func _register_body(node: Node) -> void:
+	var body := node as RigidBody2D
+	if body == null:
+		return
+	var handler := _on_body_entered.bind(body)
+	if not body.body_entered.is_connected(handler):
+		body.body_entered.connect(handler)
+	if body.is_in_group("vector_enemies"):
+		_connect_enemy(body)
 
 func _physics_process(_delta: float) -> void:
 	resolved_pairs.clear()
@@ -44,8 +51,12 @@ func _sample_motion() -> void:
 			velocity_samples[body.get_instance_id()] = velocity
 
 func _connect_enemy(body: RigidBody2D) -> void:
-	body.damage_taken.connect(_on_enemy_damage.bind(body))
-	body.destroyed.connect(_on_enemy_destroyed.bind(body))
+	var damage_handler := _on_enemy_damage.bind(body)
+	var destroyed_handler := _on_enemy_destroyed.bind(body)
+	if not body.damage_taken.is_connected(damage_handler):
+		body.damage_taken.connect(damage_handler)
+	if not body.destroyed.is_connected(destroyed_handler):
+		body.destroyed.connect(destroyed_handler)
 
 func _on_body_entered(other: Node, source: RigidBody2D) -> void:
 	# 不处理静态世界；敌人与玩家、刚体之间的接触采用同一步采样。

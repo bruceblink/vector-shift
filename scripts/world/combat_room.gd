@@ -87,6 +87,6 @@ func refresh_room_state() -> void:
 		room_status.text = prefix + " / " + room_name + "  /  ACTIVE %02d" % active_enemy_count
 		if room_total > 0:
 			if room_number == 2:
-				room_status.text += "\nUse moving masses to disable both drones."
+				room_status.text += "\nUse masses against guards. Avoid charge warnings."
 			elif room_number == 4:
-				room_status.text += "\nBuild speed, redirect upward toward the air guard."
+				room_status.text += "\nRedirect upward. Avoid the air guard shot warning."
