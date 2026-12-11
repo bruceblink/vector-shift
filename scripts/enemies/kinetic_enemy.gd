@@ -31,13 +31,33 @@ func resolve_impact(relative_speed: float) -> void:
 		destroyed.emit()
 		queue_free()
 
+# 刚体旋转后刷新绘制，确保标签和生命条保持水平。
+func _process(_delta: float) -> void:
+	queue_redraw()
+
 func _draw() -> void:
 	var danger := Color("D97470")
-	var health_ratio := health / max_health
-	draw_circle(Vector2.ZERO, 24.0, Color(danger, 0.12))
-	draw_circle(Vector2.ZERO, 18.0, danger)
-	draw_line(Vector2(-12, -8), Vector2(12, 8), Color("17212B"), 3.0)
-	draw_line(Vector2(12, -8), Vector2(-12, 8), Color("17212B"), 3.0)
-	draw_rect(Rect2(-22, -34, 44, 4), Color("17212B"), true)
-	draw_rect(Rect2(-22, -34, 44.0 * health_ratio, 4), Color("DEE5DF"), true)
-	draw_string(ThemeDB.fallback_font, Vector2(-23, 38), enemy_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, danger)
+	var chassis := Color("344650")
+	var core := Color("101922")
+	var health_ratio := clampf(health / maxf(max_health, 0.001), 0.0, 1.0)
+	draw_circle(Vector2.ZERO, 26.0, Color(danger, 0.08))
+	# 地面机与悬空守卫具有不同轮廓，但复用原物理碰撞形状。
+	if is_zero_approx(gravity_scale):
+		var shell := PackedVector2Array([Vector2(-18,0),Vector2(-10,-14),Vector2(10,-14),Vector2(18,0),Vector2(10,14),Vector2(-10,14)])
+		draw_colored_polygon(shell, chassis)
+		draw_line(Vector2(-17, -4), Vector2(-23, 5), danger, 3.0, true)
+		draw_line(Vector2(17, -4), Vector2(23, 5), danger, 3.0, true)
+	else:
+		draw_circle(Vector2.ZERO, 18.0, chassis)
+		for axis in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			draw_line(axis.normalized() * 12.0, axis.normalized() * 17.0, danger, 5.0, true)
+	draw_arc(Vector2.ZERO, 16.0, -2.9, -0.2, 20, danger, 2.0, true)
+	draw_rect(Rect2(-11, -6, 22, 12), core)
+	draw_line(Vector2(-7, 0), Vector2(7, 0), danger, 3.0, true)
+	draw_circle(Vector2.ZERO, 3.0, Color("F4B5A1"))
+	draw_set_transform(Vector2.ZERO, -global_rotation)
+	draw_rect(Rect2(-23, -35, 46, 5), core)
+	draw_rect(Rect2(-22, -34, 44.0 * health_ratio, 3), danger)
+	var width := ThemeDB.fallback_font.get_string_size(enemy_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	draw_string(ThemeDB.fallback_font, Vector2(-width * 0.5, 39), enemy_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, danger)
+	draw_set_transform(Vector2.ZERO)

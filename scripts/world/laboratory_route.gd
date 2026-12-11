@@ -23,6 +23,9 @@ static func create(index: int, driver: Driver) -> Node2D:
 			_configure_relay(lab)
 		3:
 			_configure_combined(lab)
+	var projectile := lab.get_node_or_null("EnemyProjectile")
+	if projectile != null:
+		projectile.retire_outside_room = true
 	_add_wall(lab, "LeftBoundary", Vector2(-10, 360), Vector2(20, 720))
 	_add_wall(lab, "RightBoundary", Vector2(1290, 360), Vector2(20, 720))
 	_add_wall(lab, "CeilingBoundary", Vector2(640, 70), Vector2(1280, 20))
