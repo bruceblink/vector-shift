@@ -29,7 +29,8 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - `Shift` 闪避
 - 鼠标左键执行定向冲击（Impulse）
 - 鼠标右键按下锁定运动目标，移动鼠标指定方向，释放右键执行折轨（Redirect）
-- `Esc` 取消当前折轨锁定
+- `Esc` 优先取消当前折轨锁定；未锁定时暂停或恢复连续试验
+- `P` 直接暂停或恢复，暂停面板也提供恢复按钮
 
 ## 目录
 
@@ -67,7 +68,8 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - [ ] PR #12 保留未合并状态，等待用户明确授权
 - [ ] P4-S2C-2B 真人试玩、手感与关卡平衡收敛
 - [x] P4-S3-A 三平台私有试玩包本地导出、资源/架构校验与 Linux 实际窗口启动（本地验收）
-- [ ] P4-S3-B Windows/macOS 真机、外部试玩与原型阶段最终验收
+- [ ] P4-S3-B1 暂停与输入隔离、本地试玩 JSON、构建身份追溯（本地验收）
+- [ ] P4-S3-B2 Windows/macOS 真机、外部试玩与原型阶段最终验收
 
 完整手感、真实显示设备和 Windows/macOS/Linux 三平台构建仍属于 P4 验收范围。
 
@@ -150,6 +152,12 @@ godot --headless --fixed-fps 60 --path . --script res://tests/full_loadout_matri
 ## P4-S3-A 本地试玩构建
 
 使用固定 Godot 4.7.2 官方模板，在 Linux x86-64 宿主上从本地 Git 提交生成 Windows x86-64、macOS Universal 和 Linux x86-64 私有试玩包。构建脚本 `tools/build_playtest.py` 校验模板、资源包内容、二进制架构并生成 SHA-256 清单；不下载、不推送、不发布。详见 [本地试玩构建说明](docs/PLAYTEST_BUILD.md)。
+
+## P4-S3-B1 试玩会话与本地报告
+
+连续试验支持 P 暂停/恢复、Esc 优先取消折轨锁定（无锁定时暂停/恢复）以及 HUD 暂停按钮。暂停冻结玩家、刚体、主动敌人预警、弹体寿命、能量恢复与有效物理步计时；清理跨暂停的临时输入和锁定，不重置已支付折轨资格或资源。独立实验室仍保留原 Esc 取消行为。
+
+完成四房间后，在 View trial report 中查看物理模拟时间、整轮墙钟时间（含暂停）、暂停墙钟时间和原装配数值快照。点击 Save JSON locally 才在 `user://playtest_reports/` 写入独立 JSON 文件；报告包含平台、引擎版本、打包身份、装备 ID、离场资源、重试与耗时，不包含账户或设备标识，不自动上传。正式本地构建在临时源码副本中生成资源 `resources/playtest_build.json`，将准确源提交与源文件树写入游戏包；编辑器直接运行标记为 unpackaged。真人反馈仍需由实际试玩者提供。
 
 ## CI 触发规则
 

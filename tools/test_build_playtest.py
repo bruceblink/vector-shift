@@ -1,5 +1,6 @@
 """试玩包校验器的拒绝路径，构造独立最小 PCK v4 测试样本。"""
 import hashlib
+import json
 import struct
 import unittest
 
@@ -15,11 +16,11 @@ REQUIRED = [
 ]
 
 
-def fixture(names):
+def fixture(names, payloads=None):
     data = bytearray(112)
     entries = []
     for index, name in enumerate(names):
-        payload = f"sample-{index}".encode()
+        payload = (payloads or {}).get(name, f"sample-{index}".encode())
         offset = len(data) - 112
         data.extend(payload)
         key = name.encode() + b"\0"
@@ -36,6 +37,16 @@ def fixture(names):
 class PackTests(unittest.TestCase):
     def test_valid_pack(self):
         self.assertEqual(verify_pck(fixture(REQUIRED)), 5)
+
+    def test_build_identity(self):
+        name = "resources/playtest_build.json"
+        identity = {"schema": 1, "source_commit": "a" * 40, "source_tree": "b" * 40}
+        data = fixture(REQUIRED + [name], {name: json.dumps(identity).encode()})
+        self.assertEqual(verify_pck(data, identity), 6)
+        with self.assertRaisesRegex(ValueError, "build identity"):
+            verify_pck(data, {**identity, "source_commit": "c" * 40})
+        with self.assertRaisesRegex(ValueError, "build identity"):
+            verify_pck(fixture(REQUIRED), identity)
 
     def test_internal_paths(self):
         for name in ("tests/fixture.gdc", "docs/design.txt", "tools/build.py", ".github/private.yml"):

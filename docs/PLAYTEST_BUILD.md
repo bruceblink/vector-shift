@@ -35,7 +35,7 @@ python3 tools/build_playtest.py --godot /path/to/Godot
 
 ## 真人试玩验收
 
-在授权的本机环境解包。Linux 运行 VectorShift.x86_64；Windows 运行 VectorShift.exe；两个平台需保留同目录的 VectorShift.pck。macOS 解包后启动 Vector Shift.app；不得为试玩而关闭系统级安全保护。出现签名或 Gatekeeper 阻塞则记录，另行处理正式签名。先验证菜单及进入战斗，再完成四房间并查看 View trial report。记录操作时长、装备、重试、输入反馈、能量容错、敌人预警是否清晰、崩溃与穿透等问题。重点覆盖未安装供能或反应模块的重载耦合器组合，以及带驱动增幅器的低质量弹体折回策略。人工试玩目标八至十二分钟；自动化模拟时间不是验收依据。
+在授权的本机环境解包。Linux 运行 VectorShift.x86_64；Windows 运行 VectorShift.exe；两个平台需保留同目录的 VectorShift.pck。macOS 解包后启动 Vector Shift.app；不得为试玩而关闭系统级安全保护。出现签名或 Gatekeeper 阻塞则记录，另行处理正式签名。先验证菜单及进入战斗；使用 P 或 Esc 测试暂停、恢复及输入隔离，再完成四房间并查看 View trial report。点击 Save JSON locally 保存报告。报告存于 Godot 的 user://playtest_reports 目录，保存按钮的提示包含绝对路径；不会自动上传。报告区分整轮墙钟时间、暂停墙钟时间和物理模拟时间，并包含打包源提交与文件树。记录操作时长、装备、重试、输入反馈、能量容错、敌人预警是否清晰、崩溃与穿透等问题。重点覆盖未安装供能或反应模块的重载耦合器组合，以及带驱动增幅器的低质量弹体折回策略。人工试玩目标八至十二分钟；自动化模拟时间不是验收依据。
 
 ## 验收范围
 
