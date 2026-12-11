@@ -2,6 +2,8 @@
 
 | 名称 | 版本 | 来源 | 许可证 | 用途 | 状态 |
 |---|---|---|---|---|---|
-| Godot Engine | 4.7.2 | https://godotengine.org/ | 由 Godot 项目发布的许可证 | 编辑器、运行时和导出工具 | 已确认工具可用 |
+| Godot Engine | 4.7.2 | https://godotengine.org/ | MIT（Expat）及内置第三方组件各自许可证 | 编辑器、运行时和导出工具 | 已确认工具可用 |
 
 当前原型使用 GDScript 绘制的几何占位图形，没有导入第三方字体、音频、美术、模型或人工智能生成素材。新增资源必须先补充登记，再提交资源文件。
+
+官方 4.7.2.stable 导出模板与编辑器版本绑定，来源为 Godot 官方 godot-builds 发布。私有试玩包附带 Godot 引擎的许可证、内置组件版权和许可证文本（由对应引擎公开 API 生成），以及 Vector Shift 专有版权声明。参见 PLAYTEST_BUILD.md。
