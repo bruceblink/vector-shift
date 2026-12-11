@@ -46,3 +46,7 @@ jobs:
         run: godot --headless --path . --script res://tests/projectile_smoke.gd
       - name: P2 combat room smoke test
         run: godot --headless --path . --script res://tests/combat_room_smoke.gd
+      - name: P2 real impact and transmission test
+        run: timeout 30s godot --headless --path . --script res://tests/impact_physics_smoke.gd
+      - name: P2 default room normal-input clear test
+        run: timeout 30s godot --headless --path . --script res://tests/combat_room_input_smoke.gd
