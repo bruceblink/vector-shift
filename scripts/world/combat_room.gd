@@ -89,4 +89,4 @@ func refresh_room_state() -> void:
 			if room_number == 2:
 				room_status.text += "\nUse masses against guards. Avoid charge warnings."
 			elif room_number == 4:
-				room_status.text += "\nRedirect upward. Avoid the air guard shot warning."
+				room_status.text += "\nRedirect a mass upward, or return a light guard shot."

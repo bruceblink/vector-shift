@@ -269,4 +269,4 @@ func _check_equipped_trial(game: Node) -> bool:
 		return false
 	_click(game.abort_button.get_global_rect().get_center())
 	await _ui_frames(4)
-	return _check(not is_instance_valid(abandoned) and game.menu != null and game.menu.selected_indices() == selection and game.completed_rooms == 0 and game.room_index == -1 and completion_count == 1, "放弃清除进度并保留装备选择，不得产生完成事件")
+	return _check(not is_instance_valid(abandoned) and game.menu != null and game.menu.selected_indices() == selection and game.completed_rooms == 0 and game.room_index == -1 and completion_count == 1 and game.menu.get_trial_report().is_empty() and not game.menu.report_button.visible, "放弃清除进度并保留装备选择，不得产生完成事件")

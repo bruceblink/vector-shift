@@ -18,6 +18,10 @@ var preview_stats: Dictionary = {}
 var _stats_labels: Dictionary = {}
 var _submitted := false
 var _run_note: Label
+var report_button: Button
+var _report_dialog: AcceptDialog
+var _report_rows: Array[Dictionary] = []
+var _strategy_note: Label
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -59,6 +63,15 @@ func _build_interface() -> void:
 	page.add_child(footer)
 	_run_note = _add_label(footer, "Prototype 0.1    |    Complete all four rooms.", 15, MUTED)
 	_run_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	report_button = Button.new()
+	report_button.text = "View trial report"
+	report_button.custom_minimum_size = Vector2(152, 42)
+	report_button.hide()
+	report_button.pressed.connect(_show_trial_report)
+	footer.add_child(report_button)
+	_report_dialog = AcceptDialog.new()
+	_report_dialog.title = "Motion Laboratory / Trial report"
+	add_child(_report_dialog)
 	reset_button = Button.new()
 	reset_button.text = "Reset modules"
 	reset_button.custom_minimum_size = Vector2(142, 42)
@@ -132,8 +145,8 @@ func _add_stats(parent: VBoxContainer) -> void:
 		var number := _add_label(grid, "", 18, INK)
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_stats_labels[row[0]] = number
-	var note := _add_label(parent, "Energy recovery is bounded. No module can bypass the base control rules.", 15, ACCENT)
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_strategy_note = _add_label(parent, "", 15, ACCENT)
+	_strategy_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 func selected_indices() -> Array[int]:
 	var indices: Array[int] = []
@@ -154,6 +167,7 @@ func _refresh_preview() -> void:
 	var driver := Catalog.build(indices)
 	preview_stats = driver.snapshot() if driver != null else {}
 	start_button.disabled = _submitted or preview_stats.is_empty()
+	_update_strategy_note()
 	for i in range(slot_descriptions.size()):
 		var selected := indices[i]
 		slot_descriptions[i].text = "Standard parameters" if selected <= 0 else Catalog.describe(Catalog.options_for(i)[selected - 1])
@@ -173,6 +187,22 @@ func _refresh_preview() -> void:
 				label.text = "%.3f" % float(preview_stats[key])
 			_:
 				label.text = "%.0f" % float(preview_stats[key])
+
+# 提示来自有效装备参数，而不是硬编码某个模块索引。
+func _update_strategy_note() -> void:
+	if preview_stats.is_empty():
+		_strategy_note.text = "Invalid configuration."
+		return
+	var notes: PackedStringArray = []
+	if float(preview_stats.impulse_strength) > Driver.BASE_IMPULSE:
+		notes.append("More speed raises redirect cost. Return light enemy shots.")
+	else:
+		notes.append("Build motion, then redirect only as needed.")
+	if float(preview_stats.max_distance) < Driver.BASE_RANGE:
+		notes.append("Short range: approach before locking.")
+	elif float(preview_stats.max_distance) > Driver.BASE_RANGE:
+		notes.append("Use the extended range to lock earlier.")
+	_strategy_note.text = " ".join(notes)
 
 func _reset() -> void:
 	_apply_indices([0, 0, 0, 0])
@@ -198,3 +228,22 @@ func set_completion_message(completed: int, elapsed: float, retries: int) -> voi
 
 func set_abandoned_message() -> void:
 	_run_note.text = "TRIAL ABANDONED  /  Start a new trial."
+
+
+# 仅展示本次已完成试验的独立数值快照，重新装配不改变报告。
+func set_trial_report(rows: Array[Dictionary]) -> void:
+	_report_rows.assign(rows.duplicate(true))
+	report_button.visible = _report_rows.size() == 4
+
+func get_trial_report() -> Array[Dictionary]:
+	var copy: Array[Dictionary] = []
+	copy.assign(_report_rows.duplicate(true))
+	return copy
+
+func _show_trial_report() -> void:
+	var lines: PackedStringArray = ["Room departure snapshots / simulation time"]
+	for row in _report_rows:
+		lines.append("\n%02d  %s  |  %.2f s  |  Retries %d" % [row.room, row.name, row.seconds, row.retries])
+		lines.append("Hull %.1f / 100   Energy %.1f / %.0f   Reserve %.1f   Chain %d" % [row.hull, row.energy, row.capacity, row.reserve, row.chain])
+	_report_dialog.dialog_text = "\n".join(lines)
+	_report_dialog.popup_centered(Vector2i(720, 380))
