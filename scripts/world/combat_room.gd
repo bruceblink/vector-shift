@@ -1,27 +1,79 @@
 extends Node
-## 基础战斗房间状态。跟踪活动敌人并在全部失效后发出清场事件。
-
+## 房间局部目标。默认独立实验室仅要求清场；路线房间可附加训练或动量中继目标。
 signal room_cleared
 
+@export var room_number := 2
+@export var room_total := 0
+@export var room_name := "DYNAMIC PHYSICS COMBAT"
+@export var require_training := false
+@export var require_relay := false
+
 @onready var room_status: Label = get_node("../Interface/RoomStatus")
+@onready var player: CharacterBody2D = get_node("../Player")
 var active_enemy_count := 0
 var room_is_cleared := false
+var moved := false
+var jumped := false
+var impulsed := false
+var redirected := false
+var relayed := false
+var _start_x := 0.0
 
 func _ready() -> void:
+	_start_x = player.global_position.x
+	if require_training:
+		player.jumped.connect(func(): jumped = true)
+		var vector := get_node("../VectorSystem")
+		vector.impulse_applied.connect(func(_target, _impulse): impulsed = true)
+		vector.target_released.connect(_on_redirect)
+	if require_relay:
+		get_node("../CombatSystem").kinetic_contact.connect(_on_kinetic_contact)
 	refresh_room_state()
 
 func _process(_delta: float) -> void:
 	refresh_room_state()
 
+func _on_redirect(_target: RigidBody2D, cost: float) -> void:
+	# 必须是付费的方向变化；无成本重复操作不能完成教学目标。
+	if cost > 0.000001:
+		redirected = true
+
+func _on_kinetic_contact(source: RigidBody2D, other: RigidBody2D, speed: float) -> void:
+	if speed >= 80.0 and source.is_in_group("kinetic_objects") and other.is_in_group("kinetic_objects"):
+		relayed = true
+
+func _mark(value: bool) -> String:
+	return "OK" if value else "--"
+
 func refresh_room_state() -> void:
+	# 只统计本房间直接子节点，避免旧房间或测试夹具的全局组污染。
 	active_enemy_count = 0
-	for node in get_tree().get_nodes_in_group("vector_enemies"):
-		if is_instance_valid(node) and not node.is_queued_for_deletion():
+	for node in get_parent().get_children():
+		if node.is_in_group("vector_enemies") and not node.is_queued_for_deletion():
 			active_enemy_count += 1
-	if active_enemy_count == 0 and not room_is_cleared:
+	if not player.is_disabled and absf(player.global_position.x - _start_x) >= 60.0:
+		moved = true
+	var goals_met := active_enemy_count == 0
+	if require_training:
+		goals_met = goals_met and moved and jumped and impulsed and redirected
+	if require_relay:
+		goals_met = goals_met and relayed
+	if goals_met and not player.is_disabled and not room_is_cleared:
 		room_is_cleared = true
 		room_cleared.emit()
+	var prefix := "ROOM %02d" % room_number
+	if room_total > 0:
+		prefix += "/%02d" % room_total
 	if room_is_cleared:
-		room_status.text = "ROOM 02 / COMBAT CLEAR  /  READY FOR NEXT TEST"
+		room_status.text = prefix + " / COMPLETE"
+	elif require_training:
+		room_status.text = prefix + " / " + room_name + "\nMove [%s]  Jump [%s]  Impulse [%s]  Redirect [%s]" % [_mark(moved), _mark(jumped), _mark(impulsed), _mark(redirected)]
+	elif require_relay:
+		room_status.text = prefix + " / " + room_name + "\nMass-to-mass contact [%s]  Active drones %02d" % [_mark(relayed), active_enemy_count]
 	else:
-		room_status.text = "ROOM 02 / DYNAMIC PHYSICS COMBAT  /  ACTIVE %02d" % active_enemy_count
+		room_status.text = prefix + " / " + room_name + "  /  ACTIVE %02d" % active_enemy_count
+		if room_total > 0:
+			if room_number == 2:
+				room_status.text += "\nUse moving masses to disable both drones."
+			elif room_number == 4:
+				room_status.text += "\nBuild speed, redirect upward toward the air guard."

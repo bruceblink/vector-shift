@@ -22,7 +22,7 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 
 ## 当前操作
 
-启动时选择四个装备槽位，实时预览参数，点击 ENTER LABORATORY 进入战斗。清场后点击 RETURN TO LOADOUT 返回装备界面；玩家普通重启不刷新能量。
+启动时选择四个装备槽位，实时预览参数，点击 ENTER LABORATORY 进入四房间试验。完成当前房间后点击 NEXT ROOM 进入下一间；第四间完成后点击 FINISH / LOADOUT 返回装备界面。ABANDON TRIAL 需再次点击 CONFIRM ABANDON 才会放弃整轮，清除进度且不计完成。玩家普通重启不刷新能量。
 
 - `A / D` 移动
 - `Space` 跳跃
@@ -55,9 +55,11 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - [x] P2 阶段远端 CI 与合并验收（[PR #2](https://github.com/bruceblink/vector-shift/pull/2)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48708185479)）
 - [x] P3-S1 矢量驱动器、驱动/矢量/容量型供能模块和基础组合验收（[PR #3](https://github.com/bruceblink/vector-shift/pull/3)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48709543530)）
 - [x] P3-S2 反应模块、有限储备供能与伤害/能量循环边界验收（[PR #4](https://github.com/bruceblink/vector-shift/pull/4)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48714719618)）
-- [x] P3-S3 六模块装备目录、36 种合法组合、实时预览与装备交互实现及本地回归
-- [ ] P3-S3 远端 CI 与合并验收
-- [ ] P4 原型验收
+- [x] P3-S3 六模块装备目录、36 种合法组合、实时预览与装备交互验收（[PR #5](https://github.com/bruceblink/vector-shift/pull/5)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48716759653)）
+- [x] P4-S1 四房间连续流程、教学目标、真实动量中继、悬空守卫与正常输入通关本地回归
+- [ ] P4-S1 远端 CI 与合并验收
+- [ ] P4-S2 物理稳定性、操作手感、关卡交互及视觉反馈完善
+- [ ] P4-S3 三平台构建、外部试玩与原型阶段最终验收
 
 完整手感、真实显示设备和 Windows/macOS/Linux 三平台构建仍属于 P4 验收范围。
 
@@ -71,7 +73,16 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 
 第六个模块 Mass Coupler（重载耦合器）位于矢量槽，与 Precision Lens 互斥：操控距离 336 px、质量上限 4.2、折轨成本系数 0.138。它以缩短距离和增加折轨成本换取重载操控。四个槽位的六个模块和空槽可组成 36 种合法装配。
 
-正常入口提供装备选择和实时参数预览。进入房间时验证资源并生成一次参数快照；战斗中不能换装。清场后才允许返回装配界面并启动新的独立房间，保留上次选择。普通玩家重启既不补满能量，也不刷新储备或恢复已清除的资格。
+正常入口提供装备选择和实时参数预览。整轮试验保持同一装备；进入每个新房间时独立初始化生命、控制能量和储备。普通玩家重启既不补满能量，也不刷新储备或恢复已清除的资格。整轮完成或明确放弃后才可返回装配，保留上次选择。
+
+## P4-S1 四房间试验
+
+1. Motion & Redirect：移动至少 60 px、实际跳跃、冲击并完成一次正成本折轨。
+2. Dynamic Combat：沿用已验收的基础战斗布局，击败两个敌人。
+3. Momentum Relay：至少一次高速实验刚体间接触，并击败中继守卫。
+4. Combined Trial：地面与悬空守卫、危险区及敌方弹体；利用冲击与向上折轨击败守卫。
+
+四个房间使用原有 Godot 物理系统，不通过脚本强制击杀。标准装备的连续输入回归已验证全部四间；其中第三间的中继刚体实际造成伤害，第四间的付费折轨实际命中悬空目标。36 种装备仍完成参数与初始化回归，但未声称每一种均连续通关。当前图形为程序化占位表现，HUD 使用英文，目标体验时长及真人手感尚未验证。
 
 ## CI 触发规则
 

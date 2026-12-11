@@ -3,6 +3,7 @@ extends CharacterBody2D
 
 signal health_changed(current: float, maximum: float)
 signal player_disabled
+signal jumped
 
 const SPEED := 280.0
 const JUMP_VELOCITY := -470.0
@@ -33,6 +34,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, 1800.0 * delta)
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
+		jumped.emit()
 	if Input.is_action_just_pressed("evade") and evade_time <= 0.0:
 		var evade_direction: float = sign(direction)
 		if evade_direction == 0.0:
@@ -58,6 +60,7 @@ func apply_damage(amount: float) -> void:
 	queue_redraw()
 
 func respawn() -> void:
+	evade_time = 0.0
 	global_position = spawn_position
 	velocity = Vector2.ZERO
 	health = 100.0

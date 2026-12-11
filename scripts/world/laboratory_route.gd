@@ -1,0 +1,92 @@
+extends RefCounted
+## 四个原型实验房间共享已验收的物理场景；仅在入树前配置布局与目标。
+const ROOM = preload("res://scenes/laboratory/motion_laboratory.tscn")
+const Driver = preload("res://scripts/equipment/vector_driver.gd")
+const ROOM_NAMES = ["MOTION & REDIRECT", "DYNAMIC COMBAT", "MOMENTUM RELAY", "COMBINED TRIAL"]
+
+static func create(index: int, driver: Driver) -> Node2D:
+	if index < 0 or index >= ROOM_NAMES.size() or driver == null or not driver.is_valid_loadout():
+		return null
+	var lab := ROOM.instantiate() as Node2D
+	lab.get_node("VectorSystem").driver_config = driver.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as Driver
+	var objective := lab.get_node("CombatRoom")
+	objective.room_number = index + 1
+	objective.room_total = ROOM_NAMES.size()
+	objective.room_name = ROOM_NAMES[index]
+	lab.route_room = true
+	match index:
+		0:
+			_configure_training(lab)
+		1:
+			pass # 原有动态战斗房间保持已验收布局。
+		2:
+			_configure_relay(lab)
+		3:
+			_configure_combined(lab)
+	_add_wall(lab, "LeftBoundary", Vector2(-10, 360), Vector2(20, 720))
+	_add_wall(lab, "RightBoundary", Vector2(1290, 360), Vector2(20, 720))
+	_add_wall(lab, "CeilingBoundary", Vector2(640, 70), Vector2(1280, 20))
+	return lab
+
+static func _configure_training(lab: Node2D) -> void:
+	var objective := lab.get_node("CombatRoom")
+	objective.require_training = true
+	for name in ["EnemyA", "EnemyB", "EnemyProjectile", "HazardZone", "Platform", "MassB"]:
+		lab.get_node(name).free()
+	lab.get_node("Player").position = Vector2(250, 540)
+	var body := lab.get_node("MassA") as RigidBody2D
+	body.position = Vector2(520, 520)
+	body.label_text = "TRAINING MASS"
+	_set_free_motion(body)
+
+static func _configure_relay(lab: Node2D) -> void:
+	var objective := lab.get_node("CombatRoom")
+	objective.require_relay = true
+	for name in ["EnemyB", "EnemyProjectile", "HazardZone", "Platform"]:
+		lab.get_node(name).free()
+	lab.get_node("Player").position = Vector2(200, 540)
+	var a := lab.get_node("MassA") as RigidBody2D
+	var b := lab.get_node("MassB") as RigidBody2D
+	var enemy := lab.get_node("EnemyA") as RigidBody2D
+	a.position = Vector2(350, 540)
+	b.position = Vector2(470, 540)
+	enemy.position = Vector2(575, 540)
+	enemy.max_health = 14.0
+	enemy.enemy_label = "RELAY DRONE"
+	a.label_text = "RELAY A"
+	b.label_text = "RELAY B"
+	for body in [a, b, enemy]:
+		_set_free_motion(body)
+
+static func _configure_combined(lab: Node2D) -> void:
+	# 两个不同质量的刚体与危险区；保留原有接触伤害，不引入脚本击杀。
+	lab.get_node("Player").position = Vector2(200, 540)
+	lab.get_node("Platform").position = Vector2(650, 460)
+	lab.get_node("MassA").position = Vector2(510, 530)
+	lab.get_node("MassB").position = Vector2(700, 350)
+	lab.get_node("EnemyA").position = Vector2(780, 530)
+	var elevated := lab.get_node("EnemyB") as RigidBody2D
+	elevated.position = Vector2(1060, 450)
+	elevated.gravity_scale = 0.0
+	elevated.max_health = 24.0
+	elevated.enemy_label = "AIR GUARD"
+	lab.get_node("HazardZone").position = Vector2(1060, 580)
+	lab.get_node("EnemyProjectile").position = Vector2(1140, 540)
+	lab.get_node("EnemyA").enemy_label = "GUARD A"
+
+static func _set_free_motion(body: RigidBody2D) -> void:
+	body.gravity_scale = 0.0
+	body.linear_damp_mode = RigidBody2D.DAMP_MODE_REPLACE
+	body.linear_damp = 0.0
+	body.continuous_cd = RigidBody2D.CCD_MODE_CAST_SHAPE
+
+static func _add_wall(lab: Node2D, wall_name: String, point: Vector2, extent: Vector2) -> void:
+	var wall := StaticBody2D.new()
+	wall.name = wall_name
+	wall.position = point
+	var collider := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = extent
+	collider.shape = shape
+	wall.add_child(collider)
+	lab.add_child(wall)
