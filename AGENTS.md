@@ -26,6 +26,8 @@ Vector Shift 是独立原创商业游戏项目。不得从 Polygon Relay、n-gon
 
 每个独立功能先运行相关测试，再提交。P0 至少执行 Godot 项目解析检查、无头启动检查和可用时的真实窗口检查。发现工具版本不可用时，记录实际版本和阻塞原因。
 
+纯文档变更不触发游戏 CI：包括 README.md、AGENTS.md、CHANGELOG.md、docs/ 及其他非运行时文档目录、Markdown、reStructuredText 和 AsciiDoc 文件。代码、场景、工程配置、运行时资源、测试和 CI 工作流变更必须执行 CI；混合变更不得借文档排除规则跳过代码验收。实际游戏资源应放在 assets/ 或 resources/，不得放入文档目录。
+
 ## Git
 
 main 是长期主线。每个独立功能单独提交并推送。推送前先确认工作区、远端和提交祖先关系。禁止强制推送、未经授权公开仓库和覆盖已有目录。

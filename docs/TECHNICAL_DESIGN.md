@@ -6,7 +6,7 @@ Vector System（矢量系统）只计算目标选择、锁定状态、运动改�
 
 ## 当前架构
 
-Godot 原生 Node2D、CharacterBody2D、RigidBody2D、StaticBody2D、CanvasLayer、场景和 GDScript 组成初始工程。`scenes/laboratory/motion_laboratory.tscn` 是当前入口。`scripts/core/laboratory.gd` 负责实验室背景和提示。`scripts/player/laboratory_player.gd` 负责玩家移动、跳跃和闪避。`scripts/physics/laboratory_body.gd` 负责实验刚体的可视化和碰撞监听准备。`scripts/vector/vector_system.gd` 负责目标点查询、Impulse、Redirect、能量成本和操控限制。`scripts/enemies/kinetic_enemy.gd` 负责基础敌人的生命值与已结算伤害。`scripts/combat/combat_system.gd` 统一监听真实刚体接触、采样速度、结算相对速度与战斗事件，并显示战斗反馈。
+Godot 原生 Node2D、CharacterBody2D、RigidBody2D、StaticBody2D、CanvasLayer、场景和 GDScript 组成初始工程。`scenes/core/prototype.tscn` 是应用入口，`scenes/laboratory/motion_laboratory.tscn` 是独立战斗实验室场景。`scripts/core/laboratory.gd` 负责实验室背景和提示。`scripts/player/laboratory_player.gd` 负责玩家移动、跳跃和闪避。`scripts/physics/laboratory_body.gd` 负责实验刚体的可视化和碰撞监听准备。`scripts/vector/vector_system.gd` 负责目标点查询、Impulse、Redirect、能量成本和操控限制。`scripts/enemies/kinetic_enemy.gd` 负责基础敌人的生命值与已结算伤害。`scripts/combat/combat_system.gd` 统一监听真实刚体接触、采样速度、结算相对速度与战斗事件，并显示战斗反馈。
 
 ## 物理边界
 
@@ -21,6 +21,12 @@ Godot 原生 Node2D、CharacterBody2D、RigidBody2D、StaticBody2D、CanvasLayer
 `scripts/equipment/vector_driver.gd` 定义基础矢量驱动器及四个装备槽。`scripts/equipment/vector_module.gd` 定义单个模块及参数倍率。当前实现驱动槽（冲击强度）、矢量槽（距离、质量上限、折轨成本）、反应槽（付费折轨回收比例）和供能槽（容量、有限储备）。
 
 每槽最多安装一个模块；ID 不可重复，倍率必须有限并处于 [0.5, 1.5]，不得修改不属于当前槽位的参数。驱动器按基础值与对应倍率相乘形成数值快照；组合结果与模块顺序无关。Vector System 在进入房间时验证并取得快照，能量仅初始化一次。非法资源关闭矢量操控，禁止回退默认权限。当前不支持运行中换装；共享资源和返回快照的修改不影响已启动房间。默认数值保持 P2，折轨仍保持速率并按质量、速度矢量变化和装备成本系数扣除能量，能量不足不执行。玩家重启不补充能量。
+
+## 装备选择与房间生命周期
+
+`scripts/equipment/equipment_catalog.gd` 是六模块目录，按四个槽位返回独立资源副本；索引 0 表示空槽，未知索引拒绝。装配共有 2×3×2×3=36 种合法组合。预览与 Vector System 初始化使用同一个 Resource 参数计算实现，不在 UI 重复硬编码属性。重载耦合器提供质量倍率 1.4、距离倍率 0.8 和成本倍率 1.15。
+
+`scripts/ui/loadout_menu.gd` 使用原生 OptionButton 与 Button，显示实际装备参数和规则；`scripts/core/prototype.gd` 负责菜单和房间切换。菜单存在时不创建物理房间；进入请求只接受一次，延迟切换以避免输入事件重入。清场后才显示返回按钮；返回时先将旧房间移出场景树，再释放并创建菜单，避免旧敌人组及信号干扰新房间。新房间按所选配置独立初始化，普通玩家重启仍保持旧房间资源预算。直接启动战斗实验室仍支持既有回归测试和 Inspector 调试。
 
 ## 反应与有限供能
 

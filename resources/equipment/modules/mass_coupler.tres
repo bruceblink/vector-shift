@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/equipment/vector_module.gd" id="1_module"]
+
+[resource]
+script = ExtResource("1_module")
+module_id = &"mass_coupler"
+display_name = "Mass Coupler"
+slot = 1
+range_scale = 0.8
+mass_scale = 1.4
+redirect_cost_scale = 1.15
