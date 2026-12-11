@@ -6,27 +6,46 @@ signal target_released(target: RigidBody2D, cost: float)
 signal impulse_applied(target: RigidBody2D, impulse: Vector2)
 signal control_energy_changed(current: float, maximum: float)
 
-const MAX_ENERGY := 100.0
-const MAX_DISTANCE := 420.0
-const MAX_MASS := 3.0
-const IMPULSE_STRENGTH := 420.0
-const MIN_REDIRECT_SPEED := 24.0
-const REDIRECT_COST_SCALE := 0.12
+const Driver = preload("res://scripts/equipment/vector_driver.gd")
+# 基准常量保留用于 P2 回归对照，实际参数来自装备快照。
+const MAX_ENERGY := Driver.BASE_ENERGY
+const MAX_DISTANCE := Driver.BASE_RANGE
+const MAX_MASS := Driver.BASE_MASS
+const IMPULSE_STRENGTH := Driver.BASE_IMPULSE
+const MIN_REDIRECT_SPEED := Driver.MIN_REDIRECT_SPEED
+const REDIRECT_COST_SCALE := Driver.BASE_REDIRECT_COST
+
+@export var driver_config: Driver = preload("res://resources/equipment/standard_driver.tres")
 const CONTROLLABLE_LAYER := 4
 
 @onready var player: CharacterBody2D = get_node("../Player")
 @onready var status_label: Label = get_node("../Interface/Status")
 @onready var info_label: Label = get_node("../Interface/InfoPanel/Text")
 
-var control_energy := MAX_ENERGY
+var control_energy := 0.0
+var _driver_stats: Dictionary = {}
+var _loadout_valid := false
 var locked_target: RigidBody2D
 var lock_active := false
 var feedback := "READY"
 var pending_inputs: Array[InputEvent] = []
 
+# 运行时只读数值快照，避免共享 Resource 被修改后改变当前房间规则。
+func get_driver_stats() -> Dictionary:
+	return _driver_stats.duplicate()
+
+func _initialize_driver() -> void:
+	_driver_stats = driver_config.snapshot() if driver_config != null else {}
+	_loadout_valid = not _driver_stats.is_empty()
+	if not _loadout_valid:
+		feedback = "INVALID DRIVER"
+		return
+	control_energy = _driver_stats.max_energy
+
 func _ready() -> void:
 	player.connect("player_disabled", _on_player_disabled)
-	control_energy_changed.emit(control_energy, MAX_ENERGY)
+	_initialize_driver()
+	control_energy_changed.emit(control_energy, float(_driver_stats.get("max_energy", 0.0)))
 	_update_interface()
 
 func _process(_delta: float) -> void:
@@ -34,7 +53,7 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if player.is_disabled:
+	if player.is_disabled or not _loadout_valid:
 		return
 	# 保留事件坐标，避免在物理查询前鼠标移动导致目标变化。
 	if event.is_action_pressed("ui_cancel"):
@@ -50,7 +69,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(_delta: float) -> void:
 	# 只在物理步查询空间，禁止失效玩家继续操控。
-	if player.is_disabled:
+	if player.is_disabled or not _loadout_valid:
 		pending_inputs.clear()
 		return
 	if lock_active and (not is_instance_valid(locked_target) or not _can_control(locked_target)):
@@ -70,6 +89,8 @@ func _physics_process(_delta: float) -> void:
 	pending_inputs.clear()
 
 func _find_target(point: Vector2) -> RigidBody2D:
+	if not _loadout_valid:
+		return null
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = point
 	query.collision_mask = CONTROLLABLE_LAYER
@@ -83,7 +104,7 @@ func _find_target(point: Vector2) -> RigidBody2D:
 	return null
 
 func _can_control(body: RigidBody2D) -> bool:
-	return is_instance_valid(body) and not body.is_queued_for_deletion() and (body.collision_layer & CONTROLLABLE_LAYER) != 0 and body.mass <= MAX_MASS and player.global_position.distance_to(body.global_position) <= MAX_DISTANCE
+	return _loadout_valid and is_instance_valid(body) and not body.is_queued_for_deletion() and (body.collision_layer & CONTROLLABLE_LAYER) != 0 and body.mass <= float(_driver_stats.max_mass) and player.global_position.distance_to(body.global_position) <= float(_driver_stats.max_distance)
 
 func _apply_impulse_to_target(point: Vector2) -> void:
 	var target := _find_target(point)
@@ -94,7 +115,7 @@ func _apply_impulse_to_target(point: Vector2) -> void:
 	if direction.is_zero_approx():
 		feedback = "NO DIRECTION"
 		return
-	var impulse := direction * IMPULSE_STRENGTH
+	var impulse := direction * float(_driver_stats.impulse_strength)
 	target.apply_central_impulse(impulse)
 	feedback = "IMPULSE APPLIED"
 	impulse_applied.emit(target, impulse)
@@ -129,7 +150,7 @@ func _complete_redirect(point: Vector2) -> void:
 		return
 	var velocity_after := direction * speed
 	# 折轨保持释放时的速率，成本取决于实际速度矢量变化。
-	var cost := locked_target.mass * velocity_before.distance_to(velocity_after) * REDIRECT_COST_SCALE
+	var cost := locked_target.mass * velocity_before.distance_to(velocity_after) * float(_driver_stats.redirect_cost_scale)
 	if control_energy < cost:
 		_cancel_redirect("ENERGY LOW")
 		return
@@ -141,7 +162,7 @@ func _complete_redirect(point: Vector2) -> void:
 	control_energy -= cost
 	feedback = "REDIRECT APPLIED"
 	target_released.emit(target, cost)
-	control_energy_changed.emit(control_energy, MAX_ENERGY)
+	control_energy_changed.emit(control_energy, float(_driver_stats.max_energy))
 
 func _cancel_redirect(reason: String) -> void:
 	lock_active = false
@@ -153,8 +174,11 @@ func _on_player_disabled() -> void:
 	_cancel_redirect("PLAYER DISABLED")
 
 func _update_interface() -> void:
-	status_label.text = "MOTION LABORATORY  /  P2\nA / D 移动    Space 跳跃    Shift 闪避\n左键 冲击    右键锁定并移动鼠标    松开右键折轨\nEsc 取消  /  状态  " + feedback
-	info_label.text = "VECTOR SYSTEM\nImpulse     READY\nRedirect    " + feedback + "\nEnergy      %d / %d\nHull        %d / 100\nRange       %d px    Mass <= %.1f" % [roundi(control_energy), roundi(MAX_ENERGY), roundi(player.health), roundi(MAX_DISTANCE), MAX_MASS]
+	status_label.text = "MOTION LABORATORY  /  P3\nA / D 移动    Space 跳跃    Shift 闪避\n左键 冲击    右键锁定并移动鼠标    松开右键折轨\nEsc 取消  /  状态  " + feedback
+	if not _loadout_valid:
+		info_label.text = "VECTOR SYSTEM\nINVALID DRIVER CONFIGURATION"
+		return
+	info_label.text = "%s\nImpulse     %d\nRedirect    %s\nEnergy      %d / %d\nHull        %d / 100\nRange       %d px    Mass <= %.2f" % [_driver_stats.driver_name, roundi(float(_driver_stats.impulse_strength)), feedback, roundi(control_energy), roundi(float(_driver_stats.max_energy)), roundi(player.health), roundi(float(_driver_stats.max_distance)), float(_driver_stats.max_mass)]
 
 func _draw() -> void:
 	if not is_instance_valid(locked_target) or locked_target.is_queued_for_deletion():

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/equipment/vector_module.gd" id="1_module"]
+
+[resource]
+script = ExtResource("1_module")
+module_id = &"precision_lens"
+display_name = "Precision Lens"
+slot = 1
+range_scale = 1.2
+mass_scale = 0.85
+redirect_cost_scale = 0.8
