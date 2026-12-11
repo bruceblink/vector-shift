@@ -12,6 +12,10 @@ Godot 原生 Node2D、CharacterBody2D、RigidBody2D、StaticBody2D、CanvasLayer
 
 物理更新使用 Godot 2D 默认固定物理步长，每秒 60 次。移动对象必须使用质量、速度和冲量计算。跨平台逐帧确定性不属于产品要求，测试检查结果范围和规则约束。目标锁定不冻结对象。后续 Vector System 只能通过刚体 API 改变速度或施加冲量，不能直接替代 Physics System 的位置积分。
 
+## 矢量输入与成本
+
+鼠标事件保留 Viewport 坐标，转换到世界坐标后在物理步执行目标查询和操控请求。实验室 HUD 不拦截游戏鼠标事件。折轨使用释放时的速度模长，保持原速率。成本为目标质量乘以实际速度矢量变化的模长，再乘以 0.12。锁定和释放均检查目标有效性、质量、距离与最小运动速率；取消、失败或失效不消耗能量。玩家失效立即取消锁定并清除待处理请求。
+
 ## 事件边界
 
 后续实现通过信号传递 `target_locked`、`target_released`、`impulse_applied`、`redirect_applied`、`control_energy_changed` 和 `collision_resolved`。事件应携带目标实例、速度、质量、成本和结果状态。不得记录凭据或私密数据。

@@ -1,5 +1,5 @@
 extends Node2D
-## Vector System 的第一段实现。负责目标选择、冲击、折轨、能量成本和方向预览。
+## Vector System 负责输入请求、物理步目标查询、冲击、折轨和能量边界。
 
 signal target_locked(target: RigidBody2D)
 signal target_released(target: RigidBody2D, cost: float)
@@ -11,6 +11,8 @@ const MAX_DISTANCE := 420.0
 const MAX_MASS := 3.0
 const IMPULSE_STRENGTH := 420.0
 const MIN_REDIRECT_SPEED := 24.0
+const REDIRECT_COST_SCALE := 0.12
+const CONTROLLABLE_LAYER := 4
 
 @onready var player: CharacterBody2D = get_node("../Player")
 @onready var status_label: Label = get_node("../Interface/Status")
@@ -18,10 +20,12 @@ const MIN_REDIRECT_SPEED := 24.0
 
 var control_energy := MAX_ENERGY
 var locked_target: RigidBody2D
-var locked_speed := 0.0
+var lock_active := false
 var feedback := "READY"
+var pending_inputs: Array[InputEvent] = []
 
 func _ready() -> void:
+	player.connect("player_disabled", _on_player_disabled)
 	control_energy_changed.emit(control_energy, MAX_ENERGY)
 	_update_interface()
 
@@ -30,82 +34,133 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if player.is_disabled:
+		return
+	# 保留事件坐标，避免在物理查询前鼠标移动导致目标变化。
+	if event.is_action_pressed("ui_cancel"):
+		pending_inputs.append(event)
+		get_viewport().set_input_as_handled()
+		return
 	var mouse_button := event as InputEventMouseButton
 	if mouse_button == null:
 		return
-	if mouse_button.button_index == MOUSE_BUTTON_LEFT and mouse_button.pressed:
-		_apply_impulse_to_target()
-	if mouse_button.button_index == MOUSE_BUTTON_RIGHT:
-		if mouse_button.pressed:
-			_begin_redirect()
-		else:
-			_complete_redirect()
+	if mouse_button.button_index == MOUSE_BUTTON_RIGHT or (mouse_button.button_index == MOUSE_BUTTON_LEFT and mouse_button.pressed):
+		pending_inputs.append(mouse_button)
+		get_viewport().set_input_as_handled()
 
-func _find_target() -> RigidBody2D:
+func _physics_process(_delta: float) -> void:
+	# 只在物理步查询空间，禁止失效玩家继续操控。
+	if player.is_disabled:
+		pending_inputs.clear()
+		return
+	if lock_active and (not is_instance_valid(locked_target) or not _can_control(locked_target)):
+		_cancel_redirect("TARGET LOST")
+	for event in pending_inputs:
+		if event.is_action_pressed("ui_cancel"):
+			_cancel_redirect("CANCELLED")
+			continue
+		var mouse_button := event as InputEventMouseButton
+		var point := get_canvas_transform().affine_inverse() * mouse_button.position
+		if mouse_button.button_index == MOUSE_BUTTON_LEFT:
+			_apply_impulse_to_target(point)
+		elif mouse_button.pressed:
+			_begin_redirect(point)
+		else:
+			_complete_redirect(point)
+	pending_inputs.clear()
+
+func _find_target(point: Vector2) -> RigidBody2D:
 	var query := PhysicsPointQueryParameters2D.new()
-	query.position = get_global_mouse_position()
-	query.collision_mask = 4
+	query.position = point
+	query.collision_mask = CONTROLLABLE_LAYER
 	query.collide_with_bodies = true
 	var hits: Array[Dictionary] = get_world_2d().direct_space_state.intersect_point(query, 8)
 	for hit in hits:
 		var collider: Object = hit.get("collider")
 		var body := collider as RigidBody2D
-		if body != null and _can_control(body):
+		if _can_control(body):
 			return body
 	return null
 
 func _can_control(body: RigidBody2D) -> bool:
-	return is_instance_valid(body) and body.mass <= MAX_MASS and player.global_position.distance_to(body.global_position) <= MAX_DISTANCE
+	return is_instance_valid(body) and not body.is_queued_for_deletion() and (body.collision_layer & CONTROLLABLE_LAYER) != 0 and body.mass <= MAX_MASS and player.global_position.distance_to(body.global_position) <= MAX_DISTANCE
 
-func _apply_impulse_to_target() -> void:
-	var target := _find_target()
+func _apply_impulse_to_target(point: Vector2) -> void:
+	var target := _find_target(point)
 	if target == null:
 		feedback = "NO TARGET"
 		return
 	var direction := (target.global_position - player.global_position).normalized()
+	if direction.is_zero_approx():
+		feedback = "NO DIRECTION"
+		return
 	var impulse := direction * IMPULSE_STRENGTH
 	target.apply_central_impulse(impulse)
 	feedback = "IMPULSE APPLIED"
 	impulse_applied.emit(target, impulse)
 
-func _begin_redirect() -> void:
-	locked_target = _find_target()
+func _begin_redirect(point: Vector2) -> void:
+	lock_active = false
+	locked_target = _find_target(point)
 	if locked_target == null:
 		feedback = "NO TARGET"
 		return
-	locked_speed = locked_target.linear_velocity.length()
-	if locked_speed < MIN_REDIRECT_SPEED:
-		feedback = "IMPULSE FIRST"
-		locked_target = null
+	if locked_target.linear_velocity.length() < MIN_REDIRECT_SPEED:
+		_cancel_redirect("IMPULSE FIRST")
 		return
+	lock_active = true
 	feedback = "LOCKED"
 	target_locked.emit(locked_target)
 
-func _complete_redirect() -> void:
-	if locked_target == null:
+func _complete_redirect(point: Vector2) -> void:
+	if not lock_active:
 		return
-	var direction := (get_global_mouse_position() - locked_target.global_position).normalized()
-	var cost := locked_target.mass * locked_speed * 0.12
+	if not is_instance_valid(locked_target) or not _can_control(locked_target):
+		_cancel_redirect("TARGET LOST")
+		return
+	var velocity_before := locked_target.linear_velocity
+	var speed := velocity_before.length()
+	if speed < MIN_REDIRECT_SPEED:
+		_cancel_redirect("IMPULSE FIRST")
+		return
+	var direction := (point - locked_target.global_position).normalized()
+	if direction.is_zero_approx():
+		_cancel_redirect("NO DIRECTION")
+		return
+	var velocity_after := direction * speed
+	# 折轨保持释放时的速率，成本取决于实际速度矢量变化。
+	var cost := locked_target.mass * velocity_before.distance_to(velocity_after) * REDIRECT_COST_SCALE
 	if control_energy < cost:
-		feedback = "ENERGY LOW"
-		locked_target = null
+		_cancel_redirect("ENERGY LOW")
 		return
-	locked_target.linear_velocity = direction * locked_speed
+	var target := locked_target
+	lock_active = false
+	locked_target = null
+	target.linear_velocity = velocity_after
+	target.sleeping = false
 	control_energy -= cost
 	feedback = "REDIRECT APPLIED"
-	target_released.emit(locked_target, cost)
+	target_released.emit(target, cost)
 	control_energy_changed.emit(control_energy, MAX_ENERGY)
+
+func _cancel_redirect(reason: String) -> void:
+	lock_active = false
 	locked_target = null
+	feedback = reason
+
+func _on_player_disabled() -> void:
+	pending_inputs.clear()
+	_cancel_redirect("PLAYER DISABLED")
 
 func _update_interface() -> void:
-	status_label.text = "MOTION LABORATORY  /  P1\nA / D 移动    Space 跳跃    Shift 闪避\n左键 冲击    右键锁定并移动鼠标    松开右键折轨\n状态  " + feedback
+	status_label.text = "MOTION LABORATORY  /  P2\nA / D 移动    Space 跳跃    Shift 闪避\n左键 冲击    右键锁定并移动鼠标    松开右键折轨\nEsc 取消  /  状态  " + feedback
 	info_label.text = "VECTOR SYSTEM\nImpulse     READY\nRedirect    " + feedback + "\nEnergy      %d / %d\nHull        %d / 100\nRange       %d px    Mass <= %.1f" % [roundi(control_energy), roundi(MAX_ENERGY), roundi(player.health), roundi(MAX_DISTANCE), MAX_MASS]
 
 func _draw() -> void:
-	if locked_target == null:
+	if not is_instance_valid(locked_target) or locked_target.is_queued_for_deletion():
 		return
-	var target_position := locked_target.global_position
-	var cursor_position := get_global_mouse_position()
+	var target_position := to_local(locked_target.global_position)
+	var cursor_position := get_local_mouse_position()
 	draw_line(target_position, cursor_position, Color("65DACE"), 3.0)
 	draw_circle(target_position, 27.0, Color(0.396078, 0.854902, 0.8, 0.12))
 	draw_arc(target_position, 27.0, 0.0, TAU, 32, Color("65DACE"), 2.0)
