@@ -1,0 +1,190 @@
+extends Control
+## 进入房间前的装备选择。使用原生 Godot 控件，实时显示资源计算结果。
+const Driver = preload("res://scripts/equipment/vector_driver.gd")
+const Catalog = preload("res://scripts/equipment/equipment_catalog.gd")
+const ACCENT := Color("65DACE")
+const INK := Color("DEE5DF")
+const MUTED := Color("A8B6BF")
+const PANEL := Color("202E39")
+
+signal start_requested(driver: Driver, indices: Array[int])
+
+var initial_indices: Array[int] = [0, 0, 0, 0]
+var slot_selectors: Array[OptionButton] = []
+var slot_descriptions: Array[Label] = []
+var start_button: Button
+var reset_button: Button
+var preview_stats: Dictionary = {}
+var _stats_labels: Dictionary = {}
+var _submitted := false
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build_interface()
+	_apply_indices(initial_indices)
+	_refresh_preview()
+	slot_selectors[0].grab_focus()
+
+func _build_interface() -> void:
+	var background := ColorRect.new()
+	background.color = Color("17212B")
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(background)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var margins := MarginContainer.new()
+	add_child(margins)
+	margins.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margins.add_theme_constant_override("margin_" + side, 42)
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 14)
+	margins.add_child(page)
+	_add_label(page, "VECTOR SHIFT  /  MOTION LABORATORY", 16, ACCENT)
+	_add_label(page, "Configure your vector driver", 32, INK)
+	_add_label(page, "Select one module per slot. The configuration is fixed for this room.", 16, MUTED)
+	var columns := HBoxContainer.new()
+	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	columns.add_theme_constant_override("separation", 18)
+	page.add_child(columns)
+	var slots := _make_panel(columns, 1.3)
+	var details := _make_panel(columns, 1.0)
+	_add_label(slots, "01  /  EQUIPMENT", 17, ACCENT)
+	for slot in range(Catalog.SLOT_NAMES.size()):
+		_add_slot(slots, slot)
+	_add_label(details, "02  /  DRIVER TELEMETRY", 17, ACCENT)
+	_add_stats(details)
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 12)
+	page.add_child(footer)
+	var note := _add_label(footer, "Prototype 0.1    |    Clear the room to configure again.", 15, MUTED)
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reset_button = Button.new()
+	reset_button.text = "Reset modules"
+	reset_button.custom_minimum_size = Vector2(142, 42)
+	reset_button.pressed.connect(_reset)
+	footer.add_child(reset_button)
+	start_button = Button.new()
+	start_button.text = "ENTER LABORATORY  >"
+	start_button.custom_minimum_size = Vector2(234, 42)
+	start_button.add_theme_color_override("font_color", ACCENT)
+	start_button.pressed.connect(_start)
+	footer.add_child(start_button)
+
+func _make_panel(parent: HBoxContainer, ratio: float) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_stretch_ratio = ratio
+	var style := StyleBoxFlat.new()
+	style.bg_color = PANEL
+	style.border_color = Color("405965")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 20
+	style.content_margin_right = 20
+	style.content_margin_top = 18
+	style.content_margin_bottom = 18
+	panel.add_theme_stylebox_override("panel", style)
+	parent.add_child(panel)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 8)
+	panel.add_child(stack)
+	return stack
+
+func _add_label(parent: Control, value: String, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	parent.add_child(label)
+	return label
+
+func _add_slot(parent: VBoxContainer, slot: int) -> void:
+	_add_label(parent, "%02d  %s" % [slot + 1, Catalog.SLOT_NAMES[slot]], 14, MUTED)
+	var selector := OptionButton.new()
+	selector.custom_minimum_size.y = 34
+	selector.add_item("No module")
+	for module in Catalog.options_for(slot):
+		selector.add_item(module.display_name)
+	selector.item_selected.connect(_on_slot_selected)
+	parent.add_child(selector)
+	slot_selectors.append(selector)
+	var description := _add_label(parent, "", 13, MUTED)
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.custom_minimum_size.y = 20
+	slot_descriptions.append(description)
+
+func _add_stats(parent: VBoxContainer) -> void:
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 14)
+	parent.add_child(grid)
+	var rows := [
+		["impulse_strength", "Impulse strength"], ["max_distance", "Control range"],
+		["max_mass", "Mass limit"], ["max_energy", "Energy capacity"],
+		["redirect_cost_scale", "Redirect cost factor"], ["reaction_refund_ratio", "Impact refund"],
+		["reserve_energy", "Room reserve"], ["reserve_rate", "Reserve / second"],
+	]
+	for row in rows:
+		var label := _add_label(grid, row[1], 17, MUTED)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var number := _add_label(grid, "", 18, INK)
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_stats_labels[row[0]] = number
+	var note := _add_label(parent, "Energy recovery is bounded. No module can bypass the base control rules.", 15, ACCENT)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+func selected_indices() -> Array[int]:
+	var indices: Array[int] = []
+	for selector in slot_selectors:
+		indices.append(selector.selected)
+	return indices
+
+func _apply_indices(indices: Array[int]) -> void:
+	for i in range(slot_selectors.size()):
+		var index := indices[i] if i < indices.size() else 0
+		slot_selectors[i].select(clampi(index, 0, slot_selectors[i].item_count - 1))
+
+func _on_slot_selected(_index: int) -> void:
+	_refresh_preview()
+
+func _refresh_preview() -> void:
+	var indices := selected_indices()
+	var driver := Catalog.build(indices)
+	preview_stats = driver.snapshot() if driver != null else {}
+	start_button.disabled = _submitted or preview_stats.is_empty()
+	for i in range(slot_descriptions.size()):
+		var selected := indices[i]
+		slot_descriptions[i].text = "Standard parameters" if selected <= 0 else Catalog.describe(Catalog.options_for(i)[selected - 1])
+	for key in _stats_labels:
+		var label: Label = _stats_labels[key]
+		if preview_stats.is_empty():
+			label.text = "--"
+			continue
+		match key:
+			"max_distance":
+				label.text = "%d px" % roundi(float(preview_stats[key]))
+			"reaction_refund_ratio":
+				label.text = "%d%%" % roundi(float(preview_stats[key]) * 100.0)
+			"max_mass":
+				label.text = "%.2f" % float(preview_stats[key])
+			"redirect_cost_scale":
+				label.text = "%.3f" % float(preview_stats[key])
+			_:
+				label.text = "%.0f" % float(preview_stats[key])
+
+func _reset() -> void:
+	_apply_indices([0, 0, 0, 0])
+	_refresh_preview()
+
+func _start() -> void:
+	if _submitted:
+		return
+	var indices := selected_indices()
+	var driver := Catalog.build(indices)
+	if driver == null:
+		_refresh_preview()
+		return
+	_submitted = true
+	start_button.disabled = true
+	start_requested.emit(driver, indices)

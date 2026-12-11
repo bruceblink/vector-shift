@@ -8,16 +8,34 @@ on:
       - 'scripts/**'
       - 'scenes/**'
       - 'resources/**'
+      - 'assets/**'
       - 'tests/**'
-      - '.github/workflows/ci.yml'
+      - '.github/workflows/**'
+      # 排除文档，负向规则必须放在正向规则之后。
+      - '!**/*.md'
+      - '!**/*.mdx'
+      - '!**/*.rst'
+      - '!**/*.adoc'
+      - '!**/*.asciidoc'
+      - '!**/docs/**'
+      - '!**/documentation/**'
   pull_request:
     paths:
       - 'project.godot'
       - 'scripts/**'
       - 'scenes/**'
       - 'resources/**'
+      - 'assets/**'
       - 'tests/**'
-      - '.github/workflows/ci.yml'
+      - '.github/workflows/**'
+      # 排除文档，负向规则必须放在正向规则之后。
+      - '!**/*.md'
+      - '!**/*.mdx'
+      - '!**/*.rst'
+      - '!**/*.adoc'
+      - '!**/*.asciidoc'
+      - '!**/docs/**'
+      - '!**/documentation/**'
 
 jobs:
   godot-project-check:
@@ -56,3 +74,9 @@ jobs:
         run: timeout 30s godot --headless --path . --script res://tests/equipment_input_smoke.gd
       - name: P3 reaction and finite energy recovery test
         run: timeout 60s godot --headless --path . --script res://tests/energy_recovery_smoke.gd
+      - name: P3 complete equipment catalog validation
+        run: timeout 30s godot --headless --path . --script res://tests/equipment_catalog_smoke.gd
+      - name: P3 mass coupler input test
+        run: timeout 30s godot --headless --path . --script res://tests/mass_coupler_smoke.gd
+      - name: P3 loadout menu and room lifecycle test
+        run: timeout 40s godot --headless --path . --script res://tests/loadout_menu_smoke.gd

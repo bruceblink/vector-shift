@@ -10,7 +10,8 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 
 1. 安装 Godot 4.7.2。
 2. 在 Godot Project Manager 中导入本目录。
-3. 运行 `scenes/laboratory/motion_laboratory.tscn`。
+3. 运行项目（F5），进入 `scenes/core/prototype.tscn` 装备选择界面；选好装备后进入 Motion Laboratory。
+4. 若仅调试物理机制，可直接运行 `scenes/laboratory/motion_laboratory.tscn`（F6）。
 
 命令行启动检查使用以下命令。
 
@@ -20,6 +21,8 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 ```
 
 ## 当前操作
+
+启动时选择四个装备槽位，实时预览参数，点击 ENTER LABORATORY 进入战斗。清场后点击 RETURN TO LOADOUT 返回装备界面；玩家普通重启不刷新能量。
 
 - `A / D` 移动
 - `Space` 跳跃
@@ -51,9 +54,9 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - [x] P2 Linux X11 虚拟显示窗口启动和输入烟雾检查
 - [x] P2 阶段远端 CI 与合并验收（[PR #2](https://github.com/bruceblink/vector-shift/pull/2)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48708185479)）
 - [x] P3-S1 矢量驱动器、驱动/矢量/容量型供能模块和基础组合验收（[PR #3](https://github.com/bruceblink/vector-shift/pull/3)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48709543530)）
-- [x] P3-S2 反应模块、有限储备供能与伤害/能量循环边界实现及本地回归
-- [ ] P3-S2 远端 CI 与合并验收
-- [ ] P3-S3 装备交互、第六个原型模块与完整阶段验收
+- [x] P3-S2 反应模块、有限储备供能与伤害/能量循环边界验收（[PR #4](https://github.com/bruceblink/vector-shift/pull/4)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48714719618)）
+- [x] P3-S3 六模块装备目录、36 种合法组合、实时预览与装备交互实现及本地回归
+- [ ] P3-S3 远端 CI 与合并验收
 - [ ] P4 原型验收
 
 完整手感、真实显示设备和 Windows/macOS/Linux 三平台构建仍属于 P4 验收范围。
@@ -66,7 +69,13 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 
 另一组 `resources/equipment/recovery_combo.tres` 装备 Drive Amplifier、Precision Lens、Kinetic Reclaimer（动能回收器）及 Reserve Cell（储备电芯）。控制能量容量为 100；付费折轨后的同一物体在 120 个物理帧（2 秒）内首次实际损伤敌人时，返还该次成本的 25%。再次折轨替换旧资格；免费冲击、零成本折轨、资格过期和玩家失效均不能产生或保留旧资格。储备电芯提供每房间 30 点独立储备；距最近付费折轨 45 帧后，以每秒最多 10 点补充未满能量。锁定与失效时暂停。扩容电芯与储备电芯同属供能槽，不能同时安装。
 
-进入房间时验证资源并生成一次参数快照。暂不支持运行中换装；普通玩家重启既不补满能量，也不刷新储备或恢复已清除的资格。装备选择界面将在 P3-S3 实现。
+第六个模块 Mass Coupler（重载耦合器）位于矢量槽，与 Precision Lens 互斥：操控距离 336 px、质量上限 4.2、折轨成本系数 0.138。它以缩短距离和增加折轨成本换取重载操控。四个槽位的六个模块和空槽可组成 36 种合法装配。
+
+正常入口提供装备选择和实时参数预览。进入房间时验证资源并生成一次参数快照；战斗中不能换装。清场后才允许返回装配界面并启动新的独立房间，保留上次选择。普通玩家重启既不补满能量，也不刷新储备或恢复已清除的资格。
+
+## CI 触发规则
+
+纯文档变更（README.md、AGENTS.md、CHANGELOG.md、docs/ 等文档目录以及 Markdown、reStructuredText、AsciiDoc 文件）不触发 GitHub Actions 游戏检查。代码、场景、工程配置、游戏资源、测试与工作流变更仍触发检查；混合提交只要包含上述运行时或工程文件，就必须通过 CI。
 
 ## IP 与资源
 
