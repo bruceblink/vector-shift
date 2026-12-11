@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'project.godot'
+      - 'export_presets.cfg'
+      - 'tools/**'
       - 'scripts/**'
       - 'scenes/**'
       - 'resources/**'
@@ -22,6 +24,8 @@ on:
   pull_request:
     paths:
       - 'project.godot'
+      - 'export_presets.cfg'
+      - 'tools/**'
       - 'scripts/**'
       - 'scenes/**'
       - 'resources/**'

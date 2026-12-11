@@ -66,7 +66,8 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - [x] P4-S2C-2A 远端 CI 通过（[PR #12](https://github.com/bruceblink/vector-shift/pull/12)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48742464860)）
 - [ ] PR #12 保留未合并状态，等待用户明确授权
 - [ ] P4-S2C-2B 真人试玩、手感与关卡平衡收敛
-- [ ] P4-S3 三平台构建、外部试玩与原型阶段最终验收
+- [ ] P4-S3-A 三平台私有试玩包本地构建与校验
+- [ ] P4-S3-B Windows/macOS 真机、外部试玩与原型阶段最终验收
 
 完整手感、真实显示设备和 Windows/macOS/Linux 三平台构建仍属于 P4 验收范围。
 
@@ -145,6 +146,10 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 ```bash
 godot --headless --fixed-fps 60 --path . --script res://tests/full_loadout_matrix_smoke.gd
 ```
+
+## P4-S3-A 本地试玩构建
+
+使用固定 Godot 4.7.2 官方模板，在 Linux x86-64 宿主上从本地 Git 提交生成 Windows x86-64、macOS Universal 和 Linux x86-64 私有试玩包。构建脚本 `tools/build_playtest.py` 校验模板、资源包内容、二进制架构并生成 SHA-256 清单；不下载、不推送、不发布。详见 [本地试玩构建说明](docs/PLAYTEST_BUILD.md)。
 
 ## CI 触发规则
 
