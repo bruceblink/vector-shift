@@ -99,3 +99,13 @@ python3 tools/verify_playtest_report.py --target linux \
 - run-05：四房间完成、实际 JSON 保存、构建身份通过。模拟时间 12.92 秒，墙钟 12.98 秒，重试 0 次，最低离场生命 100.00，最低离场能量 65.44。
 
 早期 run-01 在第二房间未清场，run-02 在启动画面尚未渲染完成时误发输入。两次失败证据保留，后续修正工具等待与有限重试逻辑；最终工具连续三次通过，不宣称任意输入时序均可通关。报告结构/身份校验和原构建校验器合计 17/17 测试通过。工具自身不加入运行时游戏包，不重建已有试玩包。真人试玩、Windows/macOS 原生运行仍待证据，详见 PLAYTEST_ACCEPTANCE.md。
+
+## macOS 本机试玩构建记录（2026-12-12）
+
+- 构建源提交：`acb624dbc63af19f3bc77e80363e3d27a48927e0`。
+- 源文件树：`4d4b26589fe1e90ce985ab778f4778a2d85b03bf`。
+- 本地输出：`.export/playtest-macos-acb624d-tool/`。
+- 构建命令使用本机 Godot 4.7.2 和 `--platform macos`，构建工具单元测试 `20/20` 通过。
+- `VectorShift-0.1.0-macos-universal.zip`：59766303 字节，PCK 76 项，SHA-256 `9a483124e76821de4a104decca6e7dae4f0ed9ce90be26db58967f65f912ccd0`。
+- Bundle ID 为 `com.bruceblink.vectorshift`，Universal Mach-O 包含 arm64 与 x86_64，最低系统版本字段为 arm64 13.00、x86_64 11.00。
+- 从最终 ZIP 解包后的 `Vector Shift.app` 无头启动退出码为 `0`，应用进程已在本机启动。该记录覆盖构建、归档校验和解包启动，不替代真实窗口视觉、键鼠操作和真人手感验收。
