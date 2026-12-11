@@ -54,3 +54,5 @@ jobs:
         run: timeout 30s godot --headless --path . --script res://tests/equipment_loadout_smoke.gd
       - name: P3 equipped vector normal-input test
         run: timeout 30s godot --headless --path . --script res://tests/equipment_input_smoke.gd
+      - name: P3 reaction and finite energy recovery test
+        run: timeout 60s godot --headless --path . --script res://tests/energy_recovery_smoke.gd

@@ -2,6 +2,7 @@ extends Node
 ## Combat System 在物理步末采样速度，使用下一步真实接触事件计算伤害和连锁。
 
 signal collision_resolved(enemy: RigidBody2D, damage: float, remaining_health: float)
+signal enemy_impact(source: RigidBody2D, enemy: RigidBody2D, actual_damage: float)
 
 @onready var log_label: Label = get_node("../Interface/CombatLog")
 @onready var player: CharacterBody2D = get_node("../Player")
@@ -70,9 +71,17 @@ func _on_body_entered(other: Node, source: RigidBody2D) -> void:
 	var other_body := other as RigidBody2D
 	record_collision(source, other_body, speed)
 	if source.is_in_group("vector_enemies") and not source.is_queued_for_deletion():
-		source.resolve_impact(speed)
+		_resolve_enemy_impact(source, other_body, speed)
 	if other_body.is_in_group("vector_enemies") and not other_body.is_queued_for_deletion():
-		other_body.resolve_impact(speed)
+		_resolve_enemy_impact(other_body, source, speed)
+
+# 仅真实接触结算产生归因事件，直接调用敌人伤害函数不会产生反应奖励。
+func _resolve_enemy_impact(enemy: RigidBody2D, source: RigidBody2D, speed: float) -> void:
+	var previous_health: float = enemy.health
+	enemy.resolve_impact(speed)
+	var actual_damage: float = previous_health - enemy.health
+	if actual_damage > 0.0:
+		enemy_impact.emit(source, enemy, actual_damage)
 
 func record_collision(source: RigidBody2D, other: RigidBody2D, relative_speed: float) -> void:
 	if relative_speed < 80.0:

@@ -35,6 +35,9 @@ func snapshot() -> Dictionary:
 		"max_mass": BASE_MASS,
 		"impulse_strength": BASE_IMPULSE,
 		"redirect_cost_scale": BASE_REDIRECT_COST,
+		"reaction_refund_ratio": 0.0,
+		"reserve_energy": 0.0,
+		"reserve_rate": 0.0,
 	}
 	for item in modules:
 		stats.max_energy *= item.capacity_scale
@@ -42,4 +45,7 @@ func snapshot() -> Dictionary:
 		stats.max_mass *= item.mass_scale
 		stats.impulse_strength *= item.impulse_scale
 		stats.redirect_cost_scale *= item.redirect_cost_scale
+		stats.reaction_refund_ratio += item.reaction_refund_ratio
+		stats.reserve_energy += item.reserve_energy
+		stats.reserve_rate += item.reserve_rate
 	return stats
