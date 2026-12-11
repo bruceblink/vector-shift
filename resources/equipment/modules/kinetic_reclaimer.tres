@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/equipment/vector_module.gd" id="1_module"]
+
+[resource]
+script = ExtResource("1_module")
+module_id = &"kinetic_reclaimer"
+display_name = "Kinetic Reclaimer"
+slot = 2
+reaction_refund_ratio = 0.25

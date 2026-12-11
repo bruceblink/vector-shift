@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/equipment/vector_driver.gd" id="1_driver"]
+[ext_resource type="Script" path="res://scripts/equipment/vector_module.gd" id="2_module"]
+[ext_resource type="Resource" path="res://resources/equipment/modules/drive_amplifier.tres" id="3_drive"]
+[ext_resource type="Resource" path="res://resources/equipment/modules/precision_lens.tres" id="4_vector"]
+[ext_resource type="Resource" path="res://resources/equipment/modules/kinetic_reclaimer.tres" id="5_reaction"]
+[ext_resource type="Resource" path="res://resources/equipment/modules/reserve_cell.tres" id="6_power"]
+
+[resource]
+script = ExtResource("1_driver")
+driver_name = "Recovery Combo"
+modules = Array[ExtResource("2_module")]([ExtResource("3_drive"), ExtResource("4_vector"), ExtResource("5_reaction"), ExtResource("6_power")])

@@ -5,6 +5,7 @@ signal target_locked(target: RigidBody2D)
 signal target_released(target: RigidBody2D, cost: float)
 signal impulse_applied(target: RigidBody2D, impulse: Vector2)
 signal control_energy_changed(current: float, maximum: float)
+signal energy_recovered(amount: float, reason: StringName)
 
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
 # 基准常量保留用于 P2 回归对照，实际参数来自装备快照。
@@ -17,6 +18,8 @@ const REDIRECT_COST_SCALE := Driver.BASE_REDIRECT_COST
 
 @export var driver_config: Driver = preload("res://resources/equipment/standard_driver.tres")
 const CONTROLLABLE_LAYER := 4
+const REACTION_WINDOW_FRAMES := 120
+const RESERVE_DELAY_FRAMES := 45
 
 @onready var player: CharacterBody2D = get_node("../Player")
 @onready var status_label: Label = get_node("../Interface/Status")
@@ -25,6 +28,10 @@ const CONTROLLABLE_LAYER := 4
 var control_energy := 0.0
 var _driver_stats: Dictionary = {}
 var _loadout_valid := false
+var reserve_remaining := 0.0
+var _reserve_resume_frame := 0
+# 每个目标最多保留最近一次付费折轨的回收资格；仅存实例 ID 和数值。
+var _reaction_tickets: Dictionary[int, Dictionary] = {}
 var locked_target: RigidBody2D
 var lock_active := false
 var feedback := "READY"
@@ -41,9 +48,11 @@ func _initialize_driver() -> void:
 		feedback = "INVALID DRIVER"
 		return
 	control_energy = _driver_stats.max_energy
+	reserve_remaining = _driver_stats.reserve_energy
 
 func _ready() -> void:
 	player.connect("player_disabled", _on_player_disabled)
+	get_node("../CombatSystem").connect("enemy_impact", _on_enemy_impact)
 	_initialize_driver()
 	control_energy_changed.emit(control_energy, float(_driver_stats.get("max_energy", 0.0)))
 	_update_interface()
@@ -67,7 +76,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		pending_inputs.append(mouse_button)
 		get_viewport().set_input_as_handled()
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	# 只在物理步查询空间，禁止失效玩家继续操控。
 	if player.is_disabled or not _loadout_valid:
 		pending_inputs.clear()
@@ -87,6 +96,8 @@ func _physics_process(_delta: float) -> void:
 		else:
 			_complete_redirect(point)
 	pending_inputs.clear()
+	_prune_reaction_tickets()
+	_restore_from_reserve(delta)
 
 func _find_target(point: Vector2) -> RigidBody2D:
 	if not _loadout_valid:
@@ -116,6 +127,8 @@ func _apply_impulse_to_target(point: Vector2) -> void:
 		feedback = "NO DIRECTION"
 		return
 	var impulse := direction * float(_driver_stats.impulse_strength)
+	# 免费冲击改变轨迹，先前付费折轨的回收资格失效。
+	_reaction_tickets.erase(target.get_instance_id())
 	target.apply_central_impulse(impulse)
 	feedback = "IMPULSE APPLIED"
 	impulse_applied.emit(target, impulse)
@@ -160,8 +173,62 @@ func _complete_redirect(point: Vector2) -> void:
 	target.linear_velocity = velocity_after
 	target.sleeping = false
 	control_energy -= cost
+	_register_paid_redirect(target, cost)
 	feedback = "REDIRECT APPLIED"
 	target_released.emit(target, cost)
+	control_energy_changed.emit(control_energy, float(_driver_stats.max_energy))
+
+# 仅成功支付的折轨产生资格。再次折轨覆盖旧资格；零成本折轨不会产生资格。
+func _register_paid_redirect(target: RigidBody2D, cost: float) -> void:
+	var id := target.get_instance_id()
+	_reaction_tickets.erase(id)
+	if cost <= 0.000001:
+		return
+	var frame := Engine.get_physics_frames()
+	_reserve_resume_frame = frame + RESERVE_DELAY_FRAMES
+	var ratio: float = _driver_stats.reaction_refund_ratio
+	if ratio > 0.0:
+		_reaction_tickets[id] = {"credit": cost * ratio, "expires": frame + REACTION_WINDOW_FRAMES}
+
+func _prune_reaction_tickets() -> void:
+	var frame := Engine.get_physics_frames()
+	for id in _reaction_tickets.keys():
+		if not is_instance_id_valid(id) or frame > int(_reaction_tickets[id].expires):
+			_reaction_tickets.erase(id)
+			continue
+		var body := instance_from_id(id) as RigidBody2D
+		if body == null or body.is_queued_for_deletion():
+			_reaction_tickets.erase(id)
+
+# 只有 Combat System 的真实敌人损伤事件能触发回收；首次有效命中即消耗资格。
+func _on_enemy_impact(source: RigidBody2D, _enemy: RigidBody2D, actual_damage: float) -> void:
+	if not _loadout_valid or player.is_disabled or not is_finite(actual_damage) or actual_damage <= 0.0:
+		return
+	if not is_instance_valid(source) or source.is_queued_for_deletion():
+		return
+	var id := source.get_instance_id()
+	if not _reaction_tickets.has(id):
+		return
+	var ticket: Dictionary = _reaction_tickets[id]
+	_reaction_tickets.erase(id)
+	if Engine.get_physics_frames() > int(ticket.expires):
+		return
+	var amount := minf(float(ticket.credit), maxf(0.0, float(_driver_stats.max_energy) - control_energy))
+	if amount > 0.0:
+		_add_recovered_energy(amount, &"reaction")
+
+# 储备是房间内有限资源；延迟后自动转移，不在锁定、失效或满能量时消耗。
+func _restore_from_reserve(delta: float) -> void:
+	if lock_active or reserve_remaining <= 0.0 or Engine.get_physics_frames() < _reserve_resume_frame:
+		return
+	var amount := minf(reserve_remaining, minf(float(_driver_stats.reserve_rate) * delta, maxf(0.0, float(_driver_stats.max_energy) - control_energy)))
+	if amount > 0.0:
+		reserve_remaining = maxf(0.0, reserve_remaining - amount)
+		_add_recovered_energy(amount, &"reserve")
+
+func _add_recovered_energy(amount: float, reason: StringName) -> void:
+	control_energy = minf(float(_driver_stats.max_energy), control_energy + amount)
+	energy_recovered.emit(amount, reason)
 	control_energy_changed.emit(control_energy, float(_driver_stats.max_energy))
 
 func _cancel_redirect(reason: String) -> void:
@@ -171,6 +238,7 @@ func _cancel_redirect(reason: String) -> void:
 
 func _on_player_disabled() -> void:
 	pending_inputs.clear()
+	_reaction_tickets.clear()
 	_cancel_redirect("PLAYER DISABLED")
 
 func _update_interface() -> void:
@@ -179,6 +247,8 @@ func _update_interface() -> void:
 		info_label.text = "VECTOR SYSTEM\nINVALID DRIVER CONFIGURATION"
 		return
 	info_label.text = "%s\nImpulse     %d\nRedirect    %s\nEnergy      %d / %d\nHull        %d / 100\nRange       %d px    Mass <= %.2f" % [_driver_stats.driver_name, roundi(float(_driver_stats.impulse_strength)), feedback, roundi(control_energy), roundi(float(_driver_stats.max_energy)), roundi(player.health), roundi(float(_driver_stats.max_distance)), float(_driver_stats.max_mass)]
+	if float(_driver_stats.reaction_refund_ratio) > 0.0 or float(_driver_stats.reserve_energy) > 0.0:
+		info_label.text += "\nRecovery    %d%%   Reserve %.1f / %.0f" % [roundi(float(_driver_stats.reaction_refund_ratio) * 100.0), reserve_remaining, float(_driver_stats.reserve_energy)]
 
 func _draw() -> void:
 	if not is_instance_valid(locked_target) or locked_target.is_queued_for_deletion():
