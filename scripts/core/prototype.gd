@@ -18,6 +18,9 @@ var _abort_armed := false
 var _retry_armed := false
 var _trial_ticks := 0
 var retry_count := 0
+var _room_started_tick := 0
+var _room_retry_base := 0
+var _room_results: Array[Dictionary] = []
 var room_index := -1
 var completed_rooms := 0
 var _selection: Array[int] = [0, 0, 0, 0]
@@ -29,7 +32,7 @@ func _ready() -> void:
 
 # 只统计实际房间内的物理步，不包含装配菜单等待时间。
 func _physics_process(_delta: float) -> void:
-	if is_instance_valid(active_room):
+	if is_instance_valid(active_room) and not _transition_pending:
 		_trial_ticks += 1
 
 func elapsed_trial_seconds() -> float:
@@ -51,6 +54,7 @@ func _request_start(driver: Driver, indices: Array[int]) -> void:
 	completed_rooms = 0
 	_trial_ticks = 0
 	retry_count = 0
+	_room_results.clear()
 	_enter_room.call_deferred(0)
 
 func _enter_room(index: int, retry: bool = false) -> void:
@@ -67,6 +71,9 @@ func _enter_room(index: int, retry: bool = false) -> void:
 		menu = null
 	_dispose_room()
 	room_index = index
+	if not retry:
+		_room_started_tick = _trial_ticks
+		_room_retry_base = retry_count
 	active_room = next_room
 	var objective := active_room.get_node("CombatRoom")
 	objective.room_cleared.connect(_show_return)
@@ -138,6 +145,7 @@ func _abort_route() -> void:
 	completed_rooms = 0
 	_trial_ticks = 0
 	retry_count = 0
+	_room_results.clear()
 	room_index = -1
 	_run_driver = null
 	_show_menu()
@@ -169,10 +177,30 @@ func _request_return() -> void:
 		return
 	_transition_pending = true
 	return_button.disabled = true
+	_record_room_result()
 	if room_index + 1 < Route.ROOM_NAMES.size():
 		_enter_room.call_deferred(room_index + 1)
 	else:
 		_finish_route.call_deferred()
+
+# 仅在玩家明确离开已完成房间时记录数值；不保留场景或目标引用。
+# 耗时包含该房间的所有重试与清场后等待，暂停切换及菜单不计入。
+func _record_room_result() -> void:
+	var vector := active_room.get_node("VectorSystem")
+	var player := active_room.get_node("Player")
+	var combat := active_room.get_node("CombatSystem")
+	var stats: Dictionary = vector.get_driver_stats()
+	_room_results.append({
+		"room": room_index + 1,
+		"name": Route.ROOM_NAMES[room_index],
+		"seconds": float(_trial_ticks - _room_started_tick) / float(Engine.physics_ticks_per_second),
+		"retries": retry_count - _room_retry_base,
+		"hull": float(player.health),
+		"energy": float(vector.control_energy),
+		"capacity": float(stats.max_energy),
+		"reserve": float(vector.reserve_remaining),
+		"chain": int(combat.chain_count),
+	})
 
 func _dispose_room() -> void:
 	if is_instance_valid(active_room):
@@ -191,5 +219,6 @@ func _finish_route() -> void:
 	_run_driver = null
 	_show_menu()
 	menu.set_completion_message(completed_rooms, elapsed_trial_seconds(), retry_count)
+	menu.set_trial_report(_room_results)
 	_transition_pending = false
 	route_completed.emit()

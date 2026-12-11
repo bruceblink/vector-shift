@@ -67,6 +67,16 @@ func _run_loadout(selection: Array[int], heavy: bool) -> bool:
 		return false
 	if not _check(String(game.menu._run_note.text).contains("Retries %d" % expected_retries) and String(game.menu._run_note.text).contains("%.1f s" % elapsed), "菜单必须显示实际试验统计"):
 		return false
+	var report: Array[Dictionary] = game.menu.get_trial_report()
+	if not _check(report.size() == 4 and report[1].retries == expected_retries, "重试次数必须归入实际重试房间"):
+		return false
+	var report_seconds := 0.0
+	var report_retries := 0
+	for row in report:
+		report_seconds += float(row.seconds)
+		report_retries += int(row.retries)
+	if not _check(is_equal_approx(report_seconds, elapsed) and report_retries == expected_retries, "房间报告耗时和重试合计必须等于整轮统计"):
+		return false
 	await _frames(15)
 	if not _check(is_equal_approx(game.elapsed_trial_seconds(), elapsed), "完成后的菜单等待不计入试验耗时"):
 		return false
