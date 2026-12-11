@@ -40,3 +40,15 @@ python3 tools/build_playtest.py --godot /path/to/Godot
 ## 验收范围
 
 导出与架构校验不等同于目标平台原生运行。Linux 实际启动和后续真人试玩分开记录。Windows 与 macOS 真机、签名、真实显示设备、外部试玩及 P4 最终验收仍需独立证据。本地提交不等同于远端合并。
+
+## 本地验收记录（2026-12-11）
+
+- 构建源提交：`50d2ad0d178d3177a3b68632e63d69ad5a924347`。
+- 源文件树：`c53495f8b470e00cf5fd81a017e622da424c2725`。
+- 本地输出：`.export/playtest/50d2ad0d178d3177a3b68632e63d69ad5a924347/`。
+- Godot 清缓存导入、无头启动、22/22 游戏烟雾测试（含 36 套装配 / 144 房间）、8/8 构建校验器测试通过。
+- `VectorShift-0.1.0-linux-x86_64.tar.gz`：28529053 字节，PCK 71 项，SHA-256 `57ce0dbef5b4840ac1ac182e14219fec887d82a025e2c320090dd37c5e731045`。
+- `VectorShift-0.1.0-windows-x86_64.zip`：38121357 字节，PCK 71 项，SHA-256 `7400e7b48dc4eb52b7c98b135f47cb5938dad084fd1ad25e6a90d810dbdfb6cb`。
+- `VectorShift-0.1.0-macos-universal.zip`：59755348 字节，PCK 71 项，SHA-256 `a86df0be09ba35aa84079825daab51ea8487e5b537113549324076df47e883e9`。
+
+Linux：最终归档解包后无头启动通过；Xvfb / Mesa OpenGL 软件渲染窗口为 1280×720，正常鼠标点击进入教学实验室，D 与 Space 输入后进程持续运行，无脚本错误。实际窗口证据为 linux-window.log、linux-menu.png、linux-room.png。该记录不是实体 GPU 或真人手感验收。Windows、macOS 原生运行待目标系统测试；macOS Universal 应用的最低系统版本字段为 arm64 13.00、x86_64 11.00。三个构建包均未上传或发布。
