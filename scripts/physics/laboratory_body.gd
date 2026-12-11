@@ -9,8 +9,24 @@ func _ready() -> void:
 	max_contacts_reported = 4
 	queue_redraw()
 
+# 刚体旋转后刷新绘制，确保标签和生命条保持水平。
+func _process(_delta: float) -> void:
+	queue_redraw()
+
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, 22.0, Color(body_tint, 0.16))
-	draw_circle(Vector2.ZERO, 16.0, body_tint)
-	draw_arc(Vector2.ZERO, 21.0, 0.0, TAU, 24, Color("17212B"), 2.0)
-	draw_string(ThemeDB.fallback_font, Vector2(-18, 35), label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, body_tint)
+	# 可操控刚体用分层机械外壳表现质量；保持原有圆形碰撞体。
+	var rim := Color("101922")
+	draw_circle(Vector2.ZERO, 22.0, Color(body_tint, 0.08))
+	draw_circle(Vector2.ZERO, 16.0, rim)
+	draw_arc(Vector2.ZERO, 14.5, 0.0, TAU, 36, body_tint, 2.0, true)
+	var spokes := 6 if mass >= 2.0 else 4
+	for i in range(spokes):
+		var axis := Vector2.RIGHT.rotated(TAU * float(i) / float(spokes))
+		draw_line(axis * 8.0, axis * 13.0, body_tint, 4.0, true)
+	draw_circle(Vector2.ZERO, 7.0, Color(body_tint, 0.5))
+	draw_circle(Vector2.ZERO, 3.0, body_tint)
+	draw_set_transform(Vector2.ZERO, -global_rotation)
+	var label := "%s  /  M %.1f" % [label_text, mass]
+	var width := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	draw_string(ThemeDB.fallback_font, Vector2(-width * 0.5, 36), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, body_tint)
+	draw_set_transform(Vector2.ZERO)

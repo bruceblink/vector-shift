@@ -6,6 +6,7 @@ signal target_released(target: RigidBody2D, cost: float)
 signal impulse_applied(target: RigidBody2D, impulse: Vector2)
 signal control_energy_changed(current: float, maximum: float)
 signal energy_recovered(amount: float, reason: StringName)
+signal redirect_committed(target: RigidBody2D, previous: Vector2, current: Vector2, cost: float)
 
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
 # 基准常量保留用于 P2 回归对照，实际参数来自装备快照。
@@ -36,6 +37,12 @@ var locked_target: RigidBody2D
 var lock_active := false
 var feedback := "READY"
 var pending_inputs: Array[InputEvent] = []
+var _pointer_world := Vector2.ZERO
+var _pointer_known := false
+var _hover_target: RigidBody2D
+const ACCENT := Color("65DACE")
+const BLOCKED := Color("D97470")
+const MUTED := Color("D6AD77")
 
 # 运行时只读数值快照，避免共享 Resource 被修改后改变当前房间规则。
 func get_driver_stats() -> Dictionary:
@@ -52,6 +59,8 @@ func _initialize_driver() -> void:
 
 func _ready() -> void:
 	player.connect("player_disabled", _on_player_disabled)
+	get_window().focus_exited.connect(_on_focus_exited)
+	z_index = 5
 	get_node("../CombatSystem").connect("enemy_impact", _on_enemy_impact)
 	_initialize_driver()
 	control_energy_changed.emit(control_energy, float(_driver_stats.get("max_energy", 0.0)))
@@ -60,6 +69,21 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	_update_interface()
 	queue_redraw()
+
+# 指针坐标独立于操作队列：HUD 上的移动仍能更新预览。
+func _input(event: InputEvent) -> void:
+	var mouse := event as InputEventMouse
+	if mouse != null:
+		_pointer_world = get_canvas_transform().affine_inverse() * mouse.position
+		_pointer_known = true
+
+func _on_focus_exited() -> void:
+	# 窗口失焦不执行已排队的输入，也不保留右键锁定。
+	pending_inputs.clear()
+	_hover_target = null
+	_pointer_known = false
+	if lock_active:
+		_cancel_redirect("FOCUS LOST")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if player.is_disabled or not _loadout_valid:
@@ -80,6 +104,7 @@ func _physics_process(delta: float) -> void:
 	# 只在物理步查询空间，禁止失效玩家继续操控。
 	if player.is_disabled or not _loadout_valid:
 		pending_inputs.clear()
+		_hover_target = null
 		return
 	if lock_active and (not is_instance_valid(locked_target) or not _can_control(locked_target)):
 		_cancel_redirect("TARGET LOST")
@@ -98,24 +123,70 @@ func _physics_process(delta: float) -> void:
 	pending_inputs.clear()
 	_prune_reaction_tickets()
 	_restore_from_reserve(delta)
+	_hover_target = _target_at_point(_pointer_world, false) if _pointer_known and not lock_active else null
 
 func _find_target(point: Vector2) -> RigidBody2D:
+	return _target_at_point(point, true)
+
+# 重叠目标优先选可控者，再按指针距离和实例 ID 稳定排序。
+func _target_at_point(point: Vector2, eligible_only: bool) -> RigidBody2D:
 	if not _loadout_valid:
 		return null
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = point
 	query.collision_mask = CONTROLLABLE_LAYER
 	query.collide_with_bodies = true
-	var hits: Array[Dictionary] = get_world_2d().direct_space_state.intersect_point(query, 8)
+	var hits := get_world_2d().direct_space_state.intersect_point(query, 32)
+	var best: RigidBody2D
+	var best_score := INF
 	for hit in hits:
-		var collider: Object = hit.get("collider")
-		var body := collider as RigidBody2D
-		if _can_control(body):
-			return body
-	return null
+		var body := hit.get("collider") as RigidBody2D
+		if not is_instance_valid(body) or body.is_queued_for_deletion():
+			continue
+		var eligible := _can_control(body)
+		if eligible_only and not eligible:
+			continue
+		var score := point.distance_squared_to(body.global_position)
+		if not eligible:
+			score += 1000000.0
+		if score < best_score or (score == best_score and is_instance_valid(best) and body.get_instance_id() < best.get_instance_id()):
+			best = body
+			best_score = score
+	return best
+
+func _control_rejection(body: RigidBody2D) -> String:
+	if not _loadout_valid:
+		return "INVALID DRIVER"
+	if player.is_disabled:
+		return "PLAYER DISABLED"
+	if not is_instance_valid(body) or body.is_queued_for_deletion() or (body.collision_layer & CONTROLLABLE_LAYER) == 0:
+		return "TARGET LOST"
+	if body.freeze:
+		return "TARGET FIXED"
+	if body.mass > float(_driver_stats.max_mass):
+		return "MASS LIMIT"
+	if player.global_position.distance_to(body.global_position) > float(_driver_stats.max_distance):
+		return "OUT OF RANGE"
+	return ""
 
 func _can_control(body: RigidBody2D) -> bool:
-	return _loadout_valid and is_instance_valid(body) and not body.is_queued_for_deletion() and (body.collision_layer & CONTROLLABLE_LAYER) != 0 and body.mass <= float(_driver_stats.max_mass) and player.global_position.distance_to(body.global_position) <= float(_driver_stats.max_distance)
+	return _control_rejection(body).is_empty()
+
+# 预览和实际释放共用此只读报价；速度可能在下一物理步变化。
+func quote_redirect(body: RigidBody2D, point: Vector2) -> Dictionary:
+	var reason := _control_rejection(body)
+	if not reason.is_empty():
+		return {"reason": reason}
+	var before := body.linear_velocity
+	var speed := before.length()
+	if speed < MIN_REDIRECT_SPEED:
+		return {"reason": "IMPULSE FIRST", "speed": speed}
+	var direction := (point - body.global_position).normalized()
+	if direction.is_zero_approx():
+		return {"reason": "NO DIRECTION", "speed": speed}
+	var after := direction * speed
+	var cost := body.mass * before.distance_to(after) * float(_driver_stats.redirect_cost_scale)
+	return {"reason": "ENERGY LOW" if control_energy < cost else "READY", "speed": speed, "cost": cost, "before": before, "velocity": after}
 
 func _apply_impulse_to_target(point: Vector2) -> void:
 	var target := _find_target(point)
@@ -152,21 +223,13 @@ func _complete_redirect(point: Vector2) -> void:
 	if not is_instance_valid(locked_target) or not _can_control(locked_target):
 		_cancel_redirect("TARGET LOST")
 		return
-	var velocity_before := locked_target.linear_velocity
-	var speed := velocity_before.length()
-	if speed < MIN_REDIRECT_SPEED:
-		_cancel_redirect("IMPULSE FIRST")
+	var quote := quote_redirect(locked_target, point)
+	if quote.reason != "READY":
+		_cancel_redirect(quote.reason)
 		return
-	var direction := (point - locked_target.global_position).normalized()
-	if direction.is_zero_approx():
-		_cancel_redirect("NO DIRECTION")
-		return
-	var velocity_after := direction * speed
-	# 折轨保持释放时的速率，成本取决于实际速度矢量变化。
-	var cost := locked_target.mass * velocity_before.distance_to(velocity_after) * float(_driver_stats.redirect_cost_scale)
-	if control_energy < cost:
-		_cancel_redirect("ENERGY LOW")
-		return
+	var velocity_before: Vector2 = quote.before
+	var velocity_after: Vector2 = quote.velocity
+	var cost: float = quote.cost
 	var target := locked_target
 	lock_active = false
 	locked_target = null
@@ -176,6 +239,7 @@ func _complete_redirect(point: Vector2) -> void:
 	_register_paid_redirect(target, cost)
 	feedback = "REDIRECT APPLIED"
 	target_released.emit(target, cost)
+	redirect_committed.emit(target, velocity_before, velocity_after, cost)
 	control_energy_changed.emit(control_energy, float(_driver_stats.max_energy))
 
 # 仅成功支付的折轨产生资格。再次折轨覆盖旧资格；零成本折轨不会产生资格。
@@ -238,23 +302,76 @@ func _cancel_redirect(reason: String) -> void:
 
 func _on_player_disabled() -> void:
 	pending_inputs.clear()
+	_hover_target = null
 	_reaction_tickets.clear()
 	_cancel_redirect("PLAYER DISABLED")
 
 func _update_interface() -> void:
-	status_label.text = "MOTION LABORATORY  /  P4\nA / D Move    Space Jump    Shift Evade\nLMB Impulse    Hold RMB / Aim / Release Redirect\nEsc Cancel  /  " + feedback
+	status_label.text = "A / D Move    SPACE Jump    SHIFT Evade
+LMB Impulse    Hold RMB / Aim / Release Redirect
+ESC Cancel   |   " + feedback
 	if not _loadout_valid:
-		info_label.text = "VECTOR SYSTEM\nINVALID DRIVER CONFIGURATION"
+		info_label.text = "VECTOR SYSTEM
+INVALID DRIVER CONFIGURATION"
 		return
-	info_label.text = "%s\nImpulse     %d\nRedirect    %s\nEnergy      %d / %d\nHull        %d / 100\nRange       %d px    Mass <= %.2f" % [_driver_stats.driver_name, roundi(float(_driver_stats.impulse_strength)), feedback, roundi(control_energy), roundi(float(_driver_stats.max_energy)), roundi(player.health), roundi(float(_driver_stats.max_distance)), float(_driver_stats.max_mass)]
+	info_label.text = "%s
+ENERGY  %.1f / %.0f     HULL  %.0f / 100
+Impulse %d  |  Range %d px  |  Mass <= %.2f" % [_driver_stats.driver_name, control_energy, float(_driver_stats.max_energy), player.health, roundi(float(_driver_stats.impulse_strength)), roundi(float(_driver_stats.max_distance)), float(_driver_stats.max_mass)]
 	if float(_driver_stats.reaction_refund_ratio) > 0.0 or float(_driver_stats.reserve_energy) > 0.0:
-		info_label.text += "\nRecovery    %d%%   Reserve %.1f / %.0f" % [roundi(float(_driver_stats.reaction_refund_ratio) * 100.0), reserve_remaining, float(_driver_stats.reserve_energy)]
+		info_label.text += "
+Refund %d%%  |  Reserve %.1f / %.0f" % [roundi(float(_driver_stats.reaction_refund_ratio) * 100.0), reserve_remaining, float(_driver_stats.reserve_energy)]
+	if lock_active and is_instance_valid(locked_target):
+		var quote := quote_redirect(locked_target, _pointer_world)
+		if quote.has("cost"):
+			info_label.text += "
+Aim cost %.1f  |  %s" % [float(quote.cost), String(quote.reason)]
+	elif is_instance_valid(_hover_target):
+		var reason := _control_rejection(_hover_target)
+		info_label.text += "
+Target: %s" % ("AVAILABLE" if reason.is_empty() else reason)
+
+func _draw_arrow(origin: Vector2, direction: Vector2, tint: Color, width: float) -> void:
+	if direction.length() < 0.01:
+		return
+	var tip := origin + direction
+	var back := direction.normalized() * 11.0
+	draw_line(origin, tip, tint, width, true)
+	draw_colored_polygon(PackedVector2Array([tip, tip - back + back.orthogonal() * 0.45, tip - back - back.orthogonal() * 0.45]), tint)
+
+func _draw_caption(point: Vector2, message: String, tint: Color) -> void:
+	var font := ThemeDB.fallback_font
+	var extent := font.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
+	var anchor := Vector2(clampf(point.x, 8.0, maxf(8.0, 1270.0 - extent.x)), clampf(point.y, 88.0, 630.0))
+	draw_rect(Rect2(anchor + Vector2(-5, -15), Vector2(extent.x + 10, 23)), Color("101922"))
+	draw_string(font, anchor, message, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, tint)
 
 func _draw() -> void:
-	if not is_instance_valid(locked_target) or locked_target.is_queued_for_deletion():
+	if player.is_disabled or not _loadout_valid:
 		return
-	var target_position := to_local(locked_target.global_position)
-	var cursor_position := get_local_mouse_position()
-	draw_line(target_position, cursor_position, Color("65DACE"), 3.0)
-	draw_circle(target_position, 27.0, Color(0.396078, 0.854902, 0.8, 0.12))
-	draw_arc(target_position, 27.0, 0.0, TAU, 32, Color("65DACE"), 2.0)
+	var target := locked_target if lock_active else _hover_target
+	if not is_instance_valid(target) or target.is_queued_for_deletion():
+		return
+	var origin := to_local(target.global_position)
+	var reason := _control_rejection(target)
+	var tint := ACCENT if reason.is_empty() else BLOCKED
+	var speed := target.linear_velocity.length()
+	var ring_radius := 26.0
+	draw_arc(origin, ring_radius, 0.0, TAU, 36, tint, 2.0, true)
+	for axis in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+		draw_line(origin + axis * 31.0, origin + axis * 38.0, tint, 2.0)
+	if not lock_active:
+		var description := "M %.2f  |  %.0f px/s  |  %s" % [target.mass, speed, "LMB / RMB" if reason.is_empty() else reason]
+		_draw_caption(origin + Vector2(-38, -42), description, tint)
+		return
+	var quote := quote_redirect(target, _pointer_world)
+	# 箭头表示速度方向和相对量级，不是承诺未来碰撞路径。
+	var actual: Vector2 = target.linear_velocity
+	_draw_arrow(origin, actual.limit_length(720.0) * 0.22, MUTED, 2.0)
+	if quote.has("velocity"):
+		var desired: Vector2 = quote.velocity
+		tint = ACCENT if quote.reason == "READY" else BLOCKED
+		draw_dashed_line(origin, to_local(_pointer_world), Color(tint, 0.42), 1.0, 8.0)
+		_draw_arrow(origin, desired.limit_length(720.0) * 0.22, tint, 3.0)
+		_draw_caption(origin + Vector2(-45, -42), "AIM %.1f ENERGY  |  %s" % [float(quote.cost), String(quote.reason)], tint)
+	else:
+		_draw_caption(origin + Vector2(-45, -42), String(quote.reason), BLOCKED)

@@ -80,3 +80,5 @@ jobs:
         run: timeout 30s godot --headless --path . --script res://tests/mass_coupler_smoke.gd
       - name: P4 four-room normal-input route and lifecycle test
         run: timeout 60s godot --headless --path . --script res://tests/loadout_menu_smoke.gd
+      - name: P4 vector feedback and lifecycle test
+        run: timeout 45s godot --headless --path . --script res://tests/vector_feedback_smoke.gd
