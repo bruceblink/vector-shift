@@ -242,7 +242,7 @@ func _on_player_disabled() -> void:
 	_cancel_redirect("PLAYER DISABLED")
 
 func _update_interface() -> void:
-	status_label.text = "MOTION LABORATORY  /  P3\nA / D 移动    Space 跳跃    Shift 闪避\n左键 冲击    右键锁定并移动鼠标    松开右键折轨\nEsc 取消  /  状态  " + feedback
+	status_label.text = "MOTION LABORATORY  /  P4\nA / D Move    Space Jump    Shift Evade\nLMB Impulse    Hold RMB / Aim / Release Redirect\nEsc Cancel  /  " + feedback
 	if not _loadout_valid:
 		info_label.text = "VECTOR SYSTEM\nINVALID DRIVER CONFIGURATION"
 		return

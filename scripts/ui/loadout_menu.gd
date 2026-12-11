@@ -17,6 +17,7 @@ var reset_button: Button
 var preview_stats: Dictionary = {}
 var _stats_labels: Dictionary = {}
 var _submitted := false
+var _run_note: Label
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -41,7 +42,7 @@ func _build_interface() -> void:
 	margins.add_child(page)
 	_add_label(page, "VECTOR SHIFT  /  MOTION LABORATORY", 16, ACCENT)
 	_add_label(page, "Configure your vector driver", 32, INK)
-	_add_label(page, "Select one module per slot. The configuration is fixed for this room.", 16, MUTED)
+	_add_label(page, "Select one module per slot. The configuration is fixed for the four-room trial.", 16, MUTED)
 	var columns := HBoxContainer.new()
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	columns.add_theme_constant_override("separation", 18)
@@ -56,8 +57,8 @@ func _build_interface() -> void:
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 12)
 	page.add_child(footer)
-	var note := _add_label(footer, "Prototype 0.1    |    Clear the room to configure again.", 15, MUTED)
-	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_run_note = _add_label(footer, "Prototype 0.1    |    Complete all four rooms.", 15, MUTED)
+	_run_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	reset_button = Button.new()
 	reset_button.text = "Reset modules"
 	reset_button.custom_minimum_size = Vector2(142, 42)
@@ -188,3 +189,12 @@ func _start() -> void:
 	_submitted = true
 	start_button.disabled = true
 	start_requested.emit(driver, indices)
+
+
+# 仅完成整轮后显示结果；下一次进入仍为新一轮实验。
+func set_completion_message(completed: int) -> void:
+	_run_note.text = "TRIAL COMPLETE  /  %d of 4 rooms cleared" % completed
+	_run_note.add_theme_color_override("font_color", ACCENT)
+
+func set_abandoned_message() -> void:
+	_run_note.text = "TRIAL ABANDONED  /  Start a new trial."

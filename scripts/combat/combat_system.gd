@@ -3,6 +3,7 @@ extends Node
 
 signal collision_resolved(enemy: RigidBody2D, damage: float, remaining_health: float)
 signal enemy_impact(source: RigidBody2D, enemy: RigidBody2D, actual_damage: float)
+signal kinetic_contact(source: RigidBody2D, other: RigidBody2D, speed: float)
 
 @onready var log_label: Label = get_node("../Interface/CombatLog")
 @onready var player: CharacterBody2D = get_node("../Player")
@@ -70,6 +71,7 @@ func _on_body_entered(other: Node, source: RigidBody2D) -> void:
 		return
 	var other_body := other as RigidBody2D
 	record_collision(source, other_body, speed)
+	kinetic_contact.emit(source, other_body, speed)
 	if source.is_in_group("vector_enemies") and not source.is_queued_for_deletion():
 		_resolve_enemy_impact(source, other_body, speed)
 	if other_body.is_in_group("vector_enemies") and not other_body.is_queued_for_deletion():
