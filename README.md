@@ -69,7 +69,8 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - [ ] P4-S2C-2B 真人试玩、手感与关卡平衡收敛
 - [x] P4-S3-A 三平台私有试玩包本地导出、资源/架构校验与 Linux 实际窗口启动（本地验收）
 - [x] P4-S3-B1 暂停与输入隔离、本地试玩 JSON、构建身份追溯与更新后的三平台试玩包（本地验收）
-- [ ] P4-S3-B2 Windows/macOS 真机、外部试玩与原型阶段最终验收
+- [x] P4-S3-B2A Linux 导出包黑盒四房间完整通关、显式报告保存及构建身份校验（本地验收）
+- [ ] P4-S3-B2B Windows/macOS 真机、外部真人试玩与原型阶段最终验收
 
 完整手感、真实显示设备和 Windows/macOS/Linux 三平台构建仍属于 P4 验收范围。
 
@@ -158,6 +159,12 @@ godot --headless --fixed-fps 60 --path . --script res://tests/full_loadout_matri
 连续试验支持 P 暂停/恢复、Esc 优先取消折轨锁定（无锁定时暂停/恢复）以及 HUD 暂停按钮。暂停冻结玩家、刚体、主动敌人预警、弹体寿命、能量恢复与有效物理步计时；清理跨暂停的临时输入和锁定，不重置已支付折轨资格或资源。独立实验室仍保留原 Esc 取消行为。
 
 完成四房间后，在 View trial report 中查看物理模拟时间、整轮墙钟时间（含暂停）、暂停墙钟时间和原装配数值快照。点击 Save JSON locally 才在 `user://playtest_reports/` 写入独立 JSON 文件；报告包含平台、引擎版本、打包身份、装备 ID、离场资源、重试与耗时，不包含账户或设备标识，不自动上传。正式本地构建在临时源码副本中生成资源 `resources/playtest_build.json`，将准确源提交与源文件树写入游戏包；编辑器直接运行标记为 unpackaged。真人反馈仍需由实际试玩者提供。
+
+## P4-S3-B2A 导出版本完整试玩回归
+
+Linux X11 黑盒工具 `tools/verify_linux_playtest.py` 从经过 SHA-256 校验的最终试玩归档解包，以系统键鼠及屏幕观察完成四房间并点击游戏内保存按钮，校验实际 JSON。它不读取或修改游戏内存、能量、伤害、场景位置或清场状态。工具依赖 Linux X11、xdotool、xwininfo、Python 3.12+ 与 Pillow；使用独立 Xvfb，避免操作用户实际桌面。失败保留截图和日志；第二房间最多三次正常尝试。当前工具固定原型布局和 1280×720 窗口，不保证不同设备上的输入时序。
+
+`tools/verify_playtest_report.py` 可独立校验 Linux、Windows 或 macOS 完成报告与相应构建 manifest.json；这仅是结构和身份校验，不是签名或真人认证。复跑说明见 [本地试玩构建](docs/PLAYTEST_BUILD.md)，人工验收使用 [真人试玩清单](docs/PLAYTEST_ACCEPTANCE.md)。
 
 ## CI 触发规则
 
