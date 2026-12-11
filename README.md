@@ -22,7 +22,7 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 
 ## 当前操作
 
-启动时选择四个装备槽位，实时预览参数，点击 ENTER LABORATORY 进入四房间试验。完成当前房间后点击 NEXT ROOM 进入下一间；第四间完成后点击 FINISH / LOADOUT 返回装备界面。ABANDON TRIAL 需再次点击 CONFIRM ABANDON 才会放弃整轮，清除进度且不计完成。玩家普通重启不刷新能量。
+启动时选择四个装备槽位，实时预览参数，点击 ENTER LABORATORY 进入四房间试验。完成当前房间后点击 NEXT ROOM 进入下一间；第四间完成后点击 FINISH / LOADOUT 返回装备界面。ABANDON TRIAL 需再次点击 CONFIRM ABANDON 才会放弃整轮，清除进度且不计完成。玩家普通重启不刷新能量。RETRY ROOM 需再点击 CONFIRM RETRY，才会重建未完成的当前房间；丢弃该房间的全部状态，保留此前通过的房间及装配。
 
 - `A / D` 移动
 - `Space` 跳跃
@@ -57,9 +57,10 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - [x] P3-S2 反应模块、有限储备供能与伤害/能量循环边界验收（[PR #4](https://github.com/bruceblink/vector-shift/pull/4)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48714719618)）
 - [x] P3-S3 六模块装备目录、36 种合法组合、实时预览与装备交互验收（[PR #5](https://github.com/bruceblink/vector-shift/pull/5)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48716759653)）
 - [x] P4-S1 四房间连续流程与正常输入通关验收（[PR #6](https://github.com/bruceblink/vector-shift/pull/6)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48718694083)）
-- [x] P4-S2A 矢量操控可读性、程序化视觉、窗口失焦与离场弹体生命周期本地验收
-- [ ] P4-S2A 远端 CI 与合并验收
-- [ ] P4-S2B 代表性装备通关、物体/环境交互、重试与手感平衡
+- [x] P4-S2A 矢量操控可读性、程序化视觉、窗口失焦与离场弹体生命周期验收（[PR #7](https://github.com/bruceblink/vector-shift/pull/7)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48720968213)）
+- [x] P4-S2B-1 精密/重载两套代表性装备连续通关、整房重试与耗时统计（本地验收）
+- [ ] P4-S2B-1 远端 CI 与合并验收
+- [ ] P4-S2B-2 剩余物体/环境交互、敌人差异、稳定性与实际手感平衡
 - [ ] P4-S3 三平台构建、外部试玩与原型阶段最终验收
 
 完整手感、真实显示设备和 Windows/macOS/Linux 三平台构建仍属于 P4 验收范围。
@@ -94,6 +95,12 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - 窗口失焦清空待执行矢量操作和锁定。路线房间离场弹体自然回收，不影响房间内折轨或敌人清场规则。
 
 新增反馈回归验证真实输入、实时扣费、能量不足拒绝、目标删除、固定物体、模拟失焦信号、表现层容量及离场弹体。实测报价与实际释放均为 71.7842 点，剩余 28.2158 点。整套 17 项烟雾测试及标准四房间连续通关通过；反馈测试和四房间流程均通过 Linux X11 OpenGL 软件渲染复验。原型仍未完成人工手感、代表性装备全部通关、性能及三平台验收。
+
+## P4-S2B-1 代表性装配与重试
+
+标准装备之外，精密透镜 + 动能回收器 + 扩容电芯、重载耦合器 + 动能回收器 + 储备电芯均已通过自动化真实输入连续通关。重载组合必须靠近目标，且以较小角度折轨，避免超过能量预算。测试未降低敌人伤害或更改关卡物理布局。
+
+整房重试仅在未完成房间可用，二次点击确认；删除旧房间，重新初始化生命、能量、储备、敌人和目标进度，不保留上一轮的伤害、锁定或回收资格。完成房间不允许重试；整轮累计时间和重试次数保留。菜单显示物理模拟秒数与重试次数，未完成整轮不计通关；完成后菜单等待不计时。自动化时间不是人工游玩时间，尚未验收八至十二分钟体验目标。
 
 ## CI 触发规则
 

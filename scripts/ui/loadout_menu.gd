@@ -192,8 +192,8 @@ func _start() -> void:
 
 
 # 仅完成整轮后显示结果；下一次进入仍为新一轮实验。
-func set_completion_message(completed: int) -> void:
-	_run_note.text = "TRIAL COMPLETE  /  %d of 4 rooms cleared" % completed
+func set_completion_message(completed: int, elapsed: float, retries: int) -> void:
+	_run_note.text = "TRIAL COMPLETE  /  %d of 4  |  %.1f s  |  Retries %d" % [completed, elapsed, retries]
 	_run_note.add_theme_color_override("font_color", ACCENT)
 
 func set_abandoned_message() -> void:

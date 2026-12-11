@@ -82,3 +82,5 @@ jobs:
         run: timeout 60s godot --headless --path . --script res://tests/loadout_menu_smoke.gd
       - name: P4 vector feedback and lifecycle test
         run: timeout 45s godot --headless --path . --script res://tests/vector_feedback_smoke.gd
+      - name: P4 representative loadouts and room retry test
+        run: timeout 90s godot --headless --path . --script res://tests/representative_trial_smoke.gd

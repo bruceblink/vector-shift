@@ -235,7 +235,7 @@ func _combined(lab: Node) -> bool:
 		return false
 	_mouse(MOUSE_BUTTON_RIGHT, false, elevated.position + Vector2(0, -40))
 	await _frames(3)
-	if not _check(vector.feedback == "REDIRECT APPLIED" and vector.control_energy < 100.0, "综合房间必须实际执行付费折轨"):
+	if not _check(vector.feedback == "REDIRECT APPLIED" and vector.control_energy < vector.get_driver_stats().max_energy, "综合房间必须实际执行付费折轨"):
 		return false
 	await _frames(90)
 	return _check(air_hit and not is_instance_valid(elevated) and room.room_is_cleared and not player.is_disabled, "折轨实际击中悬空守卫并完成最后房间")

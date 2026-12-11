@@ -6,13 +6,18 @@ const Route = preload("res://scripts/world/laboratory_route.gd")
 const MENU_SCENE = preload("res://scenes/ui/loadout_menu.tscn")
 
 signal room_entered(index: int)
+signal room_retried(index: int, retry_count: int)
 signal route_completed
 
 var menu: Menu
 var active_room: Node
 var return_button: Button
 var abort_button: Button
+var retry_button: Button
 var _abort_armed := false
+var _retry_armed := false
+var _trial_ticks := 0
+var retry_count := 0
 var room_index := -1
 var completed_rooms := 0
 var _selection: Array[int] = [0, 0, 0, 0]
@@ -21,6 +26,14 @@ var _transition_pending := false
 
 func _ready() -> void:
 	_show_menu()
+
+# 只统计实际房间内的物理步，不包含装配菜单等待时间。
+func _physics_process(_delta: float) -> void:
+	if is_instance_valid(active_room):
+		_trial_ticks += 1
+
+func elapsed_trial_seconds() -> float:
+	return float(_trial_ticks) / float(Engine.physics_ticks_per_second)
 
 func _show_menu() -> void:
 	menu = MENU_SCENE.instantiate() as Menu
@@ -36,12 +49,16 @@ func _request_start(driver: Driver, indices: Array[int]) -> void:
 	# 装配数据深复制，整轮试验不从共享 Resource 再读取外部修改。
 	_run_driver = driver.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as Driver
 	completed_rooms = 0
+	_trial_ticks = 0
+	retry_count = 0
 	_enter_room.call_deferred(0)
 
-func _enter_room(index: int) -> void:
+func _enter_room(index: int, retry: bool = false) -> void:
 	var next_room := Route.create(index, _run_driver)
 	if next_room == null:
 		_transition_pending = false
+		if is_instance_valid(retry_button):
+			retry_button.disabled = false
 		push_error("Invalid laboratory route room")
 		return
 	if is_instance_valid(menu):
@@ -55,7 +72,12 @@ func _enter_room(index: int) -> void:
 	objective.room_cleared.connect(_show_return)
 	add_child(active_room)
 	_add_abort_button()
+	_add_retry_button()
 	_transition_pending = false
+	if retry:
+		completed_rooms = index
+		retry_count += 1
+		room_retried.emit(index, retry_count)
 	room_entered.emit(index)
 
 func _add_abort_button() -> void:
@@ -70,9 +92,39 @@ func _add_abort_button() -> void:
 	abort_button.pressed.connect(_request_abort)
 	active_room.get_node("Interface").add_child(abort_button)
 
+func _add_retry_button() -> void:
+	# 整房重试丢弃当前房间全部状态，不保留伤害、教学进度、锁定或回复资格。
+	_retry_armed = false
+	retry_button = Button.new()
+	retry_button.name = "RetryRoom"
+	retry_button.focus_mode = Control.FOCUS_NONE
+	retry_button.text = "RETRY ROOM"
+	retry_button.position = Vector2(540, 642)
+	retry_button.size = Vector2(200, 44)
+	retry_button.pressed.connect(_request_retry)
+	active_room.get_node("Interface").add_child(retry_button)
+
+func _request_retry() -> void:
+	if _transition_pending or not is_instance_valid(active_room) or not is_instance_valid(retry_button):
+		return
+	if active_room.get_node("CombatRoom").room_is_cleared:
+		return
+	_abort_armed = false
+	abort_button.text = "ABANDON TRIAL"
+	if not _retry_armed:
+		_retry_armed = true
+		retry_button.text = "CONFIRM RETRY"
+		return
+	_transition_pending = true
+	retry_button.disabled = true
+	_enter_room.call_deferred(room_index, true)
+
 func _request_abort() -> void:
 	if _transition_pending or not is_instance_valid(active_room):
 		return
+	_retry_armed = false
+	if is_instance_valid(retry_button):
+		retry_button.text = "RETRY ROOM"
 	if not _abort_armed:
 		_abort_armed = true
 		abort_button.text = "CONFIRM ABANDON"
@@ -84,6 +136,8 @@ func _request_abort() -> void:
 func _abort_route() -> void:
 	_dispose_room()
 	completed_rooms = 0
+	_trial_ticks = 0
+	retry_count = 0
 	room_index = -1
 	_run_driver = null
 	_show_menu()
@@ -94,6 +148,10 @@ func _show_return() -> void:
 	if not is_instance_valid(active_room) or is_instance_valid(return_button):
 		return
 	completed_rooms = room_index + 1
+	_retry_armed = false
+	if is_instance_valid(retry_button):
+		retry_button.hide()
+		retry_button.disabled = true
 	var final_room := room_index == Route.ROOM_NAMES.size() - 1
 	return_button = Button.new()
 	return_button.name = "AdvanceRoom"
@@ -123,13 +181,15 @@ func _dispose_room() -> void:
 		active_room = null
 	return_button = null
 	abort_button = null
+	retry_button = null
 	_abort_armed = false
+	_retry_armed = false
 
 func _finish_route() -> void:
 	_dispose_room()
 	room_index = -1
 	_run_driver = null
 	_show_menu()
-	menu.set_completion_message(completed_rooms)
+	menu.set_completion_message(completed_rooms, elapsed_trial_seconds(), retry_count)
 	_transition_pending = false
 	route_completed.emit()
