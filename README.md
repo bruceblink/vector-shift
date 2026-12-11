@@ -49,11 +49,20 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - [x] P2 真实碰撞回归：碰撞前速度、伤害阈值、动量传递、折轨命中和接触去重
 - [x] P2 默认房间自动化正常输入通关：两个敌人失效，玩家存活，唯一清场事件
 - [x] P2 Linux X11 虚拟显示窗口启动和输入烟雾检查
-- [ ] P2 阶段远端 CI 与合并验收（以候选提交和实际 Actions 记录为准）
-- [ ] P3 装备构筑
+- [x] P2 阶段远端 CI 与合并验收（[PR #2](https://github.com/bruceblink/vector-shift/pull/2)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48708185479)）
+- [x] P3 矢量驱动器、驱动模块、矢量模块、容量型供能模块和基础组合实现与本地回归
+- [ ] P3 反应模块、能量恢复与伤害循环边界、装备交互及完整阶段验收
 - [ ] P4 原型验收
 
 完整手感、真实显示设备和 Windows/macOS/Linux 三平台构建仍属于 P4 验收范围。
+
+## P3 装备实验
+
+默认场景使用 `resources/equipment/standard_driver.tres`，保持 P2 参数。可在 Godot Inspector 中选择 VectorSystem 节点，将 Driver Config 改为 `resources/equipment/laboratory_combo.tres`，重新运行场景进行组合实验。
+
+实验组合包含 Drive Amplifier、Precision Lens 和 Expanded Cell。它将冲击强度从 420 提升至 525、距离从 420 px 提升至 504 px、质量上限从 3.0 降至 2.55、能量容量从 100 提升至 140，并将折轨成本系数从 0.12 降至 0.096。数值为原型实验参数，不代表正式平衡。
+
+进入房间时验证资源并生成一次参数快照。暂不支持运行中换装；普通玩家重启不会恢复房间能量。反应槽留待后续实现，当前不能安装反应模块。
 
 ## IP 与资源
 

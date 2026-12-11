@@ -1,0 +1,7 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/equipment/vector_driver.gd" id="1_driver"]
+
+[resource]
+script = ExtResource("1_driver")
+driver_name = "Standard Vector Driver"
