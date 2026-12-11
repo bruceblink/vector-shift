@@ -64,3 +64,28 @@ Linux：最终归档解包后无头启动通过；Xvfb / Mesa OpenGL 软件渲�
 - `VectorShift-0.1.0-macos-universal.zip`：59766143 字节，PCK 76 项，SHA-256 `ecfcca617d2a502fe202dd94439960c5ae5293f189fa70bf84382918a9f34f63`。
 
 三个包均逐项核对构建身份。Linux 最终归档独立解包，无头启动及 1280×720 OpenGL 实际窗口输入通过。P 暂停后按 D 并点击背景，暂停画面无像素变化；Esc 恢复后画面正常切换。未自动保存报告。证据：linux-pause-verification.log、linux-window.log、linux-paused.png、linux-resumed.png。报告保存与内容边界已在源工程真实输入回归验证，尚未在导出二进制中完成整轮并保存报告。Windows 和 macOS 真机、真实设备、人工试玩及 P4 最终验收仍待独立证据。不推送、不上传、不发布。
+
+## S3-B2A 最终 Linux 归档黑盒验收（2026-12-11）
+
+已验收的实际试玩包来自本地提交 20a97b6c81fef6f3e334a979ea3d64e017d2f3b4，文件树 4a7602fb4f6d31b7a9256ea889b7af04492459e5；对应已同步远端提交 f8f1a7b43710d1153f887ee1f29954c5bfc0c1ff，文件树完全一致。使用独立 Linux X11/Xvfb 显示及 Mesa 软件渲染，从最终归档解包而不是从源码或 Godot 编辑器启动。测试仅通过真实系统键鼠和屏幕观察完成标准装配的四房间，最后由实际 Save JSON locally 按钮保存报告。
+
+复跑（Python 3.12+、Pillow、xdotool、xwininfo、Xvfb）：
+
+```bash
+python3 -m unittest discover -s tools -p 'test_*.py' -v
+BUILD=.export/playtest/20a97b6c81fef6f3e334a979ea3d64e017d2f3b4
+xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
+  python3 tools/verify_linux_playtest.py --build-dir "$BUILD" \
+  --evidence "$BUILD/exported-full-trial/new-run"
+python3 tools/verify_playtest_report.py --target linux \
+  --manifest "$BUILD/manifest.json" \
+  --report "$BUILD/exported-full-trial/new-run/trial-report.json"
+```
+
+实际运行证据（exported-full-trial 下）：
+
+- run-03：四房间完成、实际 JSON 保存、构建身份通过。模拟时间 18.75 秒，墙钟 18.82 秒，重试 0 次，最低离场生命 64.00，最低离场能量 65.44。
+- run-04：四房间完成、实际 JSON 保存、构建身份通过。模拟时间 18.77 秒，墙钟 18.81 秒，重试 0 次，最低离场生命 64.00，最低离场能量 65.44。
+- run-05：四房间完成、实际 JSON 保存、构建身份通过。模拟时间 12.92 秒，墙钟 12.98 秒，重试 0 次，最低离场生命 100.00，最低离场能量 65.44。
+
+早期 run-01 在第二房间未清场，run-02 在启动画面尚未渲染完成时误发输入。两次失败证据保留，后续修正工具等待与有限重试逻辑；最终工具连续三次通过，不宣称任意输入时序均可通关。报告结构/身份校验和原构建校验器合计 17/17 测试通过。工具自身不加入运行时游戏包，不重建已有试玩包。真人试玩、Windows/macOS 原生运行仍待证据，详见 PLAYTEST_ACCEPTANCE.md。
