@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/braking_field.gd" id="1_field"]
+[sub_resource type="RectangleShape2D" id="RectangleShape_field"]
+size = Vector2(90, 150)
+
+[node name="BrakingField" type="Area2D"]
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("1_field")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape_field")

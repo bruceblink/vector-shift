@@ -7,6 +7,7 @@ signal room_cleared
 @export var room_name := "DYNAMIC PHYSICS COMBAT"
 @export var require_training := false
 @export var require_relay := false
+@export var require_momentum_switch := false
 
 @onready var room_status: Label = get_node("../Interface/RoomStatus")
 @onready var player: CharacterBody2D = get_node("../Player")
@@ -17,6 +18,7 @@ var jumped := false
 var impulsed := false
 var redirected := false
 var relayed := false
+var switch_activated := false
 var _start_x := 0.0
 
 func _ready() -> void:
@@ -28,7 +30,14 @@ func _ready() -> void:
 		vector.target_released.connect(_on_redirect)
 	if require_relay:
 		get_node("../CombatSystem").kinetic_contact.connect(_on_kinetic_contact)
+	if require_momentum_switch:
+		var switch := get_node_or_null("../MomentumSwitch")
+		if switch != null:
+			switch.activated.connect(_on_switch_activated)
 	refresh_room_state()
+
+func _on_switch_activated(_body: RigidBody2D, _momentum: float) -> void:
+	switch_activated = true
 
 func _process(_delta: float) -> void:
 	refresh_room_state()
@@ -58,6 +67,8 @@ func refresh_room_state() -> void:
 		goals_met = goals_met and moved and jumped and impulsed and redirected
 	if require_relay:
 		goals_met = goals_met and relayed
+	if require_momentum_switch:
+		goals_met = goals_met and switch_activated
 	if goals_met and not player.is_disabled and not room_is_cleared:
 		room_is_cleared = true
 		room_cleared.emit()
@@ -70,6 +81,8 @@ func refresh_room_state() -> void:
 		room_status.text = prefix + " / " + room_name + "\nMove [%s]  Jump [%s]  Impulse [%s]  Redirect [%s]" % [_mark(moved), _mark(jumped), _mark(impulsed), _mark(redirected)]
 	elif require_relay:
 		room_status.text = prefix + " / " + room_name + "\nMass-to-mass contact [%s]  Active drones %02d" % [_mark(relayed), active_enemy_count]
+		if require_momentum_switch:
+			room_status.text += "  |  Switch [%s]" % _mark(switch_activated)
 	else:
 		room_status.text = prefix + " / " + room_name + "  /  ACTIVE %02d" % active_enemy_count
 		if room_total > 0:
