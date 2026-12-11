@@ -52,3 +52,15 @@ python3 tools/build_playtest.py --godot /path/to/Godot
 - `VectorShift-0.1.0-macos-universal.zip`：59755348 字节，PCK 71 项，SHA-256 `a86df0be09ba35aa84079825daab51ea8487e5b537113549324076df47e883e9`。
 
 Linux：最终归档解包后无头启动通过；Xvfb / Mesa OpenGL 软件渲染窗口为 1280×720，正常鼠标点击进入教学实验室，D 与 Space 输入后进程持续运行，无脚本错误。实际窗口证据为 linux-window.log、linux-menu.png、linux-room.png。该记录不是实体 GPU 或真人手感验收。Windows、macOS 原生运行待目标系统测试；macOS Universal 应用的最低系统版本字段为 arm64 13.00、x86_64 11.00。三个构建包均未上传或发布。
+
+## P4-S3-B1 更新后本地验收记录（2026-12-11）
+
+- 构建源提交：`20a97b6c81fef6f3e334a979ea3d64e017d2f3b4`。
+- 源文件树：`4a7602fb4f6d31b7a9256ea889b7af04492459e5`。
+- 本地输出：`.export/playtest/20a97b6c81fef6f3e334a979ea3d64e017d2f3b4/`。
+- 23/23 游戏烟雾测试（含全部 36 套装配和 144 房间）、9/9 构建校验器测试通过。暂停冻结、跨暂停输入清理、反应资格、储备延迟、敌人预警、弹体寿命及显式本地 JSON 保存通过；Xvfb OpenGL 环境专项测试通过。
+- `VectorShift-0.1.0-linux-x86_64.tar.gz`：28534917 字节，PCK 76 项，SHA-256 `92c04f6ef79622d1020ebdfb0a7fdb0165944af8eb625a85ba145dfeb3c5cfea`。
+- `VectorShift-0.1.0-windows-x86_64.zip`：38132152 字节，PCK 76 项，SHA-256 `f92c011a32f2e16ba83bb9bdf27b8f9ff0675d5cddeae8b0cc66ea7dd1c5879d`。
+- `VectorShift-0.1.0-macos-universal.zip`：59766143 字节，PCK 76 项，SHA-256 `ecfcca617d2a502fe202dd94439960c5ae5293f189fa70bf84382918a9f34f63`。
+
+三个包均逐项核对构建身份。Linux 最终归档独立解包，无头启动及 1280×720 OpenGL 实际窗口输入通过。P 暂停后按 D 并点击背景，暂停画面无像素变化；Esc 恢复后画面正常切换。未自动保存报告。证据：linux-pause-verification.log、linux-window.log、linux-paused.png、linux-resumed.png。报告保存与内容边界已在源工程真实输入回归验证，尚未在导出二进制中完成整轮并保存报告。Windows 和 macOS 真机、真实设备、人工试玩及 P4 最终验收仍待独立证据。不推送、不上传、不发布。
