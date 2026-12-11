@@ -102,10 +102,10 @@ python3 tools/verify_playtest_report.py --target linux \
 
 ## macOS 本机试玩构建记录（2026-12-12）
 
-- 构建源提交：`acb624dbc63af19f3bc77e80363e3d27a48927e0`。
-- 源文件树：`4d4b26589fe1e90ce985ab778f4778a2d85b03bf`。
-- 本地输出：`.export/playtest-macos-acb624d-tool/`。
+- 构建源提交：`201a1b5de960eb2381fccf5d95342b08697f8a0c`。
+- 源文件树：`38e28d178695f6acaeacf8d4582cef58e413747a`。
+- 本地输出：`.export/playtest-macos-201a1b5-tool/`。
 - 构建命令使用本机 Godot 4.7.2 和 `--platform macos`，构建工具单元测试 `20/20` 通过。
-- `VectorShift-0.1.0-macos-universal.zip`：59766303 字节，PCK 76 项，SHA-256 `9a483124e76821de4a104decca6e7dae4f0ed9ce90be26db58967f65f912ccd0`。
+- `VectorShift-0.1.0-macos-universal.zip`：59766243 字节，PCK 76 项，SHA-256 `ab2c8427fb387d7a9918a3276a2d48fc43d3c11fb61f8a492d3ddf6333380793`。
 - Bundle ID 为 `com.bruceblink.vectorshift`，Universal Mach-O 包含 arm64 与 x86_64，最低系统版本字段为 arm64 13.00、x86_64 11.00。
-- 从最终 ZIP 解包后的 `Vector Shift.app` 无头启动退出码为 `0`，应用进程已在本机启动。该记录覆盖构建、归档校验和解包启动，不替代真实窗口视觉、键鼠操作和真人手感验收。
+- 从最终 ZIP 解包后的 `Vector Shift.app` 无头启动退出码为 `0`。源工程的真实 macOS 显示后端检查确认窗口最小尺寸为 `(1920,1080)`。该记录覆盖构建、归档校验和窗口尺寸检查，不替代真实窗口视觉、键鼠操作和真人手感验收。
