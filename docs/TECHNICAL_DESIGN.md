@@ -6,7 +6,7 @@ Vector System（矢量系统）只计算目标选择、锁定状态、运动改�
 
 ## 当前架构
 
-Godot 原生 Node2D、CharacterBody2D、RigidBody2D、StaticBody2D、CanvasLayer、场景和 GDScript 组成初始工程。`scenes/laboratory/motion_laboratory.tscn` 是当前入口。`scripts/core/laboratory.gd` 负责实验室背景和提示。`scripts/player/laboratory_player.gd` 负责玩家移动、跳跃和闪避。`scripts/physics/laboratory_body.gd` 负责实验刚体的可视化和碰撞监听准备。`scripts/vector/vector_system.gd` 负责目标点查询、Impulse、Redirect、能量成本和操控限制。`scripts/enemies/kinetic_enemy.gd` 负责基础敌人的碰撞伤害和生命值。`scripts/combat/combat_system.gd` 接收敌人事件并显示战斗反馈。
+Godot 原生 Node2D、CharacterBody2D、RigidBody2D、StaticBody2D、CanvasLayer、场景和 GDScript 组成初始工程。`scenes/laboratory/motion_laboratory.tscn` 是当前入口。`scripts/core/laboratory.gd` 负责实验室背景和提示。`scripts/player/laboratory_player.gd` 负责玩家移动、跳跃和闪避。`scripts/physics/laboratory_body.gd` 负责实验刚体的可视化和碰撞监听准备。`scripts/vector/vector_system.gd` 负责目标点查询、Impulse、Redirect、能量成本和操控限制。`scripts/enemies/kinetic_enemy.gd` 负责基础敌人的生命值与已结算伤害。`scripts/combat/combat_system.gd` 统一监听真实刚体接触、采样速度、结算相对速度与战斗事件，并显示战斗反馈。
 
 ## 物理边界
 
@@ -15,6 +15,12 @@ Godot 原生 Node2D、CharacterBody2D、RigidBody2D、StaticBody2D、CanvasLayer
 ## 矢量输入与成本
 
 鼠标事件保留 Viewport 坐标，转换到世界坐标后在物理步执行目标查询和操控请求。实验室 HUD 不拦截游戏鼠标事件。折轨使用释放时的速度模长，保持原速率。成本为目标质量乘以实际速度矢量变化的模长，再乘以 0.12。锁定和释放均检查目标有效性、质量、距离与最小运动速率；取消、失败或失效不消耗能量。玩家失效立即取消锁定并清除待处理请求。
+
+## 碰撞速度与去重
+
+Combat System 的物理处理优先级为 100，在当前实验室的移动和矢量输入之后执行。每次采样从 PhysicsServer2D 获取同一物理步所有场景直属刚体的线速度（包含刚施加的冲量），并记录玩家实际移动速度。下一个物理同步阶段的 body_entered 事件使用该样本计算相对速度，不使用碰撞求解后近似相同的速度。该方案是固定步采样，不保证重建子步接触瞬间速度；不改变 Godot 碰撞求解和动量传递。
+
+同一物理步按无序实例 ID 对去重；持续接触由引擎的 body_entered 生命周期控制，不重复结算。刚体间相对速度达到 80 px/s 才计入连锁统计；超过敌人伤害阈值时按既有系数扣血。敌人与玩家接触单独结算；弹体自身负责一次性玩家伤害，Combat System 不重复扣血。当前采样范围为实验室直接子节点；动态生成房间与物体时需扩展注册生命周期。
 
 ## 事件边界
 

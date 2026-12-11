@@ -1,41 +1,84 @@
 extends Node
-## Combat System 的第一段实现。接收物理敌人的碰撞事件并提供简短反馈。
+## Combat System 在物理步末采样速度，使用下一步真实接触事件计算伤害和连锁。
 
 signal collision_resolved(enemy: RigidBody2D, damage: float, remaining_health: float)
 
 @onready var log_label: Label = get_node("../Interface/CombatLog")
+@onready var player: CharacterBody2D = get_node("../Player")
+
 var last_event := "COMBAT SYSTEM / WAITING FOR IMPACT"
 var chain_count := 0
+var velocity_samples: Dictionary[int, Vector2] = {}
+var resolved_pairs: Dictionary[String, bool] = {}
 
 func _ready() -> void:
-	for node in get_tree().get_nodes_in_group("vector_enemies"):
-		_connect_enemy(node)
-	for node in get_tree().get_nodes_in_group("kinetic_objects"):
-		_connect_collision_source(node)
+	# 在玩家移动和 Vector System 请求完成后采样；冲量后的速度从物理服务读取。
+	process_physics_priority = 100
+	for node in get_parent().get_children():
+		var body := node as RigidBody2D
+		if body == null:
+			continue
+		body.body_entered.connect(_on_body_entered.bind(body))
+		if body.is_in_group("vector_enemies"):
+			_connect_enemy(body)
+	_sample_motion()
 	_update_log()
+
+func _physics_process(_delta: float) -> void:
+	resolved_pairs.clear()
+	_sample_motion()
 
 func _process(_delta: float) -> void:
 	_update_log()
 
-func _connect_enemy(node: Node) -> void:
-	if node.has_signal("damage_taken"):
-		node.damage_taken.connect(_on_enemy_damage.bind(node))
-	if node.has_signal("destroyed"):
-		node.destroyed.connect(_on_enemy_destroyed.bind(node))
-	_connect_collision_source(node)
+func _sample_motion() -> void:
+	# 每步替换样本，不保留已删除刚体的引用。
+	velocity_samples.clear()
+	velocity_samples[player.get_instance_id()] = player.get_real_velocity()
+	for node in get_parent().get_children():
+		var body := node as RigidBody2D
+		if body != null and not body.is_queued_for_deletion():
+			var velocity: Vector2 = PhysicsServer2D.body_get_state(body.get_rid(), PhysicsServer2D.BODY_STATE_LINEAR_VELOCITY)
+			velocity_samples[body.get_instance_id()] = velocity
 
-func _connect_collision_source(node: Node) -> void:
-	if node.has_signal("collision_detected"):
-		node.collision_detected.connect(_on_collision_detected.bind(node))
+func _connect_enemy(body: RigidBody2D) -> void:
+	body.damage_taken.connect(_on_enemy_damage.bind(body))
+	body.destroyed.connect(_on_enemy_destroyed.bind(body))
 
-func _on_collision_detected(other: RigidBody2D, relative_speed: float, source: RigidBody2D) -> void:
-	record_collision(source, other, relative_speed)
+func _on_body_entered(other: Node, source: RigidBody2D) -> void:
+	# 不处理静态世界；敌人与玩家、刚体之间的接触采用同一步采样。
+	if not is_instance_valid(other) or not is_instance_valid(source):
+		return
+	if other != player and not other is RigidBody2D:
+		return
+	var source_id := source.get_instance_id()
+	var other_id := other.get_instance_id()
+	if not velocity_samples.has(source_id) or not velocity_samples.has(other_id):
+		return
+	# 两个刚体可能各发出一次 body_entered，同一对实例只结算一次。
+	var pair := "%d:%d" % [mini(source_id, other_id), maxi(source_id, other_id)]
+	if resolved_pairs.has(pair):
+		return
+	resolved_pairs[pair] = true
+	var speed: float = velocity_samples[source_id].distance_to(velocity_samples[other_id])
+	if other == player:
+		if source.is_in_group("vector_enemies"):
+			var damage := maxf(0.0, (speed - source.impact_threshold) * 0.08)
+			player.apply_damage(damage)
+		# 敌方弹体保留自身一次性命中规则，不重复伤害玩家。
+		return
+	var other_body := other as RigidBody2D
+	record_collision(source, other_body, speed)
+	if source.is_in_group("vector_enemies") and not source.is_queued_for_deletion():
+		source.resolve_impact(speed)
+	if other_body.is_in_group("vector_enemies") and not other_body.is_queued_for_deletion():
+		other_body.resolve_impact(speed)
 
 func record_collision(source: RigidBody2D, other: RigidBody2D, relative_speed: float) -> void:
 	if relative_speed < 80.0:
 		return
 	chain_count += 1
-	last_event = "CHAIN %02d  %s -> %s  /  %0.0f SPEED" % [chain_count, source.name, other.name, relative_speed]
+	last_event = "CHAIN %02d  %s / %s  /  %0.0f SPEED" % [chain_count, source.name, other.name, relative_speed]
 
 func _on_enemy_damage(amount: float, remaining_health: float, enemy: RigidBody2D) -> void:
 	last_event = "IMPACT  %s  -%0.1f HP  /  %0.1f REMAINING" % [enemy.name, amount, remaining_health]

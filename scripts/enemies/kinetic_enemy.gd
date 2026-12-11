@@ -1,9 +1,8 @@
 extends RigidBody2D
-## 基础物理敌人。根据相对速度接收碰撞伤害，并保留真实刚体运动。
+## 基础物理敌人。保留真实刚体运动，接收 Combat System 已结算的相对速度。
 
 signal damage_taken(amount: float, remaining_health: float)
 signal destroyed
-signal collision_detected(other: RigidBody2D, relative_speed: float)
 
 @export var max_health := 40.0
 @export var impact_threshold := 100.0
@@ -16,23 +15,12 @@ func _ready() -> void:
 	health = max_health
 	contact_monitor = true
 	max_contacts_reported = 8
-	body_entered.connect(_on_body_entered)
 	queue_redraw()
 
-func _on_body_entered(body: Node) -> void:
-	var other_body := body as RigidBody2D
-	var relative_speed := linear_velocity.length()
-	if other_body != null:
-		relative_speed = linear_velocity.distance_to(other_body.linear_velocity)
-	if body.has_method("apply_damage"):
-		var player_damage: float = maxf(0.0, (relative_speed - impact_threshold) * 0.08)
-		body.apply_damage(player_damage)
-	if other_body == null:
-		return
-	collision_detected.emit(other_body, relative_speed)
-	resolve_impact(relative_speed)
-
 func resolve_impact(relative_speed: float) -> void:
+	# 失效对象不能重复发出 destroyed 事件。
+	if health <= 0.0 or is_queued_for_deletion():
+		return
 	var amount: float = maxf(0.0, (relative_speed - impact_threshold) * impact_scale)
 	if amount <= 0.0:
 		return

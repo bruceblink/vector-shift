@@ -16,9 +16,12 @@ func _run_check() -> void:
 		push_error("高速碰撞应该降低敌人生命值")
 		quit(1)
 		return
+	var health_after_impact: float = enemy.health
 	enemy.resolve_impact(10.0)
-	if enemy.health >= initial_health:
-		print("低速碰撞未造成伤害，符合阈值规则")
+	if not is_equal_approx(enemy.health, health_after_impact):
+		push_error("低速碰撞不得造成额外伤害")
+		quit(1)
+		return
 	print("Vector Shift P2 combat smoke check passed")
 	laboratory.queue_free()
 	quit(0)
