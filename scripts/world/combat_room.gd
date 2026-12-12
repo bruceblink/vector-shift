@@ -8,6 +8,7 @@ signal room_cleared
 @export var require_training := false
 @export var require_relay := false
 @export var require_momentum_switch := false
+var instruction := ""
 
 @onready var room_status: Label = get_node("../Interface/RoomStatus")
 @onready var player: CharacterBody2D = get_node("../Player")
@@ -79,6 +80,8 @@ func refresh_room_state() -> void:
 		room_status.text = prefix + " / COMPLETE"
 	elif require_training:
 		room_status.text = prefix + " / " + room_name + "\nMove [%s]  Jump [%s]  Impulse [%s]  Redirect [%s]" % [_mark(moved), _mark(jumped), _mark(impulsed), _mark(redirected)]
+	elif not instruction.is_empty():
+		room_status.text = prefix + " / " + room_name + "\n" + instruction
 	elif require_relay:
 		room_status.text = prefix + " / " + room_name + "\nMass-to-mass contact [%s]  Active drones %02d" % [_mark(relayed), active_enemy_count]
 		if require_momentum_switch:

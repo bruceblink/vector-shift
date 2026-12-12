@@ -10,7 +10,7 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 
 1. 安装 Godot 4.7.2。
 2. 在 Godot Project Manager 中导入本目录。
-3. 运行项目（F5），进入 `scenes/core/prototype.tscn` 装备选择界面；选好装备后进入 Motion Laboratory。
+3. 运行项目（F5），在装备选择界面选好模块，然后进入废弃装配站或 Motion Laboratory。
 4. 若仅调试物理机制，可直接运行 `scenes/laboratory/motion_laboratory.tscn`（F6）。
 
 命令行启动检查使用以下命令。
@@ -23,6 +23,8 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 正常运行的初始窗口为 `1920×1080`，逻辑视口保持 `1280×720` 以兼容现有物理布局。Linux 黑盒工具的固定窗口尺寸属于自动化验证参数。
 
 ## 当前操作
+
+在装配菜单选择模块后，点击 **ENTER ABANDONED ASSEMBLY STATION** 可进入废弃装配站。先将轨道配重击入收料区的动量开关，再到装运区用货物撞击守卫。完成两个工段后返回装配菜单。下方 **ENTER LABORATORY** 进入原有四房间试验。
 
 启动时选择四个装备槽位，实时预览参数，点击 ENTER LABORATORY 进入四房间试验。完成当前房间后点击 NEXT ROOM 进入下一间；第四间完成后点击 FINISH / LOADOUT 返回装备界面。ABANDON TRIAL 需再次点击 CONFIRM ABANDON 才会放弃整轮，清除进度且不计完成。玩家普通重启不刷新能量。RETRY ROOM 需再点击 CONFIRM RETRY，才会重建未完成的当前房间；丢弃该房间的全部状态，保留此前通过的房间及装配。
 

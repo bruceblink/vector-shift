@@ -9,11 +9,13 @@ const MUTED := Color("A8B6BF")
 const PANEL := Color("202E39")
 
 signal start_requested(driver: Driver, indices: Array[int])
+signal station_requested(driver: Driver, indices: Array[int])
 
 var initial_indices: Array[int] = [0, 0, 0, 0]
 var slot_selectors: Array[OptionButton] = []
 var slot_descriptions: Array[Label] = []
 var start_button: Button
+var station_button: Button
 var reset_button: Button
 var preview_stats: Dictionary = {}
 var _stats_labels: Dictionary = {}
@@ -48,9 +50,16 @@ func _build_interface() -> void:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", 14)
 	margins.add_child(page)
-	_add_label(page, "VECTOR SHIFT  /  MOTION LABORATORY", 16, ACCENT)
+	var heading := HBoxContainer.new()
+	page.add_child(heading)
+	var title := _add_label(heading, "VECTOR SHIFT  /  LOADOUT", 16, ACCENT)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	station_button = Button.new()
+	station_button.text = "ENTER ABANDONED ASSEMBLY STATION  >"
+	station_button.pressed.connect(_start.bind(true))
+	heading.add_child(station_button)
 	_add_label(page, "Configure your vector driver", 32, INK)
-	_add_label(page, "Select one module per slot. The configuration is fixed for the four-room trial.", 16, MUTED)
+	_add_label(page, "Select one module per slot, then enter the station or the four-room laboratory.", 16, MUTED)
 	var columns := HBoxContainer.new()
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	columns.add_theme_constant_override("separation", 18)
@@ -65,7 +74,7 @@ func _build_interface() -> void:
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 12)
 	page.add_child(footer)
-	_run_note = _add_label(footer, "Prototype 0.1    |    Complete all four rooms.", 15, MUTED)
+	_run_note = _add_label(footer, "", 15, MUTED)
 	_run_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	report_button = Button.new()
 	report_button.text = "View trial report"
@@ -174,6 +183,7 @@ func _refresh_preview() -> void:
 	var driver := Catalog.build(indices)
 	preview_stats = driver.snapshot() if driver != null else {}
 	start_button.disabled = _submitted or preview_stats.is_empty()
+	station_button.disabled = start_button.disabled
 	_update_strategy_note()
 	for i in range(slot_descriptions.size()):
 		var selected := indices[i]
@@ -215,7 +225,8 @@ func _reset() -> void:
 	_apply_indices([0, 0, 0, 0])
 	_refresh_preview()
 
-func _start() -> void:
+# 两个入口共用当前装配和重复提交保护。
+func _start(station: bool = false) -> void:
 	if _submitted:
 		return
 	var indices := selected_indices()
@@ -225,7 +236,11 @@ func _start() -> void:
 		return
 	_submitted = true
 	start_button.disabled = true
-	start_requested.emit(driver, indices)
+	station_button.disabled = true
+	if station:
+		station_requested.emit(driver, indices)
+	else:
+		start_requested.emit(driver, indices)
 
 
 # 仅完成整轮后显示结果；下一次进入仍为新一轮实验。
@@ -235,6 +250,11 @@ func set_completion_message(completed: int, elapsed: float, retries: int) -> voi
 
 func set_abandoned_message() -> void:
 	_run_note.text = "TRIAL ABANDONED  /  Start a new trial."
+
+# 装配站独立结算，不生成实验室四房间报告。
+func set_station_complete() -> void:
+	_run_note.text = "STATION ONLINE  /  Freight line restored."
+	_run_note.add_theme_color_override("font_color", ACCENT)
 
 
 # 仅展示本次已完成试验的独立数值快照，重新装配不改变报告。

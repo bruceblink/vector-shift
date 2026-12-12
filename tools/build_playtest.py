@@ -53,7 +53,8 @@ system-wide security policy changes are required or recommended.
 A/D Move | Space Jump | Shift Evade
 LMB Impulse | Hold RMB, aim, release Redirect
 P Pause/resume | Esc Cancel lock, otherwise pause/resume
-Complete the four rooms, then open View trial report.
+Enter Abandoned Assembly Station to restore power and clear the dispatch bay.
+For the laboratory trial, complete its four rooms, then open View trial report.
 Save JSON locally to preserve the build ID and trial results.
 No automatic data collection or transmission.
 Record the loadout, retries, duration, and any blocking issues.

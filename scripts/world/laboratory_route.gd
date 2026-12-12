@@ -6,26 +6,31 @@ const ELASTIC_PUCK = preload("res://scenes/physics/elastic_puck.tscn")
 const MOMENTUM_SWITCH = preload("res://scenes/world/momentum_switch.tscn")
 const BRAKING_FIELD = preload("res://scenes/world/braking_field.tscn")
 const ROOM_NAMES = ["MOTION & REDIRECT", "DYNAMIC COMBAT", "MOMENTUM RELAY", "COMBINED TRIAL"]
+const Station = preload("res://scripts/world/assembly_station.gd")
 
-static func create(index: int, driver: Driver) -> Node2D:
-	if index < 0 or index >= ROOM_NAMES.size() or driver == null or not driver.is_valid_loadout():
+static func create(index: int, driver: Driver, station: bool = false) -> Node2D:
+	var names := Station.BAYS if station else ROOM_NAMES
+	if index < 0 or index >= names.size() or driver == null or not driver.is_valid_loadout():
 		return null
 	var lab := ROOM.instantiate() as Node2D
 	lab.get_node("VectorSystem").driver_config = driver.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as Driver
 	var objective := lab.get_node("CombatRoom")
 	objective.room_number = index + 1
-	objective.room_total = ROOM_NAMES.size()
-	objective.room_name = ROOM_NAMES[index]
+	objective.room_total = names.size()
+	objective.room_name = names[index]
 	lab.route_room = true
-	match index:
-		0:
-			_configure_training(lab)
-		1:
-			_configure_dynamic(lab)
-		2:
-			_configure_relay(lab)
-		3:
-			_configure_combined(lab)
+	if station:
+		Station.configure(lab, index)
+	else:
+		match index:
+			0:
+				_configure_training(lab)
+			1:
+				_configure_dynamic(lab)
+			2:
+				_configure_relay(lab)
+			3:
+				_configure_combined(lab)
 	# 路线的所有刚体启用形状连续碰撞检测，保留旧独立实验室的固定回归布局。
 	for child in lab.get_children():
 		if child is RigidBody2D:

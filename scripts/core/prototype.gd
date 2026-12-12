@@ -33,6 +33,7 @@ var completed_rooms := 0
 var _selection: Array[int] = [0, 0, 0, 0]
 var _run_driver: Driver
 var _transition_pending := false
+var _station_run := false
 
 func _ready() -> void:
 	# 保证试玩窗口始终满足 1080P 最低尺寸，逻辑视口仍由 project.godot 负责缩放。
@@ -59,13 +60,15 @@ func _show_menu() -> void:
 	menu = MENU_SCENE.instantiate() as Menu
 	menu.initial_indices.assign(_selection)
 	menu.start_requested.connect(_request_start)
+	menu.station_requested.connect(_request_start.bind(true))
 	add_child(menu)
 
-func _request_start(driver: Driver, indices: Array[int]) -> void:
+func _request_start(driver: Driver, indices: Array[int], station: bool = false) -> void:
 	if _transition_pending or is_instance_valid(active_room) or driver == null or not driver.is_valid_loadout():
 		return
 	_transition_pending = true
 	_selection.assign(indices)
+	_station_run = station
 	# 装配数据深复制，整轮试验不从共享 Resource 再读取外部修改。
 	_run_driver = driver.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as Driver
 	completed_rooms = 0
@@ -78,7 +81,7 @@ func _request_start(driver: Driver, indices: Array[int]) -> void:
 	_enter_room.call_deferred(0)
 
 func _enter_room(index: int, retry: bool = false) -> void:
-	var next_room := Route.create(index, _run_driver)
+	var next_room := Route.create(index, _run_driver, _station_run)
 	if next_room == null:
 		_transition_pending = false
 		if is_instance_valid(retry_button):
@@ -105,6 +108,7 @@ func _enter_room(index: int, retry: bool = false) -> void:
 	_add_abort_button()
 	_add_retry_button()
 	pause_layer = TrialPause.new()
+	pause_layer.location_name = active_room.location_name
 	pause_layer.name = "TrialPause"
 	pause_layer.pause_changed.connect(_on_pause_changed)
 	active_room.add_child(pause_layer)
@@ -193,7 +197,7 @@ func _show_return() -> void:
 	if is_instance_valid(retry_button):
 		retry_button.hide()
 		retry_button.disabled = true
-	var final_room := room_index == Route.ROOM_NAMES.size() - 1
+	var final_room: bool = completed_rooms == active_room.get_node("CombatRoom").room_total
 	return_button = Button.new()
 	return_button.name = "AdvanceRoom"
 	return_button.focus_mode = Control.FOCUS_NONE
@@ -211,8 +215,9 @@ func _request_return() -> void:
 	_transition_pending = true
 	pause_layer.disable_for_transition()
 	return_button.disabled = true
-	_record_room_result()
-	if room_index + 1 < Route.ROOM_NAMES.size():
+	if not _station_run:
+		_record_room_result()
+	if room_index + 1 < active_room.get_node("CombatRoom").room_total:
 		_enter_room.call_deferred(room_index + 1)
 	else:
 		_finish_route.call_deferred()
@@ -249,18 +254,26 @@ func _dispose_room() -> void:
 	_retry_armed = false
 
 func _finish_route() -> void:
+	var report := {} if _station_run else _completed_trial_report()
+	_dispose_room()
+	room_index = -1
+	_run_driver = null
+	_show_menu()
+	if _station_run:
+		menu.set_station_complete()
+	else:
+		menu.set_completion_message(completed_rooms, elapsed_trial_seconds(), retry_count)
+		menu.set_trial_report(_room_results)
+		menu.set_playtest_report(report)
+	_transition_pending = false
+	route_completed.emit()
+
+# 销毁整轮装配前捕获实验室报告，保留原四房间的数据格式。
+func _completed_trial_report() -> Dictionary:
 	var wall_seconds := maxf(0.0, float(Time.get_ticks_msec() - _trial_wall_start) / 1000.0)
 	var module_ids: Array[String] = []
 	for module in _run_driver.modules:
 		module_ids.append(String(module.module_id))
 	var report := Report.snapshot(_room_results, _selection, _run_driver.snapshot(), elapsed_trial_seconds(), wall_seconds, float(_paused_wall_msec) / 1000.0, retry_count)
 	report["module_ids"] = module_ids
-	_dispose_room()
-	room_index = -1
-	_run_driver = null
-	_show_menu()
-	menu.set_completion_message(completed_rooms, elapsed_trial_seconds(), retry_count)
-	menu.set_trial_report(_room_results)
-	menu.set_playtest_report(report)
-	_transition_pending = false
-	route_completed.emit()
+	return report

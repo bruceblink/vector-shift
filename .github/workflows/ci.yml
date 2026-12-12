@@ -98,3 +98,5 @@ jobs:
         run: timeout 180s godot --headless --fixed-fps 60 --path . --script res://tests/full_loadout_matrix_smoke.gd
       - name: P4 pause and local playtest report
         run: timeout 100s godot --headless --path . --script res://tests/playtest_session_smoke.gd
+      - name: P5 assembly station route
+        run: timeout 45s godot --headless --fixed-fps 60 --path . --script res://tests/assembly_station_smoke.gd

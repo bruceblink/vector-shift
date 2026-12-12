@@ -10,6 +10,7 @@ const DARK := Color("101922")
 @onready var status_label: Label = $Interface/Status
 var elapsed := 0.0
 var route_room := false
+var location_name := "MOTION LABORATORY"
 
 func _ready() -> void:
 	var feedback_layer := Feedback.new()
@@ -75,7 +76,7 @@ func _draw_hud_background() -> void:
 	draw_line(Vector2(0, 78), Vector2(1280, 78), Color(VECTOR, 0.45), 1.0)
 	draw_rect(Rect2(46, 20, 5, 37), VECTOR)
 	draw_string(ThemeDB.fallback_font, Vector2(64, 38), "VECTOR SHIFT", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, PLAYER)
-	draw_string(ThemeDB.fallback_font, Vector2(65, 59), "MOTION LABORATORY  /  PROTOTYPE 0.1", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, VECTOR)
+	draw_string(ThemeDB.fallback_font, Vector2(65, 59), location_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, VECTOR)
 	var objective := get_node_or_null("CombatRoom")
 	if objective != null:
 		var heading := "ROOM %02d" % objective.room_number
@@ -83,7 +84,7 @@ func _draw_hud_background() -> void:
 			heading += " / %02d" % objective.room_total
 		draw_string(ThemeDB.fallback_font, Vector2(1000, 35), heading, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, PLAYER)
 		draw_string(ThemeDB.fallback_font, Vector2(1000, 57), "TRIAL ACTIVE", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, VECTOR)
-		for i in range(4):
+		for i in range(objective.room_total if objective.room_total > 0 else 4):
 			draw_rect(Rect2(1136 + i * 22, 22, 15, 5), VECTOR if i < objective.room_number else STRUCTURE)
 	var pulse := 0.55 + 0.25 * sin(elapsed * 2.0)
 	draw_circle(Vector2(1228, 54), 3.0, Color(VECTOR, pulse))
