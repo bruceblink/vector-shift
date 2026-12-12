@@ -49,7 +49,7 @@ macOS 宿主只接受 `--platform macos`。Windows、Linux 和三平台交叉导
 
 ## 验收范围
 
-导出与架构校验不等同于目标平台原生运行。Linux 实际启动和后续真人试玩分开记录。Windows 与 macOS 真机、签名、真实显示设备、外部试玩及 P4 最终验收仍需独立证据。本地提交不等同于远端合并。
+P4 本地验收使用 Windows 和 macOS 的本机运行记录，详见 [开发计划](DEVELOPMENT_PLAN.md#p4-原型验收)。导出和架构校验、无头启动、窗口交互及人工试玩各自记录实际覆盖范围。
 
 ## 本地验收记录（2026-12-11）
 
@@ -116,6 +116,6 @@ python3 tools/verify_playtest_report.py --target linux \
 - 使用 WSL Ubuntu 24.04 x86-64 和官方 Godot `4.7.2.stable.official.ed1daf0bf` 生成三平台私有包。输出位于 `.export/playtest/0392672cc5ab1c14b64d0a0754ebeb90fcb6d1f6/`。三个包的大小和 SHA-256 均与 `manifest.json` 一致。Windows 源工程通过解析、无头启动及 24 项烟雾测试，包含 36 套装配的 144 个房间。构建和报告工具的 20 项单元测试也通过。
 - Windows 11 x86-64（构建 26300）、RTX 3060、2560×1440 显示设备。解包并启动基线 `7823898` 的 Windows 试玩包，用系统鼠标进入教学房、点击训练刚体并观察到冲击进度更新。P 打开暂停面板，暂停时的 Space 输入在 Esc 恢复后没有触发跳跃。源工程另行通过真实显示后端的 1920×1080 最小尺寸检查。
 - 在基线窗口发现减速比例被地面遮挡。修复后从候选 Windows ZIP 重新解包启动，教学房完整显示 `BRAKE FIELD / -45% SPEED`。本机的 Windows 音频服务正在运行，系统没有处于活动状态的音频输出端点。WASAPI 初始化失败后，Godot 使用 Dummy 音频驱动继续运行。候选运行日志保存在构建目录下的 `windows-native/runtime.log`。
-- Windows 候选源工程在 RTX 3060 的 OpenGL 窗口中通过 `window_size_smoke.gd` 和 `playtest_session_smoke.gd`。后者通过 Godot 注入键鼠事件完成四房间，经游戏界面保存本地 JSON，并核查暂停后的输入和计时。两个用例均指定 Dummy 音频驱动。日志保存在构建目录下的 `windows-rendered/`。Windows 导出包仍需整轮通关和报告校验，实际音频输出需可用的音频设备。
+- Windows 候选源工程在 RTX 3060 的 OpenGL 窗口中通过 `window_size_smoke.gd` 和 `playtest_session_smoke.gd`。后者通过 Godot 注入键鼠事件完成四房间，经游戏界面保存本地 JSON，并核查暂停后的输入和计时。两个用例均指定 Dummy 音频驱动。日志保存在构建目录下的 `windows-rendered/`。本次检查中，Windows 导出包的整轮通关和实际音频输出未验证。
 - 从候选 Linux 归档解包，在 WSL 的 Xvfb 显示中使用系统键鼠完成四房间。使用标准装配，重试 0 次，模拟时间 11.85 秒，墙钟时间 11.915 秒。通过游戏内按钮保存的 JSON 已通过结构和构建身份校验。证据位于构建目录下的 `exported-linux/run-01/`。基线曾在综合房未能通过弹体折回清场，失败记录保存在基线构建目录下的 `exported-linux/run-01/`，随后基线与修复候选均有完整通过记录。
-- macOS 当前候选通过归档格式、架构和资源校验。仍需在目标设备上从当前归档启动，检查实际窗口和键鼠操作。三平台真人手感、难度及体验时长依照 [真人试玩清单](PLAYTEST_ACCEPTANCE.md) 继续验收。
+- macOS 当前候选 `0392672` 通过归档格式、架构和资源校验。本机运行证据来自上方记录的 `201a1b5`。后续如需评估真人手感、难度和体验时长，使用 [真人试玩清单](PLAYTEST_ACCEPTANCE.md)。

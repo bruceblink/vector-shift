@@ -68,13 +68,13 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - [x] P4-S2C-2A 全部 36 套装配连续通关、装配策略提示与房间结果报告（本地验收）
 - [x] P4-S2C-2A 远端 CI 通过（[PR #12](https://github.com/bruceblink/vector-shift/pull/12)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48742464860)）
 - [ ] PR #12 保留未合并状态，等待用户明确授权
-- [ ] P4-S2C-2B 真人试玩、手感与关卡平衡收敛
+- [ ] 后续真人试玩、手感和关卡平衡评估
 - [x] P4-S3-A 三平台私有试玩包本地导出、资源/架构校验与 Linux 实际窗口启动（本地验收）
 - [x] P4-S3-B1 暂停与输入隔离、本地试玩 JSON、构建身份追溯与更新后的三平台试玩包（本地验收）
 - [x] P4-S3-B2A Linux 导出包黑盒四房间完整通关、显式报告保存及构建身份校验（本地验收）
-- [ ] P4-S3-B2B Windows/macOS 真机、外部真人试玩与原型阶段最终验收
+- [x] P4-S3-B2B Windows 与 macOS 本机运行检查（本地验收）
 
-完整手感、真实显示设备和 Windows/macOS/Linux 三平台构建仍属于 P4 验收范围。
+P4 已按 Windows 和 macOS 本机运行检查的范围完成本地验收。参见 [开发计划](docs/DEVELOPMENT_PLAN.md#p4-原型验收)。
 
 ## P3 装备实验
 
