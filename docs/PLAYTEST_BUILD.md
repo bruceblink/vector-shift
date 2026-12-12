@@ -109,3 +109,12 @@ python3 tools/verify_playtest_report.py --target linux \
 - `VectorShift-0.1.0-macos-universal.zip`：59766243 字节，PCK 76 项，SHA-256 `ab2c8427fb387d7a9918a3276a2d48fc43d3c11fb61f8a492d3ddf6333380793`。
 - Bundle ID 为 `com.bruceblink.vectorshift`，Universal Mach-O 包含 arm64 与 x86_64，最低系统版本字段为 arm64 13.00、x86_64 11.00。
 - 从最终 ZIP 解包后的 `Vector Shift.app` 无头启动退出码为 `0`。源工程的真实 macOS 显示后端检查确认窗口最小尺寸为 `(1920,1080)`。该记录覆盖构建、归档校验和窗口尺寸检查，不替代真实窗口视觉、键鼠操作和真人手感验收。
+
+## P4-S3-B2B 试玩候选检查（2026-12-12）
+
+- 构建源提交为 `0392672cc5ab1c14b64d0a0754ebeb90fcb6d1f6`，文件树为 `0edd61b69e4f232e5230b7f4137368d2f5c2c924`。
+- 使用 WSL Ubuntu 24.04 x86-64 和官方 Godot `4.7.2.stable.official.ed1daf0bf` 生成三平台私有包。输出位于 `.export/playtest/0392672cc5ab1c14b64d0a0754ebeb90fcb6d1f6/`。三个包的大小和 SHA-256 均与 `manifest.json` 一致。Windows 源工程通过解析、无头启动及 24 项烟雾测试，包含 36 套装配的 144 个房间。构建和报告工具的 20 项单元测试也通过。
+- Windows 11 x86-64（构建 26300）、RTX 3060、2560×1440 显示设备。解包并启动基线 `7823898` 的 Windows 试玩包，用系统鼠标进入教学房、点击训练刚体并观察到冲击进度更新。P 打开暂停面板，暂停时的 Space 输入在 Esc 恢复后没有触发跳跃。源工程另行通过真实显示后端的 1920×1080 最小尺寸检查。
+- 在基线窗口发现减速比例被地面遮挡。修复后从候选 Windows ZIP 重新解包启动，教学房完整显示 `BRAKE FIELD / -45% SPEED`。窗口检查均观察到 WASAPI 初始化失败，Godot 切换到备用音频驱动后继续运行。候选运行日志保存于构建目录下的 `windows-native/runtime.log`。Windows 全程通关、保存报告与实际音频输出尚待验证。
+- 从候选 Linux 归档解包，在 WSL 的 Xvfb 显示中使用系统键鼠完成四房间。使用标准装配，重试 0 次，模拟时间 11.85 秒，墙钟时间 11.915 秒。通过游戏内按钮保存的 JSON 已通过结构和构建身份校验。证据位于构建目录下的 `exported-linux/run-01/`。基线曾在综合房未能通过弹体折回清场，失败记录保存在基线构建目录下的 `exported-linux/run-01/`，随后基线与修复候选均有完整通过记录。
+- macOS 当前候选通过归档格式、架构和资源校验。仍需在目标设备上从当前归档启动，检查实际窗口和键鼠操作。三平台真人手感、难度及体验时长依照 [真人试玩清单](PLAYTEST_ACCEPTANCE.md) 继续验收。
