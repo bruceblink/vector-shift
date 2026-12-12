@@ -1,6 +1,16 @@
 # Vector Shift 原型真人试玩验收记录
 
-本文件是人工验收清单，不是已完成的验收报告。当前 P4-S3-B2 已完成 Linux 导出包自动化完整通关与保存报告；Windows、macOS 真机及真人手感仍未验收。不得把自动化数据填写为真人数据。
+本文件用于记录人工试玩。当前候选已完成 Linux 导出包自动化通关和报告校验，以及 Windows 导出包启动与教学房窗口检查。Windows 导出包整轮通关、macOS 真实窗口操作和三平台真人试玩待完成。自动化记录见 [本地试玩构建](PLAYTEST_BUILD.md#p4-s3-b2b-试玩候选检查2026-12-12)。
+
+## 当前试玩候选
+
+使用源提交 `0392672cc5ab1c14b64d0a0754ebeb90fcb6d1f6` 和文件树 `0edd61b69e4f232e5230b7f4137368d2f5c2c924` 对应的试玩包。本机构建目录为 `.export/playtest/0392672cc5ab1c14b64d0a0754ebeb90fcb6d1f6/`。校验归档时使用同目录的 `SHA256SUMS.txt`，校验游戏报告时使用 `manifest.json`。已有同名归档时，以校验值确认版本。
+
+| 平台 | 归档 | 校验参数 |
+|---|---|---|
+| Windows x86-64 | `VectorShift-0.1.0-windows-x86_64.zip` | `--target windows` |
+| macOS Intel / Apple Silicon | `VectorShift-0.1.0-macos-universal.zip` | `--target macos` |
+| Linux x86-64 | `VectorShift-0.1.0-linux-x86_64.tar.gz` | `--target linux` |
 
 ## 试玩前
 
@@ -17,6 +27,16 @@
 - 物理和战斗：动量开关、真实中继、弹性与减速、地面预警、悬空弹体折回、碰撞穿透及伤害反馈。
 - 报告：完成后明确点击 Save JSON locally，使用本地报告校验器验证身份和数据结构。未完成或放弃的试验仍应手工记录原因。
 - 时间：分别记录开始至完成的墙钟时间、暂停及主观体验时间。原型目标为八至十二分钟，不将机器人快速通关耗时视为玩家体验时长。
+
+## 交回试玩记录
+
+每套装配填写一份下方记录。完成整轮后保留游戏保存的 JSON。在仓库根目录执行下方命令，替换清单路径、报告路径和目标平台。Windows 可使用 `python`。
+
+```text
+python3 tools/verify_playtest_report.py --manifest "<清单路径>/manifest.json" --report "<报告路径>.json" --target windows
+```
+
+校验成功后，将 JSON 和实际观察一并交给组织试玩的人。若启动失败、放弃或未通关，交回已填的记录，写明退出时所在的步骤和屏幕提示。
 
 ## 单次人工试验记录
 
