@@ -52,5 +52,6 @@ func _draw() -> void:
 		for x in range(-36, 37, 18):
 			draw_line(Vector2(x + 5, y - 15), Vector2(x - 4, y), tint, 2.0)
 			draw_line(Vector2(x - 4, y), Vector2(x + 5, y + 15), tint, 2.0)
-	draw_string(ThemeDB.fallback_font, Vector2(-47, -84), "BRAKE FIELD", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, tint)
-	draw_string(ThemeDB.fallback_font, Vector2(-28, 91), "-%.0f%% SPEED" % (brake_ratio * 100.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, tint)
+	# 教学房的地面紧贴减速场底部，把减速比例和名称一起显示在场区上方。
+	var label := "BRAKE FIELD / -%.0f%% SPEED" % (brake_ratio * 100.0)
+	draw_string(ThemeDB.fallback_font, Vector2(-47, -84), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, tint)
