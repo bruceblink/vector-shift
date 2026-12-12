@@ -100,14 +100,14 @@ func record_collision(source: RigidBody2D, other: RigidBody2D, relative_speed: f
 	if relative_speed < 80.0:
 		return
 	chain_count += 1
-	last_event = "CHAIN %02d  %s / %s  /  %0.0f SPEED" % [chain_count, source.name, other.name, relative_speed]
+	last_event = tr("CHAIN %02d  %s / %s  /  %0.0f SPEED") % [chain_count, source.name, other.name, relative_speed]
 
 func _on_enemy_damage(amount: float, remaining_health: float, enemy: RigidBody2D) -> void:
-	last_event = "IMPACT  %s  -%0.1f HP  /  %0.1f REMAINING" % [enemy.name, amount, remaining_health]
+	last_event = tr("IMPACT  %s  -%0.1f HP  /  %0.1f REMAINING") % [tr(enemy.enemy_label), amount, remaining_health]
 	collision_resolved.emit(enemy, amount, remaining_health)
 
 func _on_enemy_destroyed(enemy: RigidBody2D) -> void:
-	last_event = "TARGET DISABLED  %s" % enemy.name
+	last_event = tr("TARGET DISABLED  %s") % tr(enemy.enemy_label)
 
 func _update_log() -> void:
 	log_label.text = last_event

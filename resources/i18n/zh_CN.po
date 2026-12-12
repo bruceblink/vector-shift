@@ -1,0 +1,496 @@
+msgid ""
+msgstr ""
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "VECTOR SHIFT  /  LOADOUT"
+msgstr "矢量偏移  /  装配"
+
+msgid "VECTOR SHIFT"
+msgstr "矢量偏移"
+
+msgid "ENTER ABANDONED ASSEMBLY STATION  >"
+msgstr "进入废弃装配站  >"
+
+msgid "Configure your vector driver"
+msgstr "配置矢量驱动器"
+
+msgid "Select one module per slot, then enter the station or the four-room laboratory."
+msgstr "每个槽位可选一个模块。装配后可进入装配站，或前往实验室挑战四个房间。"
+
+msgid "01  /  EQUIPMENT"
+msgstr "01  /  装备"
+
+msgid "02  /  DRIVER TELEMETRY"
+msgstr "02  /  驱动参数"
+
+msgid "DRIVE"
+msgstr "驱动"
+
+msgid "VECTOR"
+msgstr "矢量"
+
+msgid "REACTION"
+msgstr "反应"
+
+msgid "POWER"
+msgstr "供能"
+
+msgid "No module"
+msgstr "空槽"
+
+msgid "Standard parameters"
+msgstr "标准参数"
+
+msgid "Drive Amplifier"
+msgstr "驱动增幅器"
+
+msgid "Expanded Cell"
+msgstr "扩容电芯"
+
+msgid "Precision Lens"
+msgstr "精密透镜"
+
+msgid "Mass Coupler"
+msgstr "重载耦合器"
+
+msgid "Reserve Cell"
+msgstr "储备电芯"
+
+msgid "Kinetic Reclaimer"
+msgstr "动能回收器"
+
+msgid "Impulse strength"
+msgstr "冲击强度"
+
+msgid "Control range"
+msgstr "控制距离"
+
+msgid "Mass limit"
+msgstr "质量上限"
+
+msgid "Energy capacity"
+msgstr "能量容量"
+
+msgid "Redirect cost factor"
+msgstr "折轨消耗系数"
+
+msgid "Impact refund"
+msgstr "碰撞能量返还"
+
+msgid "Room reserve"
+msgstr "房间储备能量"
+
+msgid "Reserve / second"
+msgstr "每秒补能"
+
+msgid "Reset modules"
+msgstr "重置模块"
+
+msgid "ENTER LABORATORY  >"
+msgstr "进入实验室  >"
+
+msgid "View trial report"
+msgstr "查看试验报告"
+
+msgid "Motion Laboratory / Trial report"
+msgstr "运动实验室 / 试验报告"
+
+msgid "Save JSON locally"
+msgstr "保存本地 JSON"
+
+msgid "OK"
+msgstr "确定"
+
+msgid "More speed raises redirect cost. Return light enemy shots."
+msgstr "速度越高，折轨耗能越多。可尝试将轻型敌方弹体折回。"
+
+msgid "Build motion, then redirect only as needed."
+msgstr "先让物体动起来，需要改变方向时再折轨。"
+
+msgid "Short range: approach before locking."
+msgstr "控制距离较短，靠近目标后再锁定。"
+
+msgid "Use the extended range to lock earlier."
+msgstr "利用更远的控制距离提前锁定目标。"
+
+msgid "Invalid configuration."
+msgstr "装配无效。"
+
+msgid "Impulse x%.2f"
+msgstr "冲击强度 ×%.2f"
+
+msgid "Range x%.2f  |  Mass x%.2f  |  Redirect cost x%.2f"
+msgstr "距离 ×%.2f  ·  质量上限 ×%.2f  ·  折轨消耗 ×%.2f"
+
+msgid "%d%% refund on first eligible impact"
+msgstr "首次有效碰撞返还 %d%% 折轨能量"
+
+msgid "Capacity x%.2f"
+msgstr "容量 ×%.2f"
+
+msgid "%.0f reserve, %.0f/sec"
+msgstr "储备 %.0f，每秒补充 %.0f"
+
+msgid "MOTION LABORATORY"
+msgstr "运动实验室"
+
+msgid "ABANDONED ASSEMBLY STATION"
+msgstr "废弃装配站"
+
+msgid "RECEIVING / POWER FEED"
+msgstr "收料区 / 接通电源"
+
+msgid "DISPATCH / FREIGHT LINE"
+msgstr "装运区 / 货运线"
+
+msgid "Impulse the counterweight through the momentum switch."
+msgstr "冲击配重，让它穿过动量开关。"
+
+msgid "Clear the loading rail. Strike the guard with the freight mass."
+msgstr "用货物撞击守卫，清理装载轨道。"
+
+msgid "RAIL COUNTERWEIGHT"
+msgstr "轨道配重"
+
+msgid "DISPATCH GUARD"
+msgstr "装运区守卫"
+
+msgid "FREIGHT MASS"
+msgstr "货物"
+
+msgid "POWER FEED OFFLINE"
+msgstr "供电已中断"
+
+msgid "FREIGHT LINE ONLINE"
+msgstr "货运线已通电"
+
+msgid "SWITCH ONLINE"
+msgstr "开关已接通"
+
+msgid "MOMENTUM SWITCH"
+msgstr "动量开关"
+
+msgid "ROOM %02d"
+msgstr "房间 %02d"
+
+msgid "TRIAL ACTIVE"
+msgstr "进行中"
+
+msgid "BAY %02d"
+msgstr "工位 %02d"
+
+msgid "ROOM RESOURCES RESET ON ADVANCE OR RETRY"
+msgstr "进入下一房间或重试会重置房间资源"
+
+msgid "MOTION LABORATORY  /  PROTOTYPE 0.1  /  PHYSICS SIMULATION ACTIVE"
+msgstr "运动实验室  /  原型 0.1  /  物理模拟运行中"
+
+msgid "FINISH / LOADOUT"
+msgstr "完成并返回装配"
+
+msgid "NEXT ROOM  >"
+msgstr "下一房间  >"
+
+msgid "ABANDON TRIAL"
+msgstr "放弃本轮"
+
+msgid "RETRY ROOM"
+msgstr "重试本房间"
+
+msgid "CONFIRM RETRY"
+msgstr "确认重试"
+
+msgid "CONFIRM ABANDON"
+msgstr "确认放弃"
+
+msgid "PAUSE  [P]"
+msgstr "暂停  [P]"
+
+msgid "%s / PAUSED"
+msgstr "%s / 已暂停"
+
+msgid "RESUME TRIAL  [P / ESC]"
+msgstr "继续  [P / ESC]"
+
+msgid "Physics, attack warnings and resource timers are frozen."
+msgstr "物理运动、攻击预警和资源计时均已暂停。"
+
+msgid "A / D  Move   |   SPACE  Jump / restart   |   SHIFT  Evade"
+msgstr "A / D 移动    空格 跳跃或重启    Shift 闪避"
+
+msgid "LMB  Impulse   |   Hold RMB, aim, release  Redirect"
+msgstr "左键冲击    按住右键锁定，瞄准后松开以折轨"
+
+msgid "ESC  Cancel an active lock, otherwise pause. P pauses directly."
+msgstr "Esc 取消锁定，无锁定时暂停。P 可直接暂停。"
+
+msgid "Redirect keeps speed. Use the cost preview before release."
+msgstr "折轨保持速率。松开右键前可查看预计能量消耗。"
+
+msgid "Return light guard shots or use moving masses.\nRetry and abandon still require confirmation after resuming."
+msgstr "可折回轻型弹体或利用运动中的刚体。\n继续后，重试和放弃都需要再次确认。"
+
+msgid "MOTION & REDIRECT"
+msgstr "运动与折轨"
+
+msgid "DYNAMIC COMBAT"
+msgstr "动态战斗"
+
+msgid "MOMENTUM RELAY"
+msgstr "动量中继"
+
+msgid "COMBINED TRIAL"
+msgstr "综合试验"
+
+msgid "DYNAMIC PHYSICS COMBAT"
+msgstr "动态物理战斗"
+
+msgid "COMPLETE"
+msgstr "已完成"
+
+msgid "Move [%s]  Jump [%s]  Impulse [%s]  Redirect [%s]"
+msgstr "移动 [%s]  跳跃 [%s]  冲击 [%s]  折轨 [%s]"
+
+msgid "Mass-to-mass contact [%s]  Active drones %02d"
+msgstr "刚体碰撞 [%s]  剩余敌机 %02d"
+
+msgid "Switch [%s]"
+msgstr "开关 [%s]"
+
+msgid "ACTIVE %02d"
+msgstr "剩余守卫 %02d"
+
+msgid "Use masses against guards. Avoid charge warnings."
+msgstr "用刚体撞击守卫，留意冲撞预警。"
+
+msgid "Redirect a mass upward, or return a light guard shot."
+msgstr "向上折轨刚体，或折回守卫发射的轻型弹体。"
+
+msgid "TRAINING MASS"
+msgstr "训练配重"
+
+msgid "ELASTIC PUCK"
+msgstr "弹性圆盘"
+
+msgid "RELAY A"
+msgstr "中继块 A"
+
+msgid "RELAY B"
+msgstr "中继块 B"
+
+msgid "RELAY DRONE"
+msgstr "中继靶机"
+
+msgid "CHARGE GUARD"
+msgstr "冲撞守卫"
+
+msgid "AIR GUARD"
+msgstr "悬空守卫"
+
+msgid "MASS 1"
+msgstr "普通刚体"
+
+msgid "MASS 2.5"
+msgstr "重载刚体"
+
+msgid "DRONE A"
+msgstr "敌机 A"
+
+msgid "DRONE B"
+msgstr "敌机 B"
+
+msgid "CHARGE"
+msgstr "冲撞预警"
+
+msgid "SHOT AIM"
+msgstr "射击瞄准"
+
+msgid "DISABLED / SPACE"
+msgstr "已失效 / 空格重启"
+
+msgid "BRAKE FIELD / -%.0f%% SPEED"
+msgstr "减速场 / 减速 %.0f%%"
+
+msgid "A / D Move    SPACE Jump    SHIFT Evade\nLMB Impulse    Hold RMB / Aim / Release Redirect"
+msgstr "A / D 移动    空格 跳跃    Shift 闪避\n左键冲击    按住右键锁定，瞄准后松开以折轨"
+
+msgid "ESC Cancel"
+msgstr "Esc 取消锁定"
+
+msgid "ESC Cancel / Pause   |   P Pause"
+msgstr "Esc 取消锁定或暂停    P 暂停"
+
+msgid "VECTOR SYSTEM\nINVALID DRIVER CONFIGURATION"
+msgstr "矢量系统\n驱动器配置无效"
+
+msgid "%s\nENERGY  %.1f / %.0f     HULL  %.0f / 100\nImpulse %d  |  Range %d px  |  Mass <= %.2f"
+msgstr "%s\n能量 %.1f / %.0f    耐久 %.0f / 100\n冲击 %d  ·  距离 %d px  ·  质量上限 %.2f"
+
+msgid "Refund %d%%  |  Reserve %.1f / %.0f"
+msgstr "返还 %d%%  ·  储备 %.1f / %.0f"
+
+msgid "Aim cost %.1f  |  %s"
+msgstr "预计消耗 %.1f  ·  %s"
+
+msgid "Target: %s"
+msgstr "目标：%s"
+
+msgid "AIM %.1f ENERGY  |  %s"
+msgstr "折轨耗能 %.1f  ·  %s"
+
+msgid "READY"
+msgstr "就绪"
+
+msgid "INVALID DRIVER"
+msgstr "驱动器无效"
+
+msgid "PLAYER DISABLED"
+msgstr "机器人已失效"
+
+msgid "TARGET LOST"
+msgstr "目标已丢失"
+
+msgid "TARGET FIXED"
+msgstr "目标固定"
+
+msgid "MASS LIMIT"
+msgstr "超出质量上限"
+
+msgid "OUT OF RANGE"
+msgstr "超出控制距离"
+
+msgid "INVALID MOTION"
+msgstr "运动状态无效"
+
+msgid "IMPULSE FIRST"
+msgstr "请先冲击"
+
+msgid "NO DIRECTION"
+msgstr "请指定方向"
+
+msgid "ENERGY LOW"
+msgstr "能量不足"
+
+msgid "SPEED LIMIT"
+msgstr "已达速度上限"
+
+msgid "NO TARGET"
+msgstr "无目标"
+
+msgid "IMPULSE LIMITED"
+msgstr "冲击已限速"
+
+msgid "IMPULSE APPLIED"
+msgstr "冲击已施加"
+
+msgid "LOCKED"
+msgstr "已锁定"
+
+msgid "REDIRECT APPLIED"
+msgstr "折轨完成"
+
+msgid "FOCUS LOST"
+msgstr "窗口失焦"
+
+msgid "CANCELLED"
+msgstr "已取消"
+
+msgid "PAUSED"
+msgstr "已暂停"
+
+msgid "AVAILABLE"
+msgstr "可操控"
+
+msgid "IMPULSE SPEED LIMIT"
+msgstr "冲击已达速度上限"
+
+msgid "LMB / RMB"
+msgstr "左键冲击 / 右键锁定"
+
+msgid "RMB / SPEED LIMIT"
+msgstr "右键锁定 / 已限速"
+
+msgid "LMB LIMITED / RMB"
+msgstr "左键冲击限速 / 右键锁定"
+
+msgid "Standard Vector Driver"
+msgstr "标准矢量驱动器"
+
+msgid "Field Loadout"
+msgstr "自选装配"
+
+msgid "Laboratory Combo"
+msgstr "实验组合"
+
+msgid "Recovery Combo"
+msgstr "回收组合"
+
+msgid "COMBAT SYSTEM / WAITING FOR IMPACT"
+msgstr "战斗系统 / 等待碰撞"
+
+msgid "CHAIN %02d  %s / %s  /  %0.0f SPEED"
+msgstr "连锁 %02d  %s / %s  速率 %0.0f"
+
+msgid "IMPACT  %s  -%0.1f HP  /  %0.1f REMAINING"
+msgstr "命中 %s  耐久 −%0.1f  剩余 %0.1f"
+
+msgid "TARGET DISABLED  %s"
+msgstr "目标失效  %s"
+
+msgid "IMPULSE"
+msgstr "冲击"
+
+msgid "REDIRECT  -%.1f"
+msgstr "折轨  −%.1f"
+
+msgid "TRANSFER"
+msgstr "动量传递"
+
+msgid "-%.0f HP"
+msgstr "耐久 −%.0f"
+
+msgid "BRAKE  -%.0f%%"
+msgstr "减速 %.0f%%"
+
+msgid "SWITCH  P %.0f"
+msgstr "开关动量 %.0f"
+
+msgid "TRIAL COMPLETE  /  %d of 4  |  %.1f s  |  Retries %d"
+msgstr "试验完成  %d / 4  ·  %.1f 秒  ·  重试 %d 次"
+
+msgid "STATION ONLINE  /  Freight line restored."
+msgstr "装配站已通电，货运线已恢复。"
+
+msgid "TRIAL ABANDONED  /  Start a new trial."
+msgstr "已放弃本轮，可重新开始。"
+
+msgid "Room departure snapshots / simulation time"
+msgstr "离开各房间时的状态及模拟用时"
+
+msgid "Wall time %.2f s  |  Paused %.2f s  |  Simulation %.2f s"
+msgstr "实际用时 %.2f 秒  ·  暂停 %.2f 秒  ·  模拟 %.2f 秒"
+
+msgid "Build: %s"
+msgstr "构建：%s"
+
+msgid "Local JSON only. No report is sent automatically."
+msgstr "报告仅保存在本机。"
+
+msgid "%02d  %s  |  %.2f s  |  Retries %d"
+msgstr "%02d  %s  ·  %.2f 秒  ·  重试 %d 次"
+
+msgid "Hull %.1f / 100   Energy %.1f / %.0f   Reserve %.1f   Chain %d"
+msgstr "耐久 %.1f / 100   能量 %.1f / %.0f   储备 %.1f   连锁 %d"
+
+msgid "Saved locally: %s"
+msgstr "已保存至本机：%s"
+
+msgid "Save failed: %s"
+msgstr "保存失败：%s"
+
+msgid "No completed trial report"
+msgstr "尚无已完成的试验报告"
+
+msgid "Invalid report directory"
+msgstr "报告目录无效"

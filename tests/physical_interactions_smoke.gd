@@ -85,7 +85,7 @@ func _training_puck() -> bool:
 			return false
 	var found_brake_feedback := false
 	for effect in lab.get_node("MotionFeedback")._effects:
-		if String(effect.text).begins_with("BRAKE"):
+		if String(effect.text).begins_with(tr("BRAKE  -%.0f%%").get_slice("%", 0)):
 			found_brake_feedback = true
 	if not _check(found_brake_feedback, "机关实际减速应产生视觉反馈"):
 		return false

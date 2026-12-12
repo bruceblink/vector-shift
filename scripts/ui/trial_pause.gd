@@ -58,7 +58,7 @@ func _build_interface() -> void:
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 14)
 	panel.add_child(stack)
-	_add_label(stack, location_name + " / PAUSED", 25, ACCENT)
+	_add_label(stack, tr("%s / PAUSED") % tr(location_name), 25, ACCENT)
 	_add_label(stack, "Physics, attack warnings and resource timers are frozen.", 16, INK)
 	_add_label(stack, "A / D  Move   |   SPACE  Jump / restart   |   SHIFT  Evade", 15, MUTED)
 	_add_label(stack, "LMB  Impulse   |   Hold RMB, aim, release  Redirect", 15, MUTED)

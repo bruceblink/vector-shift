@@ -33,23 +33,23 @@ func _on_impulse(body: RigidBody2D, impulse: Vector2) -> void:
 	_add_effect(body.global_position, VECTOR, "IMPULSE", impulse.normalized())
 
 func _on_redirect(body: RigidBody2D, _before: Vector2, current: Vector2, cost: float) -> void:
-	_add_effect(body.global_position, VECTOR, "REDIRECT  -%.1f" % cost, current.normalized())
+	_add_effect(body.global_position, VECTOR, tr("REDIRECT  -%.1f") % cost, current.normalized())
 
 func _on_contact(a: RigidBody2D, b: RigidBody2D, speed: float) -> void:
 	if speed >= 80.0 and a.is_in_group("kinetic_objects") and b.is_in_group("kinetic_objects"):
 		_add_effect((a.global_position + b.global_position) * 0.5, RELAY, "TRANSFER", Vector2.ZERO)
 
 func _on_enemy_impact(_source: RigidBody2D, enemy: RigidBody2D, damage: float) -> void:
-	_add_effect(enemy.global_position, IMPACT, "-%.0f HP" % damage, Vector2.ZERO)
+	_add_effect(enemy.global_position, IMPACT, tr("-%.0f HP") % damage, Vector2.ZERO)
 
 func _on_braked(body: RigidBody2D, before: Vector2, after: Vector2) -> void:
 	if before.length() <= 0.0:
 		return
 	var decrease := 100.0 * (1.0 - after.length() / before.length())
-	_add_effect(body.global_position, Color("8CA9BA"), "BRAKE  -%.0f%%" % decrease, after.normalized())
+	_add_effect(body.global_position, Color("8CA9BA"), tr("BRAKE  -%.0f%%") % decrease, after.normalized())
 
 func _on_switch_activated(body: RigidBody2D, momentum: float) -> void:
-	_add_effect(body.global_position, VECTOR, "SWITCH  P %.0f" % momentum, Vector2.ZERO)
+	_add_effect(body.global_position, VECTOR, tr("SWITCH  P %.0f") % momentum, Vector2.ZERO)
 
 func _add_effect(point: Vector2, tint: Color, text: String, direction: Vector2) -> void:
 	if _effects.size() >= MAX_EFFECTS:
@@ -112,4 +112,4 @@ func _draw_effect(effect: Dictionary) -> void:
 		for offset in [-0.4, 0.0, 0.4]:
 			var axis := direction.rotated(offset)
 			draw_line(point + axis * (18.0 + age * 80.0), point + axis * (29.0 + age * 80.0), Color(tint, alpha), 2.0, true)
-	draw_string(ThemeDB.fallback_font, point + Vector2(-22, -40 - age * 25.0), effect.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(tint, alpha))
+	draw_string(ThemeDB.fallback_font, point + Vector2(-22, -40 - age * 25.0), tr(effect.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(tint, alpha))

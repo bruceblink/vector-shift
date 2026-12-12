@@ -65,7 +65,7 @@ func _run_loadout(selection: Array[int], heavy: bool) -> bool:
 	var expected_entries := [0, 1, 1, 2, 3] if heavy else [0, 1, 2, 3]
 	if not _check(game.active_room == null and game.menu != null and game.completed_rooms == 4 and completion_count == 1 and entered == expected_entries and game.retry_count == expected_retries and elapsed > 0.0, "完成统计、进入顺序及重试次数必须一致"):
 		return false
-	if not _check(String(game.menu._run_note.text).contains("Retries %d" % expected_retries) and String(game.menu._run_note.text).contains("%.1f s" % elapsed), "菜单必须显示实际试验统计"):
+	if not _check(game.menu._run_note.text == tr("TRIAL COMPLETE  /  %d of 4  |  %.1f s  |  Retries %d") % [4, elapsed, expected_retries], "菜单必须显示实际试验统计"):
 		return false
 	var report: Array[Dictionary] = game.menu.get_trial_report()
 	if not _check(report.size() == 4 and report[1].retries == expected_retries, "重试次数必须归入实际重试房间"):

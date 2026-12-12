@@ -34,6 +34,6 @@ func _draw() -> void:
 		draw_rect(Rect2(-18, y, 36, 10), Color("344650"))
 		draw_line(Vector2(-10, y + 5), Vector2(10, y + 5), tint, 2.0)
 	var message := "SWITCH ONLINE" if is_activated else "MOMENTUM SWITCH"
-	draw_string(ThemeDB.fallback_font, Vector2(-59, -51), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, tint)
+	draw_string(ThemeDB.fallback_font, Vector2(-59, -51), tr(message), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, tint)
 	if not is_activated:
 		draw_string(ThemeDB.fallback_font, Vector2(-37, 56), "P >= %.0f" % required_momentum, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, tint)

@@ -33,7 +33,7 @@ func _draw() -> void:
 			var axis := Vector2.RIGHT.rotated(PI * float(i) / 2.0)
 			draw_line(axis * 16.0, axis * 22.0, body_tint, 2.0, true)
 	draw_set_transform(Vector2.ZERO, -global_rotation)
-	var label := "%s  /  M %.1f" % [label_text, mass]
+	var label := "%s  /  M %.1f" % [tr(label_text), mass]
 	var width := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 	draw_string(ThemeDB.fallback_font, Vector2(-width * 0.5, 36), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, body_tint)
 	draw_set_transform(Vector2.ZERO)

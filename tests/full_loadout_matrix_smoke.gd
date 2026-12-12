@@ -54,9 +54,9 @@ func _matrix_trial(selection: Array[int]) -> bool:
 		return false
 	if not _check(not game.menu.report_button.visible and game.menu.get_trial_report().is_empty(), "新试验不得显示旧报告"):
 		return false
-	if selection[0] == 1 and not _check(String(game.menu._strategy_note.text).contains("light enemy shots"), "增幅装配需要轻质弹体提示"):
+	if selection[0] == 1 and not _check(String(game.menu._strategy_note.text).contains(tr("More speed raises redirect cost. Return light enemy shots.")), "增幅装配需要轻质弹体提示"):
 		return false
-	if selection[1] == 2 and not _check(String(game.menu._strategy_note.text).contains("Short range"), "重载装配需要短距提示"):
+	if selection[1] == 2 and not _check(String(game.menu._strategy_note.text).contains(tr("Short range: approach before locking.")), "重载装配需要短距提示"):
 		return false
 	_click(game.menu.start_button.get_global_rect().get_center())
 	await _frames(2)
@@ -158,7 +158,7 @@ func _check_report_dialog(game: Node) -> bool:
 	var original: Array[Dictionary] = menu.get_trial_report()
 	_click(menu.report_button.get_global_rect().get_center())
 	await _ui_frames(4)
-	if not _check(menu._report_dialog.visible and String(menu._report_dialog.dialog_text).contains("COMBINED TRIAL") and String(menu._report_dialog.dialog_text).contains("Reserve"), "报告按钮应显示完整原生对话框"):
+	if not _check(menu._report_dialog.visible and String(menu._report_dialog.dialog_text).contains(tr("COMBINED TRIAL")) and String(menu._report_dialog.dialog_text).contains(tr("Hull %.1f / 100   Energy %.1f / %.0f   Reserve %.1f   Chain %d").get_slice("%", 0)), "报告按钮应显示完整原生对话框"):
 		return false
 	# 使用原生关闭 API 验证模态生命周期，装备操作仍通过正常输入。
 	menu._report_dialog.hide()

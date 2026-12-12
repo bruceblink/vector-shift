@@ -176,8 +176,8 @@ func _draw() -> void:
 	_draw_attack_warning()
 	draw_rect(Rect2(-23, -35, 46, 5), core)
 	draw_rect(Rect2(-22, -34, 44.0 * health_ratio, 3), danger)
-	var width := ThemeDB.fallback_font.get_string_size(enemy_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-	draw_string(ThemeDB.fallback_font, Vector2(-width * 0.5, 39), enemy_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, danger)
+	var width := ThemeDB.fallback_font.get_string_size(tr(enemy_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	draw_string(ThemeDB.fallback_font, Vector2(-width * 0.5, 39), tr(enemy_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, danger)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -193,4 +193,4 @@ func _draw_attack_warning() -> void:
 	draw_dashed_line(attack_direction * 28.0, attack_direction * length, Color(tint, 0.65), 1.5, 10.0)
 	var tip := attack_direction * 58.0
 	draw_colored_polygon(PackedVector2Array([tip, tip - attack_direction * 11.0 + attack_direction.orthogonal() * 5.0, tip - attack_direction * 11.0 - attack_direction.orthogonal() * 5.0]), tint)
-	draw_string(ThemeDB.fallback_font, Vector2(-35, -46), "CHARGE" if behavior == Behavior.GROUND_CHARGER else "SHOT AIM", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, tint)
+	draw_string(ThemeDB.fallback_font, Vector2(-35, -46), tr("CHARGE" if behavior == Behavior.GROUND_CHARGER else "SHOT AIM"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, tint)

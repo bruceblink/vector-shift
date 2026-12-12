@@ -154,6 +154,9 @@ func _check_report(game: Node, selection: Array[int], expected: Dictionary) -> b
 		return false
 	_click(menu.report_button.get_global_rect().get_center())
 	await _ui_frames(4)
+	if TranslationServer.get_locale().begins_with("zh"):
+		if not _check(menu._report_dialog.dialog_text.contains("综合试验") and menu._report_dialog.dialog_text.contains("实际用时"), "中文报告须翻译房间名称和计时说明"):
+			return false
 	if not _check(menu._report_dialog.visible and not menu._report_save_button.disabled, "原生报告窗口提供保存按钮"):
 		return false
 	# 嵌入式对话框由根 Viewport 按窗口坐标分发输入。
@@ -174,7 +177,7 @@ func _check_report(game: Node, selection: Array[int], expected: Dictionary) -> b
 	for file in _report_files():
 		if file not in before:
 			created.append(file)
-	if not _check(created.size() == 1 and String(menu._report_save_status).begins_with("Saved locally:"), "点击保存只创建一个本地 JSON"):
+	if not _check(created.size() == 1 and String(menu._report_save_status).begins_with(tr("Saved locally: %s") % ""), "点击保存只创建一个本地 JSON"):
 		return false
 	var path := Report.REPORT_DIRECTORY.path_join(created[0])
 	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))

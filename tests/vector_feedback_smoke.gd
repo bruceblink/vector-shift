@@ -116,7 +116,7 @@ func _check_preview(lab: Node) -> bool:
 	var actual: Dictionary = committed[0]
 	var found_redirect := false
 	for effect in feedback._effects:
-		if String(effect.text).begins_with("REDIRECT"):
+		if String(effect.text).begins_with(tr("REDIRECT  -%.1f").get_slice("%", 0)):
 			found_redirect = true
 	if not _check(found_redirect, "实际折轨必须产生对应视觉事件"):
 		return false

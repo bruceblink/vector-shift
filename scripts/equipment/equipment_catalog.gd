@@ -42,13 +42,13 @@ static func describe(module: Module) -> String:
 	var effects: PackedStringArray = []
 	match module.slot:
 		Module.Slot.DRIVE:
-			effects.append("Impulse x%.2f" % module.impulse_scale)
+			effects.append(TranslationServer.translate("Impulse x%.2f") % module.impulse_scale)
 		Module.Slot.VECTOR:
-			effects.append("Range x%.2f  |  Mass x%.2f  |  Redirect cost x%.2f" % [module.range_scale, module.mass_scale, module.redirect_cost_scale])
+			effects.append(TranslationServer.translate("Range x%.2f  |  Mass x%.2f  |  Redirect cost x%.2f") % [module.range_scale, module.mass_scale, module.redirect_cost_scale])
 		Module.Slot.REACTION:
-			effects.append("%d%% refund on first eligible impact" % roundi(module.reaction_refund_ratio * 100.0))
+			effects.append(TranslationServer.translate("%d%% refund on first eligible impact") % roundi(module.reaction_refund_ratio * 100.0))
 		Module.Slot.POWER:
-			effects.append("Capacity x%.2f" % module.capacity_scale)
+			effects.append(TranslationServer.translate("Capacity x%.2f") % module.capacity_scale)
 			if module.reserve_energy > 0.0:
-				effects.append("%.0f reserve, %.0f/sec" % [module.reserve_energy, module.reserve_rate])
+				effects.append(TranslationServer.translate("%.0f reserve, %.0f/sec") % [module.reserve_energy, module.reserve_rate])
 	return "  |  ".join(effects)

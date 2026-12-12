@@ -73,23 +73,23 @@ func refresh_room_state() -> void:
 	if goals_met and not player.is_disabled and not room_is_cleared:
 		room_is_cleared = true
 		room_cleared.emit()
-	var prefix := "ROOM %02d" % room_number
+	var prefix := tr("ROOM %02d") % room_number
 	if room_total > 0:
 		prefix += "/%02d" % room_total
 	if room_is_cleared:
-		room_status.text = prefix + " / COMPLETE"
+		room_status.text = prefix + " / " + tr("COMPLETE")
 	elif require_training:
-		room_status.text = prefix + " / " + room_name + "\nMove [%s]  Jump [%s]  Impulse [%s]  Redirect [%s]" % [_mark(moved), _mark(jumped), _mark(impulsed), _mark(redirected)]
+		room_status.text = prefix + " / " + tr(room_name) + "\n" + tr("Move [%s]  Jump [%s]  Impulse [%s]  Redirect [%s]") % [_mark(moved), _mark(jumped), _mark(impulsed), _mark(redirected)]
 	elif not instruction.is_empty():
-		room_status.text = prefix + " / " + room_name + "\n" + instruction
+		room_status.text = prefix + " / " + tr(room_name) + "\n" + tr(instruction)
 	elif require_relay:
-		room_status.text = prefix + " / " + room_name + "\nMass-to-mass contact [%s]  Active drones %02d" % [_mark(relayed), active_enemy_count]
+		room_status.text = prefix + " / " + tr(room_name) + "\n" + tr("Mass-to-mass contact [%s]  Active drones %02d") % [_mark(relayed), active_enemy_count]
 		if require_momentum_switch:
-			room_status.text += "  |  Switch [%s]" % _mark(switch_activated)
+			room_status.text += "  |  " + tr("Switch [%s]") % _mark(switch_activated)
 	else:
-		room_status.text = prefix + " / " + room_name + "  /  ACTIVE %02d" % active_enemy_count
+		room_status.text = prefix + " / " + tr(room_name) + "  /  " + tr("ACTIVE %02d") % active_enemy_count
 		if room_total > 0:
 			if room_number == 2:
-				room_status.text += "\nUse masses against guards. Avoid charge warnings."
+				room_status.text += "\n" + tr("Use masses against guards. Avoid charge warnings.")
 			elif room_number == 4:
-				room_status.text += "\nRedirect a mass upward, or return a light guard shot."
+				room_status.text += "\n" + tr("Redirect a mass upward, or return a light guard shot.")

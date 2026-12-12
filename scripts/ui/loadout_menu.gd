@@ -16,6 +16,8 @@ var slot_selectors: Array[OptionButton] = []
 var slot_descriptions: Array[Label] = []
 var start_button: Button
 var station_button: Button
+var language_button: Button
+var _completed_summary: Array = []
 var reset_button: Button
 var preview_stats: Dictionary = {}
 var _stats_labels: Dictionary = {}
@@ -27,6 +29,8 @@ var _report_rows: Array[Dictionary] = []
 var _playtest_report: Dictionary = {}
 var _report_save_button: Button
 var _report_save_status := ""
+var _save_detail := ""
+var _save_ok := false
 var _strategy_note: Label
 
 func _ready() -> void:
@@ -54,6 +58,10 @@ func _build_interface() -> void:
 	page.add_child(heading)
 	var title := _add_label(heading, "VECTOR SHIFT  /  LOADOUT", 16, ACCENT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	language_button = Button.new()
+	language_button.text = "中文 / English"
+	language_button.pressed.connect(_toggle_language)
+	heading.add_child(language_button)
 	station_button = Button.new()
 	station_button.text = "ENTER ABANDONED ASSEMBLY STATION  >"
 	station_button.pressed.connect(_start.bind(true))
@@ -100,6 +108,14 @@ func _build_interface() -> void:
 	start_button.pressed.connect(_start)
 	footer.add_child(start_button)
 
+# 原生控件随语言更改自动翻译；带数值的文本需按原装配和报告重新格式化。
+func _toggle_language() -> void:
+	get_node("/root/LanguageSettings").toggle()
+	_refresh_preview()
+	if not _completed_summary.is_empty():
+		set_completion_message(_completed_summary[0], _completed_summary[1], _completed_summary[2])
+	_refresh_report_text()
+
 func _make_panel(parent: HBoxContainer, ratio: float) -> VBoxContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -129,7 +145,7 @@ func _add_label(parent: Control, value: String, font_size: int, color: Color) ->
 	return label
 
 func _add_slot(parent: VBoxContainer, slot: int) -> void:
-	_add_label(parent, "%02d  %s" % [slot + 1, Catalog.SLOT_NAMES[slot]], 14, MUTED)
+	_add_label(parent, Catalog.SLOT_NAMES[slot], 14, MUTED)
 	var selector := OptionButton.new()
 	selector.custom_minimum_size.y = 34
 	selector.add_item("No module")
@@ -212,13 +228,13 @@ func _update_strategy_note() -> void:
 		return
 	var notes: PackedStringArray = []
 	if float(preview_stats.impulse_strength) > Driver.BASE_IMPULSE:
-		notes.append("More speed raises redirect cost. Return light enemy shots.")
+		notes.append(tr("More speed raises redirect cost. Return light enemy shots."))
 	else:
-		notes.append("Build motion, then redirect only as needed.")
+		notes.append(tr("Build motion, then redirect only as needed."))
 	if float(preview_stats.max_distance) < Driver.BASE_RANGE:
-		notes.append("Short range: approach before locking.")
+		notes.append(tr("Short range: approach before locking."))
 	elif float(preview_stats.max_distance) > Driver.BASE_RANGE:
-		notes.append("Use the extended range to lock earlier.")
+		notes.append(tr("Use the extended range to lock earlier."))
 	_strategy_note.text = " ".join(notes)
 
 func _reset() -> void:
@@ -245,7 +261,8 @@ func _start(station: bool = false) -> void:
 
 # 仅完成整轮后显示结果；下一次进入仍为新一轮实验。
 func set_completion_message(completed: int, elapsed: float, retries: int) -> void:
-	_run_note.text = "TRIAL COMPLETE  /  %d of 4  |  %.1f s  |  Retries %d" % [completed, elapsed, retries]
+	_completed_summary = [completed, elapsed, retries]
+	_run_note.text = tr("TRIAL COMPLETE  /  %d of 4  |  %.1f s  |  Retries %d") % [completed, elapsed, retries]
 	_run_note.add_theme_color_override("font_color", ACCENT)
 
 func set_abandoned_message() -> void:
@@ -270,6 +287,7 @@ func get_trial_report() -> Array[Dictionary]:
 func set_playtest_report(report: Dictionary) -> void:
 	_playtest_report = report.duplicate(true)
 	_report_save_status = ""
+	_save_detail = ""
 
 func get_playtest_report() -> Dictionary:
 	return _playtest_report.duplicate(true)
@@ -279,10 +297,11 @@ func _on_report_action(action: StringName) -> void:
 		return
 	var result := Report.save_local(_playtest_report)
 	if result.ok:
-		_report_save_status = "Saved locally: " + String(result.path).get_file()
+		_save_detail = String(result.path).get_file()
 		_report_save_button.tooltip_text = String(result.path)
 	else:
-		_report_save_status = "Save failed: " + String(result.error)
+		_save_detail = String(result.error)
+	_save_ok = result.ok
 	_refresh_report_text()
 
 func _show_trial_report() -> void:
@@ -291,14 +310,15 @@ func _show_trial_report() -> void:
 	_report_dialog.popup_centered(Vector2i(760, 430))
 
 func _refresh_report_text() -> void:
-	var lines: PackedStringArray = ["Room departure snapshots / simulation time"]
+	var lines: PackedStringArray = [tr("Room departure snapshots / simulation time")]
 	if not _playtest_report.is_empty():
-		lines.append("Wall time %.2f s  |  Paused %.2f s  |  Simulation %.2f s" % [_playtest_report.wall_seconds, _playtest_report.paused_wall_seconds, _playtest_report.simulation_seconds])
-		lines.append("Build: " + String(_playtest_report.build.source_commit))
-		lines.append("Local JSON only. No report is sent automatically.")
+		lines.append(tr("Wall time %.2f s  |  Paused %.2f s  |  Simulation %.2f s") % [_playtest_report.wall_seconds, _playtest_report.paused_wall_seconds, _playtest_report.simulation_seconds])
+		lines.append(tr("Build: %s") % String(_playtest_report.build.source_commit))
+		lines.append(tr("Local JSON only. No report is sent automatically."))
 	for row in _report_rows:
-		lines.append("\n%02d  %s  |  %.2f s  |  Retries %d" % [row.room, row.name, row.seconds, row.retries])
-		lines.append("Hull %.1f / 100   Energy %.1f / %.0f   Reserve %.1f   Chain %d" % [row.hull, row.energy, row.capacity, row.reserve, row.chain])
-	if not _report_save_status.is_empty():
+		lines.append("\n" + tr("%02d  %s  |  %.2f s  |  Retries %d") % [row.room, tr(row.name), row.seconds, row.retries])
+		lines.append(tr("Hull %.1f / 100   Energy %.1f / %.0f   Reserve %.1f   Chain %d") % [row.hull, row.energy, row.capacity, row.reserve, row.chain])
+	if not _save_detail.is_empty():
+		_report_save_status = tr("Saved locally: %s") % _save_detail if _save_ok else tr("Save failed: %s") % tr(_save_detail)
 		lines.append("\n" + _report_save_status)
 	_report_dialog.dialog_text = "\n".join(lines)

@@ -9,6 +9,14 @@ config/description="Motion Laboratory prototype for an original 2D physics actio
 run/main_scene="res://scenes/core/prototype.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
+[autoload]
+
+LanguageSettings="*res://scripts/ui/language_settings.gd"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://resources/i18n/zh_CN.po")
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720

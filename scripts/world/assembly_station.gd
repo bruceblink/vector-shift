@@ -65,4 +65,4 @@ func _draw() -> void:
 	draw_line(Vector2(44, 596), Vector2(1236, 596), RUST, 3)
 	draw_circle(Vector2(64, 365), 5, light)
 	var legend := "FREIGHT LINE ONLINE" if online else "POWER FEED OFFLINE"
-	draw_string(ThemeDB.fallback_font, Vector2(82, 371), legend, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, light)
+	draw_string(ThemeDB.fallback_font, Vector2(82, 371), tr(legend), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, light)

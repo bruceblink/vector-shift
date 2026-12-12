@@ -351,32 +351,24 @@ func _on_player_disabled() -> void:
 
 func _update_interface() -> void:
 	var cancel_hint := "ESC Cancel" if get_parent().get_node_or_null("TrialPause") == null else "ESC Cancel / Pause   |   P Pause"
-	status_label.text = "A / D Move    SPACE Jump    SHIFT Evade
-LMB Impulse    Hold RMB / Aim / Release Redirect
-" + cancel_hint + "   |   " + feedback
+	status_label.text = tr("A / D Move    SPACE Jump    SHIFT Evade\nLMB Impulse    Hold RMB / Aim / Release Redirect") + "\n" + tr(cancel_hint) + "   |   " + tr(feedback)
 	if not _loadout_valid:
-		info_label.text = "VECTOR SYSTEM
-INVALID DRIVER CONFIGURATION"
+		info_label.text = tr("VECTOR SYSTEM\nINVALID DRIVER CONFIGURATION")
 		return
-	info_label.text = "%s
-ENERGY  %.1f / %.0f     HULL  %.0f / 100
-Impulse %d  |  Range %d px  |  Mass <= %.2f" % [_driver_stats.driver_name, control_energy, float(_driver_stats.max_energy), player.health, roundi(float(_driver_stats.impulse_strength)), roundi(float(_driver_stats.max_distance)), float(_driver_stats.max_mass)]
+	info_label.text = tr("%s\nENERGY  %.1f / %.0f     HULL  %.0f / 100\nImpulse %d  |  Range %d px  |  Mass <= %.2f") % [tr(_driver_stats.driver_name), control_energy, float(_driver_stats.max_energy), player.health, roundi(float(_driver_stats.impulse_strength)), roundi(float(_driver_stats.max_distance)), float(_driver_stats.max_mass)]
 	if float(_driver_stats.reaction_refund_ratio) > 0.0 or float(_driver_stats.reserve_energy) > 0.0:
-		info_label.text += "
-Refund %d%%  |  Reserve %.1f / %.0f" % [roundi(float(_driver_stats.reaction_refund_ratio) * 100.0), reserve_remaining, float(_driver_stats.reserve_energy)]
+		info_label.text += "\n" + tr("Refund %d%%  |  Reserve %.1f / %.0f") % [roundi(float(_driver_stats.reaction_refund_ratio) * 100.0), reserve_remaining, float(_driver_stats.reserve_energy)]
 	if lock_active and is_instance_valid(locked_target):
 		var quote := quote_redirect(locked_target, _pointer_world)
 		if quote.has("cost"):
-			info_label.text += "
-Aim cost %.1f  |  %s" % [float(quote.cost), String(quote.reason)]
+			info_label.text += "\n" + tr("Aim cost %.1f  |  %s") % [float(quote.cost), tr(quote.reason)]
 	elif is_instance_valid(_hover_target):
 		var reason := _control_rejection(_hover_target)
 		if reason.is_empty():
 			var impulse_quote := quote_impulse(_hover_target, _hover_target.global_position - player.global_position)
 			if impulse_quote.reason == "SPEED LIMIT":
 				reason = "IMPULSE SPEED LIMIT"
-		info_label.text += "
-Target: %s" % ("AVAILABLE" if reason.is_empty() else reason)
+		info_label.text += "\n" + tr("Target: %s") % tr("AVAILABLE" if reason.is_empty() else reason)
 
 func _draw_arrow(origin: Vector2, direction: Vector2, tint: Color, width: float) -> void:
 	if direction.length() < 0.01:
@@ -415,7 +407,7 @@ func _draw() -> void:
 				action_hint = "RMB / SPEED LIMIT"
 			elif impulse_quote.reason == "READY" and impulse_quote.limited:
 				action_hint = "LMB LIMITED / RMB"
-		var description := "M %.2f  |  %.0f px/s  |  %s" % [target.mass, speed, action_hint]
+		var description := "M %.2f  |  %.0f px/s  |  %s" % [target.mass, speed, tr(action_hint)]
 		_draw_caption(origin + Vector2(-38, -42), description, tint)
 		return
 	var quote := quote_redirect(target, _pointer_world)
@@ -427,6 +419,6 @@ func _draw() -> void:
 		tint = ACCENT if quote.reason == "READY" else BLOCKED
 		draw_dashed_line(origin, to_local(_pointer_world), Color(tint, 0.42), 1.0, 8.0)
 		_draw_arrow(origin, desired.limit_length(720.0) * 0.22, tint, 3.0)
-		_draw_caption(origin + Vector2(-45, -42), "AIM %.1f ENERGY  |  %s" % [float(quote.cost), String(quote.reason)], tint)
+		_draw_caption(origin + Vector2(-45, -42), tr("AIM %.1f ENERGY  |  %s") % [float(quote.cost), tr(quote.reason)], tint)
 	else:
-		_draw_caption(origin + Vector2(-45, -42), String(quote.reason), BLOCKED)
+		_draw_caption(origin + Vector2(-45, -42), tr(quote.reason), BLOCKED)

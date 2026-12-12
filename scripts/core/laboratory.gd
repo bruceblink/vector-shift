@@ -48,7 +48,7 @@ func _draw_architecture() -> void:
 		var x := 80.0 + i * 160.0
 		draw_rect(Rect2(x, 288, 112, 218), Color(DARK, 0.23), false, 1.0)
 		draw_line(Vector2(x, 506), Vector2(x + 112, 506), Color(STRUCTURE, 0.20), 2.0)
-		draw_string(ThemeDB.fallback_font, Vector2(x + 6, 302), "BAY %02d" % (i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(STRUCTURE, 0.65))
+		draw_string(ThemeDB.fallback_font, Vector2(x + 6, 302), tr("BAY %02d") % (i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(STRUCTURE, 0.65))
 	draw_rect(Rect2(0, 600, 1280, 120), DARK)
 	draw_rect(Rect2(0, 600, 1280, 22), Color("344650"))
 	draw_line(Vector2(0, 600), Vector2(1280, 600), Color("99A7AC"), 3.0)
@@ -75,15 +75,15 @@ func _draw_hud_background() -> void:
 	draw_rect(Rect2(0, 0, 1280, 78), DARK)
 	draw_line(Vector2(0, 78), Vector2(1280, 78), Color(VECTOR, 0.45), 1.0)
 	draw_rect(Rect2(46, 20, 5, 37), VECTOR)
-	draw_string(ThemeDB.fallback_font, Vector2(64, 38), "VECTOR SHIFT", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, PLAYER)
-	draw_string(ThemeDB.fallback_font, Vector2(65, 59), location_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, VECTOR)
+	draw_string(ThemeDB.fallback_font, Vector2(64, 38), tr("VECTOR SHIFT"), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, PLAYER)
+	draw_string(ThemeDB.fallback_font, Vector2(65, 59), tr(location_name), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, VECTOR)
 	var objective := get_node_or_null("CombatRoom")
 	if objective != null:
-		var heading := "ROOM %02d" % objective.room_number
+		var heading := tr("ROOM %02d") % objective.room_number
 		if objective.room_total > 0:
 			heading += " / %02d" % objective.room_total
 		draw_string(ThemeDB.fallback_font, Vector2(1000, 35), heading, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, PLAYER)
-		draw_string(ThemeDB.fallback_font, Vector2(1000, 57), "TRIAL ACTIVE", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, VECTOR)
+		draw_string(ThemeDB.fallback_font, Vector2(1000, 57), tr("TRIAL ACTIVE"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, VECTOR)
 		for i in range(objective.room_total if objective.room_total > 0 else 4):
 			draw_rect(Rect2(1136 + i * 22, 22, 15, 5), VECTOR if i < objective.room_number else STRUCTURE)
 	var pulse := 0.55 + 0.25 * sin(elapsed * 2.0)

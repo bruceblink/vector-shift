@@ -128,4 +128,4 @@ func _draw_disabled() -> void:
 	draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 32, Color("D97470"), 2.0, true)
 	draw_line(Vector2(-9, -8), Vector2(9, 8), Color("D97470"), 3.0)
 	draw_line(Vector2(-9, 8), Vector2(9, -8), Color("D97470"), 3.0)
-	draw_string(ThemeDB.fallback_font, Vector2(-52, 42), "DISABLED / SPACE", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("D97470"))
+	draw_string(ThemeDB.fallback_font, Vector2(-52, 42), tr("DISABLED / SPACE"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("D97470"))
