@@ -56,6 +56,11 @@ class PackTests(unittest.TestCase):
     def test_valid_pack(self):
         self.assertEqual(verify_pck(fixture(REQUIRED)), 5)
 
+    def test_localized_pack(self):
+        self.assertEqual(verify_pck(fixture(REQUIRED + ["icudt_godot.dat"])), 6)
+        with self.assertRaisesRegex(ValueError, "Unexpected PCK path"):
+            verify_pck(fixture(REQUIRED + ["extra.dat"]))
+
     def test_build_identity(self):
         name = "resources/playtest_build.json"
         identity = {"schema": 1, "source_commit": "a" * 40, "source_tree": "b" * 40}

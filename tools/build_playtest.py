@@ -151,7 +151,8 @@ def verify_pck(data, expected_identity=None):
         parts = PurePosixPath(name).parts
         require(not any(part in {"tests", "docs", "tools", ".github", ".git"} for part in parts),
                 f"Internal file leaked into playtest: {name}")
-        require(name == "project.binary" or parts[0] in {"scenes", "scripts", "resources", "assets", ".godot"},
+        # Godot 为含中文译文的工程导出 ICU 文本数据，固定放在资源包根目录。
+        require(name in {"project.binary", "icudt_godot.dat"} or parts[0] in {"scenes", "scripts", "resources", "assets", ".godot"},
                 f"Unexpected PCK path: {name}")
         entries[name] = size
         if name == "resources/playtest_build.json":
