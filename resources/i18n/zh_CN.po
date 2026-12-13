@@ -192,6 +192,27 @@ msgstr "完成并返回装配"
 msgid "NEXT ROOM  >"
 msgstr "下一房间  >"
 
+msgid "CHOOSE UPGRADE  >"
+msgstr "选择强化  >"
+
+msgid "Choose a driver upgrade"
+msgstr "选择驱动器强化"
+
+msgid "Choose one to enter Dispatch. Your upgrade lasts through retries until this run ends."
+msgstr "选择一项强化后进入装运区。重试时保留强化，本轮结束后清除。"
+
+msgid "Push freight faster"
+msgstr "让货物获得更高的速度"
+
+msgid "Reach distant freight"
+msgstr "从更远处操控货物"
+
+msgid "Store more energy for redirects"
+msgstr "储存更多能量用于折轨"
+
+msgid "UPGRADE  /  %s"
+msgstr "本轮强化  /  %s"
+
 msgid "ABANDON TRIAL"
 msgstr "放弃本轮"
 

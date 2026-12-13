@@ -2,6 +2,8 @@ extends Resource
 ## 矢量驱动器配置。组合四个独立槽位，每槽最多一个模块；默认参数与 P2 一致。
 const Module = preload("res://scripts/equipment/vector_module.gd")
 
+enum Upgrade { NONE, IMPULSE, RANGE, CAPACITY }
+
 const BASE_ENERGY := 100.0
 const BASE_RANGE := 420.0
 const BASE_MASS := 3.0
@@ -24,7 +26,7 @@ func is_valid_loadout() -> bool:
 		ids[item.module_id] = true
 	return true
 
-func snapshot() -> Dictionary:
+func snapshot(upgrade: Upgrade = Upgrade.NONE) -> Dictionary:
 	# 原子验证后一次性计算参数。Vector System 持有数值快照而非可变资源引用。
 	if not is_valid_loadout():
 		return {}
@@ -48,4 +50,12 @@ func snapshot() -> Dictionary:
 		stats.reaction_refund_ratio += item.reaction_refund_ratio
 		stats.reserve_energy += item.reserve_energy
 		stats.reserve_rate += item.reserve_rate
+	# 强化在模块结算后单独应用，每次快照只生效一个强化。
+	match upgrade:
+		Upgrade.IMPULSE:
+			stats.impulse_strength *= 1.25
+		Upgrade.RANGE:
+			stats.max_distance += 100.0
+		Upgrade.CAPACITY:
+			stats.max_energy += 40.0
 	return stats

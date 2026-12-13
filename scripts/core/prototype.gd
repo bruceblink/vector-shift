@@ -1,10 +1,11 @@
 extends Node
-## 原型生命周期：装配一次，依次进入四个房间；清场才允许推进，最后返回装配界面。
+## 管理实验室与装配站的房间、工段间强化和整轮装配。
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const Menu = preload("res://scripts/ui/loadout_menu.gd")
 const Route = preload("res://scripts/world/laboratory_route.gd")
 const MENU_SCENE = preload("res://scenes/ui/loadout_menu.tscn")
 const TrialPause = preload("res://scripts/ui/trial_pause.gd")
+const UpgradeMenu = preload("res://scripts/ui/station_upgrade_menu.gd")
 const Report = preload("res://scripts/core/playtest_report.gd")
 const MIN_WINDOW_SIZE := Vector2i(1920, 1080)
 
@@ -13,6 +14,7 @@ signal room_retried(index: int, retry_count: int)
 signal route_completed
 
 var menu: Menu
+var upgrade_menu: UpgradeMenu
 var active_room: Node
 var return_button: Button
 var abort_button: Button
@@ -34,6 +36,7 @@ var _selection: Array[int] = [0, 0, 0, 0]
 var _run_driver: Driver
 var _transition_pending := false
 var _station_run := false
+var _upgrade := Driver.Upgrade.NONE
 
 func _ready() -> void:
 	# 保证试玩窗口始终满足 1080P 最低尺寸，逻辑视口仍由 project.godot 负责缩放。
@@ -57,6 +60,7 @@ func _on_pause_changed(paused: bool) -> void:
 		_pause_started_msec = -1
 
 func _show_menu() -> void:
+	_upgrade = Driver.Upgrade.NONE
 	menu = MENU_SCENE.instantiate() as Menu
 	menu.initial_indices.assign(_selection)
 	menu.start_requested.connect(_request_start)
@@ -96,15 +100,21 @@ func _enter_room(index: int, retry: bool = false) -> void:
 		remove_child(menu)
 		menu.queue_free()
 		menu = null
+	_close_upgrade_menu()
 	_dispose_room()
 	room_index = index
 	if not retry:
 		_room_started_tick = _trial_ticks
 		_room_retry_base = retry_count
 	active_room = next_room
+	active_room.get_node("VectorSystem").upgrade = _upgrade
 	var objective := active_room.get_node("CombatRoom")
 	objective.room_cleared.connect(_show_return)
 	add_child(active_room)
+	if _upgrade != Driver.Upgrade.NONE:
+		var footer: Label = active_room.get_node("Interface/Footer")
+		footer.text = tr("UPGRADE  /  %s") % tr(UpgradeMenu.TITLES[_upgrade])
+		footer.add_theme_color_override("font_color", Color("65DACE"))
 	_add_abort_button()
 	_add_retry_button()
 	pause_layer = TrialPause.new()
@@ -175,6 +185,7 @@ func _request_abort() -> void:
 	_abort_route.call_deferred()
 
 func _abort_route() -> void:
+	_close_upgrade_menu()
 	_dispose_room()
 	completed_rooms = 0
 	_trial_ticks = 0
@@ -202,6 +213,8 @@ func _show_return() -> void:
 	return_button.name = "AdvanceRoom"
 	return_button.focus_mode = Control.FOCUS_NONE
 	return_button.text = "FINISH / LOADOUT" if final_room else "NEXT ROOM  >"
+	if _station_run and room_index == 0:
+		return_button.text = "CHOOSE UPGRADE  >"
 	return_button.position = Vector2(970, 642)
 	return_button.size = Vector2(238, 44)
 	return_button.pressed.connect(_request_return)
@@ -215,12 +228,44 @@ func _request_return() -> void:
 	_transition_pending = true
 	pause_layer.disable_for_transition()
 	return_button.disabled = true
+	if _station_run and room_index == 0:
+		_open_upgrade_menu.call_deferred()
+		return
 	if not _station_run:
 		_record_room_result()
 	if room_index + 1 < active_room.get_node("CombatRoom").room_total:
 		_enter_room.call_deferred(room_index + 1)
 	else:
 		_finish_route.call_deferred()
+
+# 先销毁收料区，选取期间没有活动物理房间，输入和计时均与战斗隔离。
+func _open_upgrade_menu() -> void:
+	_dispose_room()
+	upgrade_menu = UpgradeMenu.new()
+	upgrade_menu.driver = _run_driver
+	upgrade_menu.upgrade_selected.connect(_select_upgrade)
+	upgrade_menu.abandon_requested.connect(_abandon_upgrade)
+	add_child(upgrade_menu)
+	_transition_pending = false
+
+# 强化由本轮持有，重试只从原始装配重新计算一次快照。
+func _select_upgrade(choice: Driver.Upgrade) -> void:
+	if _transition_pending:
+		return
+	_transition_pending = true
+	_upgrade = choice
+	_enter_room.call_deferred(room_index + 1)
+
+func _abandon_upgrade() -> void:
+	if not _transition_pending:
+		_transition_pending = true
+		_abort_route.call_deferred()
+
+func _close_upgrade_menu() -> void:
+	if is_instance_valid(upgrade_menu):
+		remove_child(upgrade_menu)
+		upgrade_menu.queue_free()
+		upgrade_menu = null
 
 # 仅在玩家明确离开已完成房间时记录数值；不保留场景或目标引用。
 # 耗时包含该房间的所有重试与清场后等待，暂停切换及菜单不计入。

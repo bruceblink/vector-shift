@@ -1,0 +1,106 @@
+extends Control
+## 收料区通电后预览本轮装配的三种强化。选择和放弃都由主场景切换房间。
+const Driver = preload("res://scripts/equipment/vector_driver.gd")
+const TITLES := {
+	Driver.Upgrade.IMPULSE: "Impulse strength",
+	Driver.Upgrade.RANGE: "Control range",
+	Driver.Upgrade.CAPACITY: "Energy capacity",
+}
+const ACCENT := Color("65DACE")
+const INK := Color("DEE5DF")
+const MUTED := Color("A8B6BF")
+
+signal upgrade_selected(choice: Driver.Upgrade)
+signal abandon_requested
+
+var driver: Driver
+var buttons: Dictionary[Driver.Upgrade, Button] = {}
+var abandon_button: Button
+var _abandon_armed := false
+
+# 在固定的 1280 × 720 逻辑视口内布局，整块选项都能点击。
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_label(self, "ABANDONED ASSEMBLY STATION", 74, 16, ACCENT)
+	_label(self, "Choose a driver upgrade", 112, 36, INK)
+	_label(self, "Choose one to enter Dispatch. Your upgrade lasts through retries until this run ends.", 176, 18, MUTED)
+	var base := driver.snapshot()
+	_add_choice(Driver.Upgrade.IMPULSE, "impulse_strength", base, "Push freight faster")
+	_add_choice(Driver.Upgrade.RANGE, "max_distance", base, "Reach distant freight")
+	_add_choice(Driver.Upgrade.CAPACITY, "max_energy", base, "Store more energy for redirects")
+	buttons[Driver.Upgrade.IMPULSE].grab_focus()
+	abandon_button = Button.new()
+	abandon_button.text = "ABANDON TRIAL"
+	abandon_button.position = Vector2(528, 608)
+	abandon_button.size = Vector2(224, 44)
+	abandon_button.focus_mode = Control.FOCUS_NONE
+	abandon_button.pressed.connect(_request_abandon)
+	add_child(abandon_button)
+
+# 数值来自战斗使用的同一份快照计算，保留增幅模块叠加后的非整数结果。
+func _add_choice(choice: Driver.Upgrade, stat: String, base: Dictionary, hint: String) -> void:
+	var button := Button.new()
+	button.position = Vector2(76 + buttons.size() * 384, 248)
+	button.size = Vector2(360, 282)
+	button.add_theme_stylebox_override("normal", _style(Color("202E39"), Color("405965")))
+	button.add_theme_stylebox_override("hover", _style(Color("263D46"), ACCENT))
+	button.add_theme_stylebox_override("pressed", _style(Color("101922"), ACCENT))
+	button.pressed.connect(upgrade_selected.emit.bind(choice))
+	button.draw.connect(_draw_symbol.bind(button, choice))
+	add_child(button)
+	buttons[choice] = button
+	_label(button, TITLES[choice], 106, 23, INK)
+	var upgraded := driver.snapshot(choice)
+	var values := "%s  →  %s" % [String.num(base[stat], 2), String.num(upgraded[stat], 2)]
+	if choice == Driver.Upgrade.RANGE:
+		values += " px"
+	_label(button, values, 151, 28, ACCENT)
+	_label(button, hint, 222, 17, MUTED)
+
+# 子标签让鼠标事件直接到达按钮，方向键与确认键交给原生焦点处理。
+func _label(parent: Control, value: String, y: float, font_size: int, color: Color) -> void:
+	var label := Label.new()
+	label.text = value
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	parent.add_child(label)
+	label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	label.position.y = y
+
+func _style(background: Color, border: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = background
+	style.border_color = border
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(8)
+	return style
+
+# 用装配站的线条和信号灯颜色分别表示冲击、可控范围和电芯。
+func _draw_symbol(button: Button, choice: Driver.Upgrade) -> void:
+	var center := button.size * Vector2(0.5, 0.22)
+	match choice:
+		Driver.Upgrade.IMPULSE:
+			for x in [-26, -6, 14]:
+				var tip := center + Vector2(x + 15, 0)
+				button.draw_line(tip + Vector2(-18, -20), tip, ACCENT, 5, true)
+				button.draw_line(tip, tip + Vector2(-18, 20), ACCENT, 5, true)
+		Driver.Upgrade.RANGE:
+			button.draw_circle(center, 5, ACCENT)
+			for radius in [16, 28]:
+				button.draw_arc(center, radius, -1.1, 1.1, 32, ACCENT, 3, true)
+				button.draw_arc(center, radius, PI - 1.1, PI + 1.1, 32, ACCENT, 3, true)
+		Driver.Upgrade.CAPACITY:
+			button.draw_rect(Rect2(center - Vector2(30, 16), Vector2(60, 32)), ACCENT, false, 3)
+			button.draw_rect(Rect2(center + Vector2(31, -7), Vector2(5, 14)), ACCENT)
+			for x in [-23, -6, 11]:
+				button.draw_rect(Rect2(center + Vector2(x, -10), Vector2(12, 20)), ACCENT)
+
+# 与房间内的放弃操作一致，第二次点击才清除整轮进度。
+func _request_abandon() -> void:
+	if _abandon_armed:
+		abandon_requested.emit()
+	else:
+		_abandon_armed = true
+		abandon_button.text = "CONFIRM ABANDON"

@@ -2,6 +2,7 @@ extends SceneTree
 ## 枚举六模块的 36 种合法装配，验证资源独立性与实际房间参数初始化。
 
 const Catalog = preload("res://scripts/equipment/equipment_catalog.gd")
+const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const Module = preload("res://scripts/equipment/vector_module.gd")
 const ROOM = preload("res://scenes/laboratory/motion_laboratory.tscn")
 
@@ -47,7 +48,7 @@ func _run() -> void:
 			return
 	if not _check(_check_independence(), "目录资源与装配结果不得共享可变模块"):
 		return
-	print("Vector Shift P3 catalog checks passed; 36/36 loadouts instantiated")
+	print("Vector Shift catalog checks passed; 36 loadouts, 108 station upgrades")
 	quit(0)
 
 func _verify_combination(indices: Array[int]) -> bool:
@@ -69,6 +70,8 @@ func _verify_combination(indices: Array[int]) -> bool:
 	for key in expected:
 		if not _check(is_equal_approx(float(stats[key]), float(expected[key])), "装配数值错误: %s %s" % [indices, key]):
 			return false
+	if not _check_upgrades(config, indices, stats):
+		return false
 	var lab := ROOM.instantiate()
 	var vector := lab.get_node("VectorSystem")
 	vector.driver_config = config
@@ -79,6 +82,21 @@ func _verify_combination(indices: Array[int]) -> bool:
 	lab.queue_free()
 	await process_frame
 	return true
+
+# 每次都从同一装配计算，核对强化只改变对应参数，且不会累积到下次选择。
+func _check_upgrades(config: Driver, indices: Array[int], base: Dictionary) -> bool:
+	var impulse := base.duplicate()
+	impulse.impulse_strength = [525.0, 656.25][indices[0]]
+	var reach := base.duplicate()
+	reach.max_distance = [520.0, 604.0, 436.0][indices[1]]
+	var capacity := base.duplicate()
+	capacity.max_energy = [140.0, 180.0, 140.0][indices[3]]
+	return (
+		_check(config.snapshot(Driver.Upgrade.IMPULSE) == impulse, "冲击强化错误 " + str(indices))
+		and _check(config.snapshot(Driver.Upgrade.RANGE) == reach, "距离强化错误 " + str(indices))
+		and _check(config.snapshot(Driver.Upgrade.CAPACITY) == capacity, "容量强化错误 " + str(indices))
+		and _check(config.snapshot() == base, "强化污染原装配 " + str(indices))
+	)
 
 func _check_independence() -> bool:
 	var first := Catalog.build([1, 2, 1, 2])

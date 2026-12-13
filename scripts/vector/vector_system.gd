@@ -18,6 +18,8 @@ const MIN_REDIRECT_SPEED := Driver.MIN_REDIRECT_SPEED
 const REDIRECT_COST_SCALE := Driver.BASE_REDIRECT_COST
 
 @export var driver_config: Driver = preload("res://resources/equipment/standard_driver.tres")
+# 房间入树前接收本轮强化，独立实验室默认使用基础装配。
+var upgrade := Driver.Upgrade.NONE
 const CONTROLLABLE_LAYER := 4
 # 只限制玩家冲击注入的速度，不截断引擎碰撞产生的速度或折轨速率。
 const IMPULSE_SPEED_LIMIT := 1400.0
@@ -53,7 +55,7 @@ func get_driver_stats() -> Dictionary:
 	return _driver_stats.duplicate()
 
 func _initialize_driver() -> void:
-	_driver_stats = driver_config.snapshot() if driver_config != null else {}
+	_driver_stats = driver_config.snapshot(upgrade) if driver_config != null else {}
 	_loadout_valid = not _driver_stats.is_empty()
 	if not _loadout_valid:
 		feedback = "INVALID DRIVER"
