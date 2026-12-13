@@ -148,3 +148,17 @@ LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
 ```
 
 无头完整矩阵与实际窗口代表性路线属于不同证据。此检查不是人工试玩、Windows/macOS 真机运行或正式发行验收。证据保留于本地 .export/station-rewards-checks/。
+
+
+## P5 中继检修区分支验收
+
+第二工段可选择原货运线或中继检修区。中继区沿用真实刚体接触、动量开关及碰撞伤害机制。无头专项以 36 套装配和 3 种首项强化枚举 108 个实际输入清场样本，并完成 6 条有序双强化首领路线；全部通过。实际窗口代表性路线在 Xvfb/Mesa OpenGL 软件渲染下通过，验证路线选择、重试、物理清场、首领战与结算。复跑窗口专项：
+
+```sh
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
+  godot --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy \
+  --resolution 1280x720 --fixed-fps 60 --path . \
+  --script res://tests/station_branch_smoke.gd -- --rendered
+```
+
+完整无头专项执行 tests/station_branch_smoke.gd，不传 --rendered。日志保存在本地 .export/station-branch-checks/。实际窗口代表性路线不等同于全部组合的图形后端验证、真人测试或 Windows/macOS 真机运行。

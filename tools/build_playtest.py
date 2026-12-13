@@ -53,8 +53,9 @@ system-wide security policy changes are required or recommended.
 A/D Move | Space Jump | Shift Evade
 LMB Impulse | Hold RMB, aim, release Redirect
 P Pause/resume | Esc Cancel lock, otherwise pause/resume
-Enter Abandoned Assembly Station to restore power, choose an upgrade,
-clear the dispatch bay, choose a different upgrade, and defeat the Gantry Warden.
+Enter Abandoned Assembly Station to restore power, choose a route and an upgrade,
+clear the freight line or relay service bay, choose a different upgrade,
+and defeat the Gantry Warden.
 Confirmed station clears save local progress and unlock more modules.
 The laboratory always permits every module.
 For the laboratory trial, complete its four rooms, then open View trial report.

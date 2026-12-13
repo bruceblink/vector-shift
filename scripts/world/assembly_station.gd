@@ -1,18 +1,28 @@
 class_name AssemblyStation
 extends Node2D
 ## 装配站的工段布局和起重设备外观。机关激活与守卫伤害均由现有物理组件结算。
+enum DispatchRoute { FREIGHT, RELAY }
 const BAYS = ["RECEIVING / POWER FEED", "DISPATCH / FREIGHT LINE", "GANTRY CONTROL"]
+const RELAY_BAY := "RELAY SERVICE BAY"
 const SWITCH = preload("res://scenes/world/momentum_switch.tscn")
 const WARDEN = preload("res://scenes/enemies/gantry_warden.tscn")
 const STEEL := Color("3e5059")
 const RUST := Color("996748")
 const LAMP := Color("e8b775")
 
-# 在入树前放置载荷、接收器和守卫，整房重试时重新生成。
-static func configure(room: Node2D, index: int) -> void:
+var relay_bay := false
+
+static func is_valid_dispatch_route(branch: int) -> bool:
+	return branch in [DispatchRoute.FREIGHT, DispatchRoute.RELAY]
+
+# 在入树前放置载荷、接收器和守卫，整房重试时重新生成同一分支。
+static func configure(room: Node2D, index: int, branch: int = DispatchRoute.FREIGHT) -> void:
 	room.location_name = "ABANDONED ASSEMBLY STATION"
-	for unused in ["EnemyProjectile", "EnemyB", "HazardZone", "Platform", "MassB"]:
+	var use_relay := index == 1 and branch == DispatchRoute.RELAY
+	for unused in ["EnemyProjectile", "EnemyB", "HazardZone", "Platform"]:
 		room.get_node(unused).free()
+	if not use_relay:
+		room.get_node("MassB").free()
 	room.get_node("Player").position = Vector2(180, 575)
 	var cargo := room.get_node("MassA") as RigidBody2D
 	cargo.position = Vector2(415, 575)
@@ -28,6 +38,8 @@ static func configure(room: Node2D, index: int) -> void:
 		var receiver := SWITCH.instantiate() as Area2D
 		receiver.position = Vector2(815, 552)
 		room.add_child(receiver)
+	elif use_relay:
+		_configure_relay_bay(room)
 	elif index == 1:
 		objective.instruction = "Clear the loading rail. Strike the guard with the freight mass."
 		var guard := room.get_node("EnemyA")
@@ -43,8 +55,34 @@ static func configure(room: Node2D, index: int) -> void:
 		objective.instruction = "Return the orbs to the core with Impulse or Redirect. Watch for a second orb at half health."
 		room.add_child(WARDEN.instantiate())
 	var gantry := AssemblyStation.new()
+	gantry.relay_bay = use_relay
 	room.add_child(gantry)
 	room.move_child(gantry, 0)
+
+# 检修中继区要求真实刚体接触、足够线动量和实际清场；不直接修改目标进度。
+static func _configure_relay_bay(room: Node2D) -> void:
+	var objective := room.get_node("CombatRoom")
+	objective.room_name = RELAY_BAY
+	objective.require_relay = true
+	objective.require_momentum_switch = true
+	room.get_node("Player").position = Vector2(245, 575)
+	var a := room.get_node("MassA") as RigidBody2D
+	var b := room.get_node("MassB") as RigidBody2D
+	var guard := room.get_node("EnemyA") as RigidBody2D
+	a.position = Vector2(395, 575)
+	b.position = Vector2(515, 575)
+	guard.position = Vector2(620, 575)
+	a.label_text = "RELAY A"
+	b.label_text = "RELAY B"
+	guard.enemy_label = "SERVICE GUARD"
+	guard.max_health = 14.0
+	for body in [a, b, guard]:
+		body.gravity_scale = 0.0
+		body.linear_damp_mode = RigidBody2D.DAMP_MODE_REPLACE
+		body.linear_damp = 0.0
+	var receiver := SWITCH.instantiate() as Area2D
+	receiver.position = Vector2(565, 575)
+	room.add_child(receiver)
 
 func _ready() -> void:
 	# 收料区通电时切换信号灯；装运区进入时电源已恢复。
@@ -71,5 +109,14 @@ func _draw() -> void:
 		draw_circle(Vector2(x, 589), 7, STEEL)
 	draw_line(Vector2(44, 596), Vector2(1236, 596), RUST, 3)
 	draw_circle(Vector2(64, 365), 5, light)
+	# 分支使用独立检修联锁标识；灯只随真实开关事件变化。
 	var legend := "FREIGHT LINE ONLINE" if online else "POWER FEED OFFLINE"
+	if relay_bay:
+		legend = "RELAY INTERLOCK ONLINE" if online else "RELAY INTERLOCK OFFLINE"
+		draw_rect(Rect2(360, 392, 320, 132), Color("263740"), false, 2)
+		for x in [395, 515, 620]:
+			draw_line(Vector2(x, 420), Vector2(x, 524), STEEL, 2)
+			draw_circle(Vector2(x, 420), 8, light)
+		draw_line(Vector2(395, 420), Vector2(620, 420), light, 2)
+		draw_string(ThemeDB.fallback_font, Vector2(374, 410), tr("RELAY SERVICE BAY"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, light)
 	draw_string(ThemeDB.fallback_font, Vector2(82, 371), tr(legend), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, light)

@@ -575,3 +575,30 @@ msgstr "选择另一项强化后进入龙门机房。"
 
 msgid "Installed: %s"
 msgstr "已安装：%s"
+
+msgid "RELAY SERVICE BAY"
+msgstr "中继检修区"
+
+msgid "SERVICE GUARD"
+msgstr "检修守卫"
+
+msgid "RELAY INTERLOCK ONLINE"
+msgstr "中继联锁已激活"
+
+msgid "RELAY INTERLOCK OFFLINE"
+msgstr "中继联锁未激活"
+
+msgid "Choose a route below, then one upgrade. Rewards last until this run ends."
+msgstr "先在下方选择路线，再选择一项强化。奖励持续至本轮结束。"
+
+msgid "Freight line / Direct impact"
+msgstr "货运线 / 直接碰撞"
+
+msgid "Relay service bay / Momentum transfer"
+msgstr "中继检修区 / 动量传递"
+
+msgid "Strike the guard with freight."
+msgstr "用货物撞击守卫。"
+
+msgid "Transfer momentum, activate the switch and defeat the guard."
+msgstr "传递动量，激活开关并击败守卫。"

@@ -1,6 +1,7 @@
 extends Control
 ## 工段结算后预览本轮强化；第二次只展示尚未选择的两项。
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
+const Station = preload("res://scripts/world/assembly_station.gd")
 const TITLES := {
 	Driver.Upgrade.IMPULSE: "Impulse strength",
 	Driver.Upgrade.RANGE: "Control range",
@@ -18,6 +19,7 @@ var first_upgrade := Driver.Upgrade.NONE
 var previews: Dictionary[Driver.Upgrade, Label] = {}
 var buttons: Dictionary[Driver.Upgrade, Button] = {}
 var abandon_button: Button
+var route_selector: OptionButton
 var _abandon_armed := false
 
 # 在固定的 1280 × 720 逻辑视口内布局，整块选项都能点击。
@@ -26,7 +28,7 @@ func _ready() -> void:
 	_label(self, "ABANDONED ASSEMBLY STATION", 74, 16, ACCENT)
 	var second := first_upgrade != Driver.Upgrade.NONE
 	_label(self, "Choose a second driver upgrade" if second else "Choose a driver upgrade", 112, 36, INK)
-	_label(self, "Choose a different upgrade before entering Gantry." if second else "Choose one to enter Dispatch. Your upgrade lasts through retries until this run ends.", 176, 18, MUTED)
+	_label(self, "Choose a different upgrade before entering Gantry." if second else "Choose a route below, then one upgrade. Rewards last until this run ends.", 176, 18, MUTED)
 	if second:
 		_label(self, tr("Installed: %s") % tr(TITLES[first_upgrade]), 208, 17, ACCENT)
 	var base := driver.snapshot(first_upgrade)
@@ -36,6 +38,8 @@ func _ready() -> void:
 		_add_choice(Driver.Upgrade.RANGE, "max_distance", base, "Catch incoming orbs earlier")
 	if first_upgrade != Driver.Upgrade.CAPACITY:
 		_add_choice(Driver.Upgrade.CAPACITY, "max_energy", base, "Store more energy for redirects")
+	if not second:
+		_add_route_selector()
 	(buttons.values()[0] as Button).grab_focus()
 	abandon_button = Button.new()
 	abandon_button.text = "ABANDON TRIAL"
@@ -44,6 +48,21 @@ func _ready() -> void:
 	abandon_button.focus_mode = Control.FOCUS_NONE
 	abandon_button.pressed.connect(_request_abandon)
 	add_child(abandon_button)
+
+# 路线在领取第一项强化前选择；第二奖励菜单不提供路线切换。
+func _add_route_selector() -> void:
+	route_selector = OptionButton.new()
+	route_selector.position = Vector2(420, 550)
+	route_selector.size = Vector2(440, 42)
+	route_selector.add_item("Freight line / Direct impact", Station.DispatchRoute.FREIGHT)
+	route_selector.add_item("Relay service bay / Momentum transfer", Station.DispatchRoute.RELAY)
+	route_selector.select(0)
+	add_child(route_selector)
+	route_selector.get_popup().set_item_tooltip(0, tr("Strike the guard with freight."))
+	route_selector.get_popup().set_item_tooltip(1, tr("Transfer momentum, activate the switch and defeat the guard."))
+
+func selected_dispatch_route() -> int:
+	return route_selector.get_selected_id() if is_instance_valid(route_selector) else -1
 
 # 数值来自战斗使用的同一份快照计算，保留增幅模块叠加后的非整数结果。
 func _add_choice(choice: Driver.Upgrade, stat: String, base: Dictionary, hint: String) -> void:

@@ -3,6 +3,7 @@ extends Node
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const Menu = preload("res://scripts/ui/loadout_menu.gd")
 const Route = preload("res://scripts/world/laboratory_route.gd")
+const Station = preload("res://scripts/world/assembly_station.gd")
 const MENU_SCENE = preload("res://scenes/ui/loadout_menu.tscn")
 const TrialPause = preload("res://scripts/ui/trial_pause.gd")
 const UpgradeMenu = preload("res://scripts/ui/station_upgrade_menu.gd")
@@ -41,6 +42,7 @@ var _transition_pending := false
 var _station_run := false
 var _upgrade := Driver.Upgrade.NONE
 var _followup_upgrade := Driver.Upgrade.NONE
+var _dispatch_route := Station.DispatchRoute.FREIGHT
 # 默认写入玩家本机数据目录；隔离测试在实例加入场景前指定独立文件。
 var station_progress_path := Progress.PATH
 
@@ -68,6 +70,7 @@ func _on_pause_changed(paused: bool) -> void:
 func _show_menu() -> void:
 	_upgrade = Driver.Upgrade.NONE
 	_followup_upgrade = Driver.Upgrade.NONE
+	_dispatch_route = Station.DispatchRoute.FREIGHT
 	menu = MENU_SCENE.instantiate() as Menu
 	menu.initial_indices.assign(_selection)
 	menu.start_requested.connect(_request_start)
@@ -102,7 +105,7 @@ func _request_start(driver: Driver, indices: Array[int], station: bool = false) 
 	_enter_room.call_deferred(0)
 
 func _enter_room(index: int, retry: bool = false) -> void:
-	var next_room := Route.create(index, _run_driver, _station_run)
+	var next_room := Route.create(index, _run_driver, _station_run, _dispatch_route)
 	if next_room == null:
 		_transition_pending = false
 		if is_instance_valid(retry_button):
@@ -115,6 +118,7 @@ func _enter_room(index: int, retry: bool = false) -> void:
 		if is_instance_valid(upgrade_menu):
 			if room_index == 0:
 				_upgrade = Driver.Upgrade.NONE
+				_dispatch_route = Station.DispatchRoute.FREIGHT
 			else:
 				_followup_upgrade = Driver.Upgrade.NONE
 		push_error("Invalid laboratory route room")
@@ -285,6 +289,10 @@ func _select_upgrade(choice: Driver.Upgrade, source: UpgradeMenu) -> void:
 	if not Driver.is_upgrade_choice(choice) or completed_rooms != room_index + 1:
 		return
 	if room_index == 0 and _upgrade == Driver.Upgrade.NONE and _followup_upgrade == Driver.Upgrade.NONE:
+		var branch := source.selected_dispatch_route()
+		if not Station.is_valid_dispatch_route(branch):
+			return
+		_dispatch_route = branch
 		_upgrade = choice
 	elif room_index == 1 and Driver.is_upgrade_choice(_upgrade) and _followup_upgrade == Driver.Upgrade.NONE and choice != _upgrade:
 		_followup_upgrade = choice
