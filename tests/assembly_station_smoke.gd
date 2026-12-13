@@ -4,6 +4,8 @@ const Driver = preload("res://scripts/equipment/vector_driver.gd")
 
 func _run() -> void:
 	var game := MAIN.instantiate()
+	var progress_path := "user://station-route-" + Crypto.new().generate_random_bytes(8).hex_encode() + ".json"
+	game.station_progress_path = progress_path
 	game.route_completed.connect(func(): completion_count += 1)
 	root.add_child(game)
 	await _ui_frames(4)
@@ -17,6 +19,8 @@ func _run() -> void:
 		return
 	if not await _abandon_upgrade_menu(game, selection):
 		return
+	if not _check(not FileAccess.file_exists(progress_path), "强化菜单放弃不得创建通关记录"):
+		return
 	for choice in [Driver.Upgrade.IMPULSE, Driver.Upgrade.RANGE, Driver.Upgrade.CAPACITY]:
 		if not await _open_upgrade_menu(game, base):
 			return
@@ -29,12 +33,30 @@ func _run() -> void:
 			return
 	if not _check(completion_count == 2, "只有两轮通关应发出完成信号"):
 		return
+	var saved := ProgressStore.load_record(progress_path)
+	if not _check(saved.ok and saved.record.completed_runs == 2 and saved.record.last_retries == 2 and saved.record.best_simulation_ms > 0, "两次首领通关应只保存两次，记录真实重试和用时"):
+		return
 	_click(game.menu.start_button.get_global_rect().get_center())
 	await _frames(4)
 	if not _check(_room_matches(game, 0, base) and game.active_room.get_node("CombatRoom").require_training, "实验室应以原装配进入四房间教学"):
 		return
 	game.queue_free()
 	await _ui_frames()
+	var restarted := MAIN.instantiate()
+	restarted.station_progress_path = progress_path
+	root.add_child(restarted)
+	await _ui_frames(4)
+	if not _check(restarted.menu._station_progress.ok and restarted.menu._station_progress.record == saved.record and restarted.menu.preview_stats == Catalog.build([0, 0, 0, 0]).snapshot(), "重新启动应读取记录但不保留本轮强化或旧装配"):
+		return
+	var previous_locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("zh_CN")
+	restarted.menu.set_station_progress(saved)
+	if not _check(restarted.menu._station_progress_label.text.contains("通关 2 次"), "本地进度需支持中文界面"):
+		return
+	TranslationServer.set_locale(previous_locale)
+	restarted.queue_free()
+	await _ui_frames()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(progress_path))
 	print("Assembly station upgrades, retry, abandon, completion and lab isolation passed")
 	quit(0)
 
@@ -108,7 +130,8 @@ func _abandon_dispatch(game: Node, selection: Array[int]) -> bool:
 		await _ui_frames(4)
 	if not _check(game.active_room == null and game.menu != null and game.menu.selected_indices() == selection, "放弃应回到原装配"):
 		return false
-	return _check(game.completed_rooms == 0 and game.retry_count == 0, "放弃应清除工段进度和重试次数")
+	var loaded := ProgressStore.load_record(game.station_progress_path)
+	return _check(game.completed_rooms == 0 and game.retry_count == 0 and loaded.ok and loaded.record.completed_runs == completion_count, "放弃应清除工段进度和重试次数，不改变已完成记录")
 
 # 通过货物碰撞清场，再用真实折轨击败起重机守卫。
 func _finish_dispatch(game: Node, base: Dictionary) -> bool:
@@ -132,8 +155,16 @@ func _finish_dispatch(game: Node, base: Dictionary) -> bool:
 	var player: Node = final_room.get_node("Player")
 	if not _check(final_room.get_node("CombatRoom").room_is_cleared and game.completed_rooms == 3 and game.return_button != null and not player.is_disabled and get_nodes_in_group("guard_projectiles").is_empty(), "核心被真实回击击败后应存活、清理余弹并完成第三工段"):
 		return false
-	_click(game.return_button.get_global_rect().get_center())
+	var before := ProgressStore.load_record(game.station_progress_path)
+	if not _check(before.ok and before.record.completed_runs == completion_count, "仅击败首领但未确认结束不写入记录"):
+		return false
+	var finish_point: Vector2 = game.return_button.get_global_rect().get_center()
+	_click(finish_point)
+	_click(finish_point)
 	await _ui_frames(4)
+	var after := ProgressStore.load_record(game.station_progress_path)
+	if not _check(after.ok and after.record.completed_runs == before.record.completed_runs + 1, "重复完成输入也只能结算一次"):
+		return false
 	if not _check(not is_instance_valid(final_room) and game.active_room == null and game.menu != null and game.menu._run_note.text.contains("STATION ONLINE") and get_nodes_in_group("guard_projectiles").is_empty(), "第三工段完成后应清理房间并返回装配菜单"):
 		return false
 	return _check(game.menu.preview_stats == base and game.menu.get_playtest_report().is_empty() and not game.menu.report_button.visible, "通关应恢复原装配并隐藏实验室报告")

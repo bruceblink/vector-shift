@@ -2,6 +2,7 @@ extends SceneTree
 ## P4-S1：真实键鼠输入完成装配、四房间试验、清场、返回与新一轮放弃。
 const Catalog = preload("res://scripts/equipment/equipment_catalog.gd")
 const MAIN = preload("res://scenes/core/prototype.tscn")
+const ProgressStore = preload("res://scripts/core/station_progress.gd")
 var entered: Array[int] = []
 var completion_count := 0
 var relay_hit := false
@@ -65,6 +66,7 @@ func _run() -> void:
 	if not _check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/core/prototype.tscn", "入口必须是装配菜单"):
 		return
 	var game := MAIN.instantiate()
+	game.station_progress_path = "user://lab-isolation-" + Crypto.new().generate_random_bytes(8).hex_encode() + ".json"
 	game.room_entered.connect(func(index): entered.append(index))
 	game.route_completed.connect(func(): completion_count += 1)
 	root.add_child(game)
@@ -100,6 +102,8 @@ func _run() -> void:
 	if not _check(entered == [0, 1, 2, 3] and completion_count == 1 and game.completed_rooms == 4, "四房间按序进入且只产生一次完成事件"):
 		return
 	if not await _check_equipped_trial(game):
+		return
+	if not _check(not FileAccess.file_exists(game.station_progress_path), "实验室完成和放弃不得写入装配站记录"):
 		return
 	print("Vector Shift P4 four-room normal-input route passed; 4/4, relay=true, aerial=true")
 	game.queue_free()

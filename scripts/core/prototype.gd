@@ -7,6 +7,7 @@ const MENU_SCENE = preload("res://scenes/ui/loadout_menu.tscn")
 const TrialPause = preload("res://scripts/ui/trial_pause.gd")
 const UpgradeMenu = preload("res://scripts/ui/station_upgrade_menu.gd")
 const Report = preload("res://scripts/core/playtest_report.gd")
+const Progress = preload("res://scripts/core/station_progress.gd")
 const MIN_WINDOW_SIZE := Vector2i(1920, 1080)
 
 signal room_entered(index: int)
@@ -37,6 +38,8 @@ var _run_driver: Driver
 var _transition_pending := false
 var _station_run := false
 var _upgrade := Driver.Upgrade.NONE
+# 默认写入玩家本机数据目录；隔离测试在实例加入场景前指定独立文件。
+var station_progress_path := Progress.PATH
 
 func _ready() -> void:
 	# 保证试玩窗口始终满足 1080P 最低尺寸，逻辑视口仍由 project.godot 负责缩放。
@@ -66,6 +69,7 @@ func _show_menu() -> void:
 	menu.start_requested.connect(_request_start)
 	menu.station_requested.connect(_request_start.bind(true))
 	add_child(menu)
+	menu.set_station_progress(Progress.load_record(station_progress_path))
 
 func _request_start(driver: Driver, indices: Array[int], station: bool = false) -> void:
 	if _transition_pending or is_instance_valid(active_room) or driver == null or not driver.is_valid_loadout():
@@ -301,13 +305,20 @@ func _dispose_room() -> void:
 	_retry_armed = false
 
 func _finish_route() -> void:
+	if not is_instance_valid(active_room):
+		return
 	var report := {} if _station_run else _completed_trial_report()
+	# 只在玩家确认离开已完成的最后工段后结算，不保存中途重试或放弃。
+	var progress := {}
+	if _station_run:
+		progress = Progress.record_completion(roundi(elapsed_trial_seconds() * 1000.0), retry_count, station_progress_path)
 	_dispose_room()
 	room_index = -1
 	_run_driver = null
 	_show_menu()
 	if _station_run:
 		menu.set_station_complete()
+		menu.set_station_progress(progress)
 	else:
 		menu.set_completion_message(completed_rooms, elapsed_trial_seconds(), retry_count)
 		menu.set_trial_report(_room_results)

@@ -533,3 +533,12 @@ msgstr "尚无已完成的试验报告"
 
 msgid "Invalid report directory"
 msgstr "报告目录无效"
+
+msgid "Station record unavailable or not saved."
+msgstr "装配站本地记录不可用或保存失败。"
+
+msgid "Station record: no completed runs."
+msgstr "装配站记录：尚未通关。"
+
+msgid "Station record: %d clears | Best %.1f s"
+msgstr "装配站记录：通关 %d 次 · 最佳 %.1f 秒"

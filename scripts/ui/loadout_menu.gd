@@ -32,6 +32,8 @@ var _report_save_status := ""
 var _save_detail := ""
 var _save_ok := false
 var _strategy_note: Label
+var _station_progress_label: Label
+var _station_progress: Dictionary = {}
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -115,6 +117,7 @@ func _toggle_language() -> void:
 	if not _completed_summary.is_empty():
 		set_completion_message(_completed_summary[0], _completed_summary[1], _completed_summary[2])
 	_refresh_report_text()
+	_refresh_station_progress()
 
 func _make_panel(parent: HBoxContainer, ratio: float) -> VBoxContainer:
 	var panel := PanelContainer.new()
@@ -179,6 +182,25 @@ func _add_stats(parent: VBoxContainer) -> void:
 		_stats_labels[row[0]] = number
 	_strategy_note = _add_label(parent, "", 15, ACCENT)
 	_strategy_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# 独立记录不挤占底部开始按钮或实验室报告入口。
+	_station_progress_label = _add_label(parent, "", 15, MUTED)
+	_station_progress_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+func set_station_progress(result: Dictionary) -> void:
+	_station_progress = result.duplicate(true)
+	_refresh_station_progress()
+
+func _refresh_station_progress() -> void:
+	if _station_progress.is_empty():
+		return
+	if not _station_progress.get("ok", false):
+		_station_progress_label.text = tr("Station record unavailable or not saved.")
+		return
+	var record: Dictionary = _station_progress.record
+	if record.completed_runs == 0:
+		_station_progress_label.text = tr("Station record: no completed runs.")
+	else:
+		_station_progress_label.text = tr("Station record: %d clears | Best %.1f s") % [record.completed_runs, float(record.best_simulation_ms) / 1000.0]
 
 func selected_indices() -> Array[int]:
 	var indices: Array[int] = []
