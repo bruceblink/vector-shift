@@ -83,7 +83,7 @@ func _fresh_patrol(room: Node, encounter: int) -> bool:
 	var objective: Node = room.get_node("CombatRoom")
 	var air: RigidBody2D = room.get_node_or_null("EnemyB")
 	var ground: RigidBody2D = room.get_node_or_null("EnemyA")
-	return air != null and ground != null and air.behavior == air.Behavior.AIR_SHOOTER and ground.behavior == ground.Behavior.GROUND_CHARGER and air.health == 24.0 and ground.health == 28.0 and air.position.is_equal_approx(Vector2(820, 410)) and objective.active_enemy_count == 2 and not objective.room_is_cleared and room.has_node("BrakingField") == Station.has_brake(encounter) and get_nodes_in_group("guard_projectiles").is_empty()
+	return air != null and ground != null and air.behavior == air.Behavior.AIR_SHOOTER and ground.behavior == ground.Behavior.GROUND_CHARGER and air.health == 24.0 and ground.health == 28.0 and air.position.is_equal_approx(Vector2(room.get_meta("freight_layout").air_x, room.get_meta("freight_layout").air_y)) and objective.active_enemy_count == 2 and not objective.room_is_cleared and room.has_node("BrakingField") == Station.has_brake(encounter) and get_nodes_in_group("guard_projectiles").is_empty()
 
 # 地面清场来自实际刚体接触。即使第一敌人死亡，也不允许提前推进。
 func _clear_ground(room: Node, encounter: int) -> bool:

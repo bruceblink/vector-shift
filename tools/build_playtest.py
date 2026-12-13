@@ -61,6 +61,8 @@ excluding the upgrade already taken. Note the seed shown on reward screens.
 The freight encounter uses the seed modulo four: standard, brake field,
 mixed patrol, or mixed patrol with a brake field. Re-accelerate slowed cargo
 and redirect air guard shots when present. Clear every guard to advance.
+Seeds 0 through 3 preserve the original layouts; other seeds generate
+bounded freight positions. Room retries reproduce the same layout.
 Confirmed station clears save local progress and unlock more modules.
 The laboratory always permits every module.
 For the laboratory trial, complete its four rooms, then open View trial report.

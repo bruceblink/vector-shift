@@ -210,3 +210,22 @@ LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
 ```
 
 日志保存在 .export/station-patrol-checks/。该变更不增加 GitHub Actions 步骤或扩大触发范围；不等同于任意地图生成、真人难度平衡或 Windows/macOS 真机验收。
+
+
+## P5 约束式程序化货运线布局验收
+
+种子 0–3 保留四种旧坐标；其他种子在 5 px 网格独立生成货物、守卫和制动场坐标。生成器在创建实际场景前检查控制距离、几何间距、制动后操作余量和远程射击可达性。其他工段、奖励与存档格式不变。
+
+专项检查 1024 个种子与种子上界、固定基线、无效布局拒绝、随机序列隔离、实际节点位置和重试一致性。获得 685 个不同布局（四类分别为 61、145、230、249）；144 个实际生成布局清场样本覆盖 36 套装配 × 4 类遭遇，轮换首项强化。四条生成布局完整首领路线通过。Linux 实际 OpenGL 软件渲染代表性混合巡逻与制动场完整路线通过。
+
+Quick 31/31、Python 33/33。本地 Quick 测试主体 108 秒，其中布局专项 22 秒。复跑：
+
+```sh
+godot --headless --fixed-fps 60 --path . --script res://tests/station_layout_smoke.gd
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
+  godot --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy \
+  --resolution 1280x720 --fixed-fps 60 --path . \
+  --script res://tests/station_layout_smoke.gd -- --rendered
+```
+
+证据位于 .export/station-layout-checks/。抽样可通关性不等同于全种子、全强化组合或真人平衡证明；尚未实现任意地形生成，不替代目标平台真机及正式发行验收。

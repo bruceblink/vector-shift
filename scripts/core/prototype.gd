@@ -117,7 +117,7 @@ func _request_start(driver: Driver, indices: Array[int], station: bool = false) 
 	_enter_room.call_deferred(0)
 
 func _enter_room(index: int, retry: bool = false) -> void:
-	var next_room := Route.create(index, _run_driver, _station_run, _dispatch_route, _freight_encounter)
+	var next_room := Route.create(index, _run_driver, _station_run, _dispatch_route, _freight_encounter, _reward_seed)
 	if next_room == null:
 		_transition_pending = false
 		if is_instance_valid(retry_button):
