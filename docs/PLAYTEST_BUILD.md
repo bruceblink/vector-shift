@@ -178,3 +178,18 @@ LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
 ```
 
 完整无头专项不传 --rendered，日志保存在 .export/station-random-checks/。本轮不保证跨引擎版本随机序列相同；未提供玩家手动输入种子的界面，不是随机遭遇、真人平衡或目标平台真机验收。
+
+
+## P5 货运线制动场遭遇验收
+
+新增奇数种子对应的货运线制动场事件，偶数种子保留标准布局。专项验证 256 个种子映射、144 个装配与首项强化组合实际输入、真实 55% 减速事件、再次冲击及守卫实际碰撞清除。使用种子 1 完成一条完整装配站路线，验证重试保留、奖励和首领衔接、通关记录与下一轮重置。Linux OpenGL 软件渲染代表性路线通过；复跑：
+
+```sh
+godot --headless --fixed-fps 60 --path . --script res://tests/station_encounter_smoke.gd
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
+  godot --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy \
+  --resolution 1280x720 --fixed-fps 60 --path . \
+  --script res://tests/station_encounter_smoke.gd -- --rendered
+```
+
+证据保留于 .export/station-encounter-checks/，不替代全组合渲染、真人平衡或目标平台验证。

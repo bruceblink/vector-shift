@@ -8,8 +8,10 @@ const BRAKING_FIELD = preload("res://scenes/world/braking_field.tscn")
 const ROOM_NAMES = ["MOTION & REDIRECT", "DYNAMIC COMBAT", "MOMENTUM RELAY", "COMBINED TRIAL"]
 const Station = preload("res://scripts/world/assembly_station.gd")
 
-static func create(index: int, driver: Driver, station: bool = false, branch: int = Station.DispatchRoute.FREIGHT) -> Node2D:
-	if not Station.is_valid_dispatch_route(branch) or (not station and branch != Station.DispatchRoute.FREIGHT):
+static func create(index: int, driver: Driver, station: bool = false, branch: int = Station.DispatchRoute.FREIGHT, encounter: int = Station.FreightEncounter.STANDARD) -> Node2D:
+	if not Station.is_valid_dispatch_route(branch) or not Station.is_valid_encounter(encounter):
+		return null
+	if not station and (branch != Station.DispatchRoute.FREIGHT or encounter != Station.FreightEncounter.STANDARD):
 		return null
 	var names := Station.BAYS if station else ROOM_NAMES
 	if index < 0 or index >= names.size() or driver == null or not driver.is_valid_loadout():
@@ -22,7 +24,7 @@ static func create(index: int, driver: Driver, station: bool = false, branch: in
 	objective.room_name = names[index]
 	lab.route_room = true
 	if station:
-		Station.configure(lab, index, branch)
+		Station.configure(lab, index, branch, encounter)
 	else:
 		match index:
 			0:

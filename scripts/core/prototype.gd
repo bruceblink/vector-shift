@@ -44,6 +44,7 @@ var _station_run := false
 var _upgrade := Driver.Upgrade.NONE
 var _followup_upgrade := Driver.Upgrade.NONE
 var _dispatch_route := Station.DispatchRoute.FREIGHT
+var _freight_encounter := Station.FreightEncounter.STANDARD
 var _reward_seed := -1
 # 固定种子可供开发复现；正常游戏每轮生成新种子，不写入存档。
 var station_seed_override := -1
@@ -76,6 +77,7 @@ func _show_menu() -> void:
 	_upgrade = Driver.Upgrade.NONE
 	_followup_upgrade = Driver.Upgrade.NONE
 	_dispatch_route = Station.DispatchRoute.FREIGHT
+	_freight_encounter = Station.FreightEncounter.STANDARD
 	_reward_seed = -1
 	_reward_offer.clear()
 	menu = MENU_SCENE.instantiate() as Menu
@@ -102,6 +104,7 @@ func _request_start(driver: Driver, indices: Array[int], station: bool = false) 
 	_station_run = station
 	if station:
 		_reward_seed = station_seed_override if station_seed_override >= 0 and station_seed_override <= Rewards.MAX_SEED else Rewards.new_seed()
+		_freight_encounter = Station.encounter_for_seed(_reward_seed)
 	# 装配数据深复制，整轮试验不从共享 Resource 再读取外部修改。
 	_run_driver = driver.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as Driver
 	completed_rooms = 0
@@ -114,7 +117,7 @@ func _request_start(driver: Driver, indices: Array[int], station: bool = false) 
 	_enter_room.call_deferred(0)
 
 func _enter_room(index: int, retry: bool = false) -> void:
-	var next_room := Route.create(index, _run_driver, _station_run, _dispatch_route)
+	var next_room := Route.create(index, _run_driver, _station_run, _dispatch_route, _freight_encounter)
 	if next_room == null:
 		_transition_pending = false
 		if is_instance_valid(retry_button):
@@ -289,6 +292,7 @@ func _open_upgrade_menu() -> void:
 	_reward_offer = Rewards.draw(_reward_seed, _upgrade)
 	upgrade_menu.offered_upgrades.assign(_reward_offer)
 	upgrade_menu.run_seed = _reward_seed
+	upgrade_menu.freight_encounter = _freight_encounter
 	upgrade_menu.upgrade_selected.connect(_select_upgrade.bind(upgrade_menu))
 	upgrade_menu.abandon_requested.connect(_abandon_upgrade.bind(upgrade_menu))
 	add_child(upgrade_menu)

@@ -611,3 +611,12 @@ msgstr "折轨效率"
 
 msgid "Spend less energy on redirects"
 msgstr "降低折轨的能量消耗"
+
+msgid "DISPATCH / BRAKE FIELD"
+msgstr "装运区 / 制动场"
+
+msgid "Freight line / Braking field"
+msgstr "货运线 / 制动场"
+
+msgid "The brake field slows cargo. Restore its speed with another impulse."
+msgstr "制动场会降低货物速度。再次冲击可恢复速度。"

@@ -19,6 +19,7 @@ var driver: Driver
 var first_upgrade := Driver.Upgrade.NONE
 var offered_upgrades: Array[Driver.Upgrade] = []
 var run_seed := -1
+var freight_encounter := Station.FreightEncounter.STANDARD
 var previews: Dictionary[Driver.Upgrade, Label] = {}
 var buttons: Dictionary[Driver.Upgrade, Button] = {}
 var abandon_button: Button
@@ -63,11 +64,11 @@ func _add_route_selector() -> void:
 	route_selector = OptionButton.new()
 	route_selector.position = Vector2(420, 550)
 	route_selector.size = Vector2(440, 42)
-	route_selector.add_item("Freight line / Direct impact", Station.DispatchRoute.FREIGHT)
+	route_selector.add_item("Freight line / Braking field" if freight_encounter == Station.FreightEncounter.BRAKE_FIELD else "Freight line / Direct impact", Station.DispatchRoute.FREIGHT)
 	route_selector.add_item("Relay service bay / Momentum transfer", Station.DispatchRoute.RELAY)
 	route_selector.select(0)
 	add_child(route_selector)
-	route_selector.get_popup().set_item_tooltip(0, tr("Strike the guard with freight."))
+	route_selector.get_popup().set_item_tooltip(0, tr("The brake field slows cargo. Restore its speed with another impulse.") if freight_encounter == Station.FreightEncounter.BRAKE_FIELD else tr("Strike the guard with freight."))
 	route_selector.get_popup().set_item_tooltip(1, tr("Transfer momentum, activate the switch and defeat the guard."))
 
 func selected_dispatch_route() -> int:

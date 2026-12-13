@@ -56,6 +56,7 @@ func _check_localized_menu(source: Control) -> bool:
 	localized.first_upgrade = source.first_upgrade
 	localized.offered_upgrades.assign(source.offered_upgrades)
 	localized.run_seed = source.run_seed
+	localized.freight_encounter = source.freight_encounter
 	root.add_child(localized)
 	await _ui_frames(4)
 	var title_found := false

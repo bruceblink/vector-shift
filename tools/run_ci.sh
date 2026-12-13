@@ -71,6 +71,7 @@ cases=(
   "assembly_station_smoke.gd|45|fixed|en|both"
   "station_branch_smoke.gd|90|fixed|en|both"
   "station_reward_pool_smoke.gd|90|fixed|en|both"
+  "station_encounter_smoke.gd|90|fixed|en|both"
   "playtest_session_smoke.gd|100|real|zh_CN|both"
 )
 passed=0

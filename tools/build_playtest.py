@@ -58,6 +58,8 @@ clear the freight line or relay service bay, choose a different offered upgrade,
 and defeat the Gantry Warden. Four upgrades form a seeded random pool;
 the first offer has three choices and the second has two distinct choices
 excluding the upgrade already taken. Note the seed shown on reward screens.
+Odd seeds offer a braking field on the freight route; restore cargo speed
+with a second impulse. Even seeds keep the standard freight route.
 Confirmed station clears save local progress and unlock more modules.
 The laboratory always permits every module.
 For the laboratory trial, complete its four rooms, then open View trial report.

@@ -2,8 +2,11 @@ class_name AssemblyStation
 extends Node2D
 ## 装配站的工段布局和起重设备外观。机关激活与守卫伤害均由现有物理组件结算。
 enum DispatchRoute { FREIGHT, RELAY }
+enum FreightEncounter { STANDARD, BRAKE_FIELD }
 const BAYS = ["RECEIVING / POWER FEED", "DISPATCH / FREIGHT LINE", "GANTRY CONTROL"]
 const RELAY_BAY := "RELAY SERVICE BAY"
+const BRAKE_BAY := "DISPATCH / BRAKE FIELD"
+const BRAKING_FIELD = preload("res://scenes/world/braking_field.tscn")
 const SWITCH = preload("res://scenes/world/momentum_switch.tscn")
 const WARDEN = preload("res://scenes/enemies/gantry_warden.tscn")
 const STEEL := Color("3e5059")
@@ -15,8 +18,15 @@ var relay_bay := false
 static func is_valid_dispatch_route(branch: int) -> bool:
 	return branch in [DispatchRoute.FREIGHT, DispatchRoute.RELAY]
 
+static func is_valid_encounter(encounter: int) -> bool:
+	return encounter in [FreightEncounter.STANDARD, FreightEncounter.BRAKE_FIELD]
+
+# 独立于奖励抽样调用次数；偶数为标准货运线，奇数为制动场事件。
+static func encounter_for_seed(seed_value: int) -> FreightEncounter:
+	return FreightEncounter.BRAKE_FIELD if seed_value >= 0 and (seed_value & 1) == 1 else FreightEncounter.STANDARD
+
 # 在入树前放置载荷、接收器和守卫，整房重试时重新生成同一分支。
-static func configure(room: Node2D, index: int, branch: int = DispatchRoute.FREIGHT) -> void:
+static func configure(room: Node2D, index: int, branch: int = DispatchRoute.FREIGHT, encounter: int = FreightEncounter.STANDARD) -> void:
 	room.location_name = "ABANDONED ASSEMBLY STATION"
 	var use_relay := index == 1 and branch == DispatchRoute.RELAY
 	for unused in ["EnemyProjectile", "EnemyB", "HazardZone", "Platform"]:
@@ -48,6 +58,14 @@ static func configure(room: Node2D, index: int, branch: int = DispatchRoute.FREI
 		guard.max_health = 28.0
 		guard.enemy_label = "DISPATCH GUARD"
 		cargo.label_text = "FREIGHT MASS"
+		if encounter == FreightEncounter.BRAKE_FIELD:
+			# 真实减速场作用于货物；不改变守卫伤害结算、能量或通关规则。
+			objective.room_name = BRAKE_BAY
+			objective.instruction = "The brake field slows cargo. Restore its speed with another impulse."
+			var field := BRAKING_FIELD.instantiate() as Area2D
+			field.position = Vector2(525, 525)
+			field.brake_ratio = 0.55
+			room.add_child(field)
 	else:
 		# 核心只接收回击的能量球，机房不放置普通货物或守卫。
 		room.get_node("EnemyA").free()
