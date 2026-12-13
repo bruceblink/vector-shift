@@ -55,7 +55,7 @@ func _run() -> void:
 
 func _check_seed_mapping() -> bool:
 	for seed_value in range(256):
-		if not _check(Station.encounter_for_seed(seed_value) == (Station.FreightEncounter.BRAKE_FIELD if seed_value % 2 == 1 else Station.FreightEncounter.STANDARD), "种子到遭遇映射必须确定"):
+		if not _check(Station.has_brake(Station.encounter_for_seed(seed_value)) == (seed_value % 2 == 1), "种子到遭遇映射必须确定"):
 			return false
 	if not _check(Route.create(1, Driver.new(), true, Station.DispatchRoute.FREIGHT, 99) == null and Route.create(1, Driver.new(), false, Station.DispatchRoute.FREIGHT, Station.FreightEncounter.BRAKE_FIELD) == null, "非法事件和实验室事件注入应拒绝"):
 		return false

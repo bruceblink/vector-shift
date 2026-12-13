@@ -193,3 +193,20 @@ LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
 ```
 
 证据保留于 .export/station-encounter-checks/，不替代全组合渲染、真人平衡或目标平台验证。
+
+
+## P5 混合巡逻与种子布局验收
+
+种子低两位选择四种货运线预设：标准、制动场、混合巡逻、混合巡逻与制动场；固定种子 0、1 保留原布局。混合巡逻同时使用地面冲撞守卫、悬空射击守卫及真实弹体折轨；清除第一名守卫不得提前推进。无头专项验证 256 个种子映射、全部 36 套装备在两种混合布局中的 72 个实际输入样本（轮换四种首项强化）、两条完整首领通关路线、部分清场后的重试、持久化及实验室隔离。首次专项的监听对象生命周期及重试断言缺陷已修正，重跑无错误日志。
+
+Quick 全量 30/30、Python 33/33。Linux Xvfb/Mesa OpenGL 代表性路线（种子 3）通过，不替代全部组合的实际窗口验收。专项复跑：
+
+```sh
+godot --headless --fixed-fps 60 --path . --script res://tests/station_patrol_smoke.gd
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
+  godot --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy \
+  --resolution 1280x720 --fixed-fps 60 --path . \
+  --script res://tests/station_patrol_smoke.gd -- --rendered
+```
+
+日志保存在 .export/station-patrol-checks/。该变更不增加 GitHub Actions 步骤或扩大触发范围；不等同于任意地图生成、真人难度平衡或 Windows/macOS 真机验收。

@@ -324,11 +324,12 @@ func _pause_double_shot_and_retry(game: Node, warden: RigidBody2D, expected: Dic
 		return false
 	var old_room: Node = game.active_room
 	var old_warden := warden
+	var retries_before: int = game.retry_count
 	for i in range(2):
 		_click(game.retry_button.get_global_rect().get_center())
 		await _ui_frames(4)
 	await _ui_frames(4)
-	if not _check(not is_instance_valid(old_room) and game.retry_count == 2 and game.completed_rooms == 2 and game.room_index == 2 and _room_matches_station(game, 2, expected), "首领受损后重试必须保留前两房、重试记录和强化"):
+	if not _check(not is_instance_valid(old_room) and game.retry_count == retries_before + 1 and game.completed_rooms == 2 and game.room_index == 2 and _room_matches_station(game, 2, expected), "首领受损后重试必须保留前两房、重试记录和强化"):
 		return false
 	var fresh := game.active_room.get_node("GantryWarden") as RigidBody2D
 	return _check(not is_instance_valid(old_warden) and fresh.health == fresh.max_health and fresh.attacks_launched == 0 and get_nodes_in_group("guard_projectiles").is_empty(), "重试必须重置首领并清除上一房弹体")

@@ -2,10 +2,12 @@ class_name AssemblyStation
 extends Node2D
 ## 装配站的工段布局和起重设备外观。机关激活与守卫伤害均由现有物理组件结算。
 enum DispatchRoute { FREIGHT, RELAY }
-enum FreightEncounter { STANDARD, BRAKE_FIELD }
+enum FreightEncounter { STANDARD, BRAKE_FIELD, MIXED_PATROL, MIXED_BRAKE }
 const BAYS = ["RECEIVING / POWER FEED", "DISPATCH / FREIGHT LINE", "GANTRY CONTROL"]
 const RELAY_BAY := "RELAY SERVICE BAY"
 const BRAKE_BAY := "DISPATCH / BRAKE FIELD"
+const PATROL_BAY := "DISPATCH / MIXED PATROL"
+const PATROL_BRAKE_BAY := "DISPATCH / MIXED PATROL + BRAKE"
 const BRAKING_FIELD = preload("res://scenes/world/braking_field.tscn")
 const SWITCH = preload("res://scenes/world/momentum_switch.tscn")
 const WARDEN = preload("res://scenes/enemies/gantry_warden.tscn")
@@ -19,18 +21,41 @@ static func is_valid_dispatch_route(branch: int) -> bool:
 	return branch in [DispatchRoute.FREIGHT, DispatchRoute.RELAY]
 
 static func is_valid_encounter(encounter: int) -> bool:
-	return encounter in [FreightEncounter.STANDARD, FreightEncounter.BRAKE_FIELD]
+	return encounter in [FreightEncounter.STANDARD, FreightEncounter.BRAKE_FIELD, FreightEncounter.MIXED_PATROL, FreightEncounter.MIXED_BRAKE]
 
-# 独立于奖励抽样调用次数；偶数为标准货运线，奇数为制动场事件。
+# 低两位独立表示制动场与混合巡逻；固定种子 0、1 保留原布局。
 static func encounter_for_seed(seed_value: int) -> FreightEncounter:
-	return FreightEncounter.BRAKE_FIELD if seed_value >= 0 and (seed_value & 1) == 1 else FreightEncounter.STANDARD
+	return (seed_value & 3) as FreightEncounter if seed_value >= 0 else FreightEncounter.STANDARD
+
+static func has_brake(encounter: int) -> bool:
+	return encounter in [FreightEncounter.BRAKE_FIELD, FreightEncounter.MIXED_BRAKE]
+
+static func has_patrol(encounter: int) -> bool:
+	return encounter in [FreightEncounter.MIXED_PATROL, FreightEncounter.MIXED_BRAKE]
+
+static func freight_route_label(encounter: int) -> String:
+	match encounter:
+		FreightEncounter.BRAKE_FIELD: return "Freight line / Braking field"
+		FreightEncounter.MIXED_PATROL: return "Freight line / Mixed patrol"
+		FreightEncounter.MIXED_BRAKE: return "Freight line / Patrol + brake"
+		_: return "Freight line / Direct impact"
+
+static func freight_instruction(encounter: int) -> String:
+	match encounter:
+		FreightEncounter.BRAKE_FIELD: return "The brake field slows cargo. Restore its speed with another impulse."
+		FreightEncounter.MIXED_PATROL: return "Strike the ground guard with cargo. Redirect the air guard's shots."
+		FreightEncounter.MIXED_BRAKE: return "Re-accelerate braked cargo, then redirect the air guard's shots."
+		_: return "Clear the loading rail. Strike the guard with the freight mass."
 
 # 在入树前放置载荷、接收器和守卫，整房重试时重新生成同一分支。
 static func configure(room: Node2D, index: int, branch: int = DispatchRoute.FREIGHT, encounter: int = FreightEncounter.STANDARD) -> void:
 	room.location_name = "ABANDONED ASSEMBLY STATION"
 	var use_relay := index == 1 and branch == DispatchRoute.RELAY
-	for unused in ["EnemyProjectile", "EnemyB", "HazardZone", "Platform"]:
+	var use_patrol := index == 1 and branch == DispatchRoute.FREIGHT and has_patrol(encounter)
+	for unused in ["EnemyProjectile", "HazardZone", "Platform"]:
 		room.get_node(unused).free()
+	if not use_patrol:
+		room.get_node("EnemyB").free()
 	if not use_relay:
 		room.get_node("MassB").free()
 	room.get_node("Player").position = Vector2(180, 575)
@@ -51,19 +76,29 @@ static func configure(room: Node2D, index: int, branch: int = DispatchRoute.FREI
 	elif use_relay:
 		_configure_relay_bay(room)
 	elif index == 1:
-		objective.instruction = "Clear the loading rail. Strike the guard with the freight mass."
+		objective.instruction = freight_instruction(encounter)
 		var guard := room.get_node("EnemyA")
 		guard.position = Vector2(745, 575)
 		guard.behavior = guard.Behavior.GROUND_CHARGER
 		guard.max_health = 28.0
 		guard.enemy_label = "DISPATCH GUARD"
 		cargo.label_text = "FREIGHT MASS"
-		if encounter == FreightEncounter.BRAKE_FIELD:
+		if use_patrol:
+			# 新布局保留地面刚体进攻路径，悬空守卫使用已有预警、发射和碰撞机制。
+			cargo.position = Vector2(395, 575)
+			guard.position = Vector2(705, 575)
+			var air := room.get_node("EnemyB") as RigidBody2D
+			air.position = Vector2(820, 410)
+			air.gravity_scale = 0.0
+			air.max_health = 24.0
+			air.behavior = air.Behavior.AIR_SHOOTER
+			air.enemy_label = "AIR GUARD"
+			objective.room_name = PATROL_BAY
+		if has_brake(encounter):
 			# 真实减速场作用于货物；不改变守卫伤害结算、能量或通关规则。
-			objective.room_name = BRAKE_BAY
-			objective.instruction = "The brake field slows cargo. Restore its speed with another impulse."
+			objective.room_name = PATROL_BRAKE_BAY if use_patrol else BRAKE_BAY
 			var field := BRAKING_FIELD.instantiate() as Area2D
-			field.position = Vector2(525, 525)
+			field.position = Vector2(505 if use_patrol else 525, 525)
 			field.brake_ratio = 0.55
 			room.add_child(field)
 	else:

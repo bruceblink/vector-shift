@@ -620,3 +620,21 @@ msgstr "货运线 / 制动场"
 
 msgid "The brake field slows cargo. Restore its speed with another impulse."
 msgstr "制动场会降低货物速度。再次冲击可恢复速度。"
+
+msgid "DISPATCH / MIXED PATROL"
+msgstr "装运区 / 混合巡逻"
+
+msgid "DISPATCH / MIXED PATROL + BRAKE"
+msgstr "装运区 / 混合巡逻与制动场"
+
+msgid "Freight line / Mixed patrol"
+msgstr "货运线 / 混合巡逻"
+
+msgid "Freight line / Patrol + brake"
+msgstr "货运线 / 巡逻与制动场"
+
+msgid "Strike the ground guard with cargo. Redirect the air guard's shots."
+msgstr "用货物击败地面守卫，再折回悬空守卫的弹体。"
+
+msgid "Re-accelerate braked cargo, then redirect the air guard's shots."
+msgstr "重新加速制动货物，再折回悬空守卫的弹体。"

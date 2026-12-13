@@ -64,11 +64,11 @@ func _add_route_selector() -> void:
 	route_selector = OptionButton.new()
 	route_selector.position = Vector2(420, 550)
 	route_selector.size = Vector2(440, 42)
-	route_selector.add_item("Freight line / Braking field" if freight_encounter == Station.FreightEncounter.BRAKE_FIELD else "Freight line / Direct impact", Station.DispatchRoute.FREIGHT)
+	route_selector.add_item(Station.freight_route_label(freight_encounter), Station.DispatchRoute.FREIGHT)
 	route_selector.add_item("Relay service bay / Momentum transfer", Station.DispatchRoute.RELAY)
 	route_selector.select(0)
 	add_child(route_selector)
-	route_selector.get_popup().set_item_tooltip(0, tr("The brake field slows cargo. Restore its speed with another impulse.") if freight_encounter == Station.FreightEncounter.BRAKE_FIELD else tr("Strike the guard with freight."))
+	route_selector.get_popup().set_item_tooltip(0, tr(Station.freight_instruction(freight_encounter)))
 	route_selector.get_popup().set_item_tooltip(1, tr("Transfer momentum, activate the switch and defeat the guard."))
 
 func selected_dispatch_route() -> int:
