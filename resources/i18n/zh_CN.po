@@ -674,3 +674,15 @@ msgstr "回流守卫"
 
 msgid "Bounce the puck off the rail, activate the return switch and defeat the guard."
 msgstr "将弹性刚体击向反弹板，激活回流开关并击败守卫。"
+
+msgid "Station seed"
+msgstr "装配站种子"
+
+msgid "Invalid seed"
+msgstr "种子无效"
+
+msgid "Random (blank)"
+msgstr "留空随机"
+
+msgid "Blank for random, or enter 0–2147483647 (up to 10 digits)."
+msgstr "留空随机，或输入 0–2147483647（最多 10 位数字）。"

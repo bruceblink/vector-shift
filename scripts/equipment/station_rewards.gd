@@ -2,6 +2,22 @@ extends RefCounted
 ## 局内奖励抽样：固定种子、分阶段独立随机序列、无放回。仅承诺当前引擎版本可复现。
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const MAX_SEED := 2147483647
+const RANDOM_SEED := -1
+const INVALID_SEED := -2
+
+# 空输入表示随机；仅接受十位以内的 ASCII 十进制数字，先验证再转换。
+static func parse_seed(text: String) -> int:
+	if text.is_empty():
+		return RANDOM_SEED
+	if text.length() > 10:
+		return INVALID_SEED
+	for i in range(text.length()):
+		var digit := text.unicode_at(i)
+		if digit < 48 or digit > 57:
+			return INVALID_SEED
+	var value := text.to_int()
+	return value if value <= MAX_SEED else INVALID_SEED
+
 # 契约只减少第二工段初始能量，不改变容量与储备上限。
 const CONTRACT_ENERGY_FRACTION := 0.5
 const POOL: Array[Driver.Upgrade] = [

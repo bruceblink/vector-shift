@@ -95,8 +95,13 @@ func _show_menu() -> void:
 func _request_start(driver: Driver, indices: Array[int], station: bool = false) -> void:
 	if _transition_pending or not is_instance_valid(menu) or is_instance_valid(active_room) or driver == null or not driver.is_valid_loadout():
 		return
-	# 装配站入口重新读取已保存记录；禁止旧菜单或信号绕过解锁约束。
+	# 装配站入口重新读取种子和已保存记录；禁止旧菜单或信号绕过约束。
+	var requested_seed := Rewards.RANDOM_SEED
 	if station:
+		requested_seed = menu.selected_station_seed()
+		if requested_seed == Rewards.INVALID_SEED:
+			menu.reject_station_start(Progress.load_record(station_progress_path))
+			return
 		var progress := Progress.load_record(station_progress_path)
 		if not Unlocks.allows(indices, progress):
 			if is_instance_valid(menu):
@@ -108,7 +113,10 @@ func _request_start(driver: Driver, indices: Array[int], station: bool = false) 
 	_selection.assign(indices)
 	_station_run = station
 	if station:
-		_reward_seed = station_seed_override if station_seed_override >= 0 and station_seed_override <= Rewards.MAX_SEED else Rewards.new_seed()
+		# 显式玩家输入优先；空输入保留开发测试覆盖及默认随机行为。
+		_reward_seed = requested_seed
+		if _reward_seed == Rewards.RANDOM_SEED:
+			_reward_seed = station_seed_override if station_seed_override >= 0 and station_seed_override <= Rewards.MAX_SEED else Rewards.new_seed()
 		_freight_encounter = Station.encounter_for_seed(_reward_seed)
 	# 装配数据深复制，整轮试验不从共享 Resource 再读取外部修改。
 	_run_driver = driver.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as Driver

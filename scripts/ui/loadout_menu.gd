@@ -4,6 +4,7 @@ const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const Catalog = preload("res://scripts/equipment/equipment_catalog.gd")
 const Report = preload("res://scripts/core/playtest_report.gd")
 const Unlocks = preload("res://scripts/equipment/station_unlocks.gd")
+const Rewards = preload("res://scripts/equipment/station_rewards.gd")
 const ACCENT := Color("65DACE")
 const INK := Color("DEE5DF")
 const MUTED := Color("A8B6BF")
@@ -36,6 +37,8 @@ var _strategy_note: Label
 var _station_progress_label: Label
 var _station_progress: Dictionary = {}
 var _instruction_note: Label
+var seed_input: LineEdit
+var _seed_label: Label
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -71,7 +74,19 @@ func _build_interface() -> void:
 	station_button.pressed.connect(_start.bind(true))
 	heading.add_child(station_button)
 	_add_label(page, "Configure your vector driver", 32, INK)
-	_instruction_note = _add_label(page, "Select one module per slot, then enter the station or the four-room laboratory.", 16, MUTED)
+	# 与原操作说明同一行，避免新增纵向空间挤出底部按钮。
+	var options := HBoxContainer.new()
+	page.add_child(options)
+	_instruction_note = _add_label(options, "Select one module per slot, then enter the station or the four-room laboratory.", 16, MUTED)
+	_instruction_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_seed_label = _add_label(options, "Station seed", 15, MUTED)
+	seed_input = LineEdit.new()
+	seed_input.name = "StationSeed"
+	seed_input.placeholder_text = "Random (blank)"
+	seed_input.custom_minimum_size.x = 180
+	seed_input.clear_button_enabled = true
+	seed_input.text_changed.connect(func(_value: String): _refresh_preview())
+	options.add_child(seed_input)
 	var columns := HBoxContainer.new()
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	columns.add_theme_constant_override("separation", 18)
@@ -212,6 +227,10 @@ func _refresh_station_progress() -> void:
 	var next := Unlocks.next_unlock(_station_progress)
 	_station_progress_label.text += "\n" + (tr("All station modules unlocked.") if next.is_empty() else tr("Next unlock: %s (%d clears)") % [tr(next.name), next.required])
 
+# 主场景重新读取并验证输入，不信任按钮禁用状态。
+func selected_station_seed() -> int:
+	return Rewards.parse_seed(seed_input.text)
+
 func selected_indices() -> Array[int]:
 	var indices: Array[int] = []
 	for selector in slot_selectors:
@@ -234,8 +253,12 @@ func _refresh_preview() -> void:
 	var required := Unlocks.required_for_selection(indices)
 	var clears := Unlocks.completed_runs(_station_progress)
 	var station_allowed := required >= 0 and clears >= required
-	station_button.disabled = start_button.disabled or not station_allowed
-	station_button.tooltip_text = "" if station_allowed else tr("Unlock selected modules in the station or test them in the laboratory.")
+	var seed_valid := selected_station_seed() != Rewards.INVALID_SEED
+	station_button.disabled = start_button.disabled or not station_allowed or not seed_valid
+	_seed_label.text = tr("Station seed" if seed_valid else "Invalid seed")
+	_seed_label.add_theme_color_override("font_color", MUTED if seed_valid else Color("FFB084"))
+	seed_input.tooltip_text = tr("Blank for random, or enter 0–2147483647 (up to 10 digits).")
+	station_button.tooltip_text = ("" if station_allowed else tr("Unlock selected modules in the station or test them in the laboratory.")) if seed_valid else seed_input.tooltip_text
 	# 复用原有单行操作提示，避免多个锁定模块挤出底部入口。
 	if station_allowed:
 		_instruction_note.text = "Select one module per slot, then enter the station or the four-room laboratory."
@@ -302,7 +325,7 @@ func _start(station: bool = false) -> void:
 		return
 	var indices := selected_indices()
 	var driver := Catalog.build(indices)
-	if driver == null or (station and not Unlocks.allows(indices, _station_progress)):
+	if driver == null or (station and (not Unlocks.allows(indices, _station_progress) or selected_station_seed() == Rewards.INVALID_SEED)):
 		_refresh_preview()
 		return
 	_submitted = true

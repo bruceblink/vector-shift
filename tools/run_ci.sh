@@ -76,6 +76,7 @@ cases=(
   "station_layout_smoke.gd|120|fixed|en|both"
   "station_risk_smoke.gd|90|fixed|en|both"
   "station_rebound_smoke.gd|90|fixed|en|both"
+  "station_seed_input_smoke.gd|45|fixed|en|both"
   "playtest_session_smoke.gd|100|real|zh_CN|both"
 )
 passed=0
