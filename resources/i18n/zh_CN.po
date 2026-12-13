@@ -542,3 +542,24 @@ msgstr "装配站记录：尚未通关。"
 
 msgid "Station record: %d clears | Best %.1f s"
 msgstr "装配站记录：通关 %d 次 · 最佳 %.1f 秒"
+
+msgid "All station modules unlocked."
+msgstr "装配站模块已全部解锁。"
+
+msgid "Next unlock: %s (%d clears)"
+msgstr "下次解锁：%s（通关 %d 次）"
+
+msgid "Unlock selected modules in the station or test them in the laboratory."
+msgstr "所选模块尚未解锁，可在实验室试用。"
+
+msgid "Laboratory only"
+msgstr "仅实验室可用"
+
+msgid "Station unlock: %d clears"
+msgstr "装配站解锁条件：通关 %d 次"
+
+msgid "Selected modules are laboratory only."
+msgstr "所选模块仅实验室可用。"
+
+msgid "Station requires %d clears for this loadout. Laboratory remains open."
+msgstr "此装配需通关 %d 次才可进入装配站，实验室仍可进入。"

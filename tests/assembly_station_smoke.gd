@@ -165,6 +165,13 @@ func _finish_dispatch(game: Node, base: Dictionary) -> bool:
 	var after := ProgressStore.load_record(game.station_progress_path)
 	if not _check(after.ok and after.record.completed_runs == before.record.completed_runs + 1, "重复完成输入也只能结算一次"):
 		return false
+	# 实际首领通关后，新菜单立即反映本轮解锁，不必重启。
+	var precision: Array[int] = [0, 1, 0, 0]
+	var reaction: Array[int] = [0, 0, 1, 0]
+	var reserve: Array[int] = [0, 0, 0, 2]
+	var unlocks = preload("res://scripts/equipment/station_unlocks.gd")
+	if not _check(game.menu._station_progress.record.completed_runs == after.record.completed_runs and unlocks.allows(precision, game.menu._station_progress) and unlocks.allows(reaction, game.menu._station_progress) == (after.record.completed_runs >= 2) and not unlocks.allows(reserve, game.menu._station_progress), "实际通关只能按已保存里程碑解锁"):
+		return false
 	if not _check(not is_instance_valid(final_room) and game.active_room == null and game.menu != null and game.menu._run_note.text.contains("STATION ONLINE") and get_nodes_in_group("guard_projectiles").is_empty(), "第三工段完成后应清理房间并返回装配菜单"):
 		return false
 	return _check(game.menu.preview_stats == base and game.menu.get_playtest_report().is_empty() and not game.menu.report_button.visible, "通关应恢复原装配并隐藏实验室报告")

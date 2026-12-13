@@ -8,6 +8,8 @@ const TrialPause = preload("res://scripts/ui/trial_pause.gd")
 const UpgradeMenu = preload("res://scripts/ui/station_upgrade_menu.gd")
 const Report = preload("res://scripts/core/playtest_report.gd")
 const Progress = preload("res://scripts/core/station_progress.gd")
+const Unlocks = preload("res://scripts/equipment/station_unlocks.gd")
+const Catalog = preload("res://scripts/equipment/equipment_catalog.gd")
 const MIN_WINDOW_SIZE := Vector2i(1920, 1080)
 
 signal room_entered(index: int)
@@ -74,6 +76,15 @@ func _show_menu() -> void:
 func _request_start(driver: Driver, indices: Array[int], station: bool = false) -> void:
 	if _transition_pending or is_instance_valid(active_room) or driver == null or not driver.is_valid_loadout():
 		return
+	# 装配站入口重新读取已保存记录；禁止旧菜单或信号绕过解锁约束。
+	if station:
+		var progress := Progress.load_record(station_progress_path)
+		if not Unlocks.allows(indices, progress):
+			if is_instance_valid(menu):
+				menu.reject_station_start(progress)
+			return
+		# 以已校验目录重建装配，避免索引与传入 Resource 不一致。
+		driver = Catalog.build(indices)
 	_transition_pending = true
 	_selection.assign(indices)
 	_station_run = station

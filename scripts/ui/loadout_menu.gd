@@ -3,6 +3,7 @@ extends Control
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const Catalog = preload("res://scripts/equipment/equipment_catalog.gd")
 const Report = preload("res://scripts/core/playtest_report.gd")
+const Unlocks = preload("res://scripts/equipment/station_unlocks.gd")
 const ACCENT := Color("65DACE")
 const INK := Color("DEE5DF")
 const MUTED := Color("A8B6BF")
@@ -34,6 +35,7 @@ var _save_ok := false
 var _strategy_note: Label
 var _station_progress_label: Label
 var _station_progress: Dictionary = {}
+var _instruction_note: Label
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -69,7 +71,7 @@ func _build_interface() -> void:
 	station_button.pressed.connect(_start.bind(true))
 	heading.add_child(station_button)
 	_add_label(page, "Configure your vector driver", 32, INK)
-	_add_label(page, "Select one module per slot, then enter the station or the four-room laboratory.", 16, MUTED)
+	_instruction_note = _add_label(page, "Select one module per slot, then enter the station or the four-room laboratory.", 16, MUTED)
 	var columns := HBoxContainer.new()
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	columns.add_theme_constant_override("separation", 18)
@@ -135,7 +137,7 @@ func _make_panel(parent: HBoxContainer, ratio: float) -> VBoxContainer:
 	panel.add_theme_stylebox_override("panel", style)
 	parent.add_child(panel)
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 8)
+	stack.add_theme_constant_override("separation", 6)
 	panel.add_child(stack)
 	return stack
 
@@ -166,7 +168,7 @@ func _add_stats(parent: VBoxContainer) -> void:
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 24)
-	grid.add_theme_constant_override("v_separation", 14)
+	grid.add_theme_constant_override("v_separation", 8)
 	parent.add_child(grid)
 	var rows := [
 		["impulse_strength", "Impulse strength"], ["max_distance", "Control range"],
@@ -189,6 +191,12 @@ func _add_stats(parent: VBoxContainer) -> void:
 func set_station_progress(result: Dictionary) -> void:
 	_station_progress = result.duplicate(true)
 	_refresh_station_progress()
+	_refresh_preview()
+
+# 入口复核失败时恢复按钮，不丢失玩家选择或实验室入口。
+func reject_station_start(result: Dictionary) -> void:
+	_submitted = false
+	set_station_progress(result)
 
 func _refresh_station_progress() -> void:
 	if _station_progress.is_empty():
@@ -201,6 +209,8 @@ func _refresh_station_progress() -> void:
 		_station_progress_label.text = tr("Station record: no completed runs.")
 	else:
 		_station_progress_label.text = tr("Station record: %d clears | Best %.1f s") % [record.completed_runs, float(record.best_simulation_ms) / 1000.0]
+	var next := Unlocks.next_unlock(_station_progress)
+	_station_progress_label.text += "\n" + (tr("All station modules unlocked.") if next.is_empty() else tr("Next unlock: %s (%d clears)") % [tr(next.name), next.required])
 
 func selected_indices() -> Array[int]:
 	var indices: Array[int] = []
@@ -221,11 +231,34 @@ func _refresh_preview() -> void:
 	var driver := Catalog.build(indices)
 	preview_stats = driver.snapshot() if driver != null else {}
 	start_button.disabled = _submitted or preview_stats.is_empty()
-	station_button.disabled = start_button.disabled
+	var required := Unlocks.required_for_selection(indices)
+	var clears := Unlocks.completed_runs(_station_progress)
+	var station_allowed := required >= 0 and clears >= required
+	station_button.disabled = start_button.disabled or not station_allowed
+	station_button.tooltip_text = "" if station_allowed else tr("Unlock selected modules in the station or test them in the laboratory.")
+	# 复用原有单行操作提示，避免多个锁定模块挤出底部入口。
+	if station_allowed:
+		_instruction_note.text = "Select one module per slot, then enter the station or the four-room laboratory."
+	elif required < 0:
+		_instruction_note.text = tr("Selected modules are laboratory only.")
+	else:
+		_instruction_note.text = tr("Station requires %d clears for this loadout. Laboratory remains open.") % required
 	_update_strategy_note()
 	for i in range(slot_descriptions.size()):
 		var selected := indices[i]
-		slot_descriptions[i].text = "Standard parameters" if selected <= 0 else Catalog.describe(Catalog.options_for(i)[selected - 1])
+		var options := Catalog.options_for(i)
+		slot_descriptions[i].text = "Standard parameters" if selected <= 0 else Catalog.describe(options[selected - 1])
+		# 下拉列表提示每个模块的条件，但仍允许在实验室选择全部模块。
+		var selector := slot_selectors[i]
+		selector.tooltip_text = ""
+		for option_index in range(options.size()):
+			var threshold := Unlocks.required_clears(options[option_index].module_id)
+			var hint := ""
+			if threshold < 0 or threshold > clears:
+				hint = tr("Laboratory only") if threshold < 0 else tr("Station unlock: %d clears") % threshold
+			selector.get_popup().set_item_tooltip(option_index + 1, hint)
+			if selected == option_index + 1:
+				selector.tooltip_text = hint
 	for key in _stats_labels:
 		var label: Label = _stats_labels[key]
 		if preview_stats.is_empty():
@@ -269,7 +302,7 @@ func _start(station: bool = false) -> void:
 		return
 	var indices := selected_indices()
 	var driver := Catalog.build(indices)
-	if driver == null:
+	if driver == null or (station and not Unlocks.allows(indices, _station_progress)):
 		_refresh_preview()
 		return
 	_submitted = true
