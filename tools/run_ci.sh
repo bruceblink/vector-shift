@@ -24,10 +24,16 @@ run_checked() {
   local log="$work/test.log"
   local started="$SECONDS"
   "$@" >"$log" 2>&1 || rc=$?
-  if [[ "$rc" != 0 ]] || grep -Eq '^(SCRIPT ERROR|ERROR:|Parse Error)' "$log"; then
+  # CI 容器的既有无头诊断仅说明系统字体不可用，不代表脚本解析失败。
+  # 不安装额外系统包；只允许这一条精确诊断，其他错误及非零退出仍失败。
+  local font_diagnostic='ERROR: Unable to load fontconfig, system font support is disabled.'
+  if [[ "$rc" != 0 ]] || grep -E '^(SCRIPT ERROR|ERROR:|Parse Error)' "$log" | grep -vFx "$font_diagnostic" >/dev/null; then
     cat "$log"
     echo "FAIL $label (exit $rc)" >&2
     return 1
+  fi
+  if grep -Fxq "$font_diagnostic" "$log"; then
+    echo "HEADLESS DIAGNOSTIC $label: $font_diagnostic"
   fi
   # 成功日志保留最后三行，以便回读矩阵计数和实际测试结论。
   if [[ "$label" != import && "$label" != startup ]]; then tail -n 3 "$log"; fi

@@ -18,6 +18,12 @@ if [[ "$1" == --version ]]; then
   echo '4.7.2.stable.official.ed1daf0bf'; exit 0
 fi
 printf '%s\n' "$*" >> "$CI_TEST_TRACE"
+if [[ "$CI_TEST_FAILURE" == font || "$CI_TEST_FAILURE" == mixed ]]; then
+  echo 'ERROR: Unable to load fontconfig, system font support is disabled.'
+fi
+if [[ "$CI_TEST_FAILURE" == mixed && "$*" == *project_smoke.gd ]]; then
+  echo 'ERROR: unexpected injected failure'; exit 0
+fi
 if [[ "$CI_TEST_FAILURE" == log && "$*" == *project_smoke.gd ]]; then
   echo 'SCRIPT ERROR: injected failure'; exit 0
 fi
@@ -47,12 +53,19 @@ exit 0
                          {line.split("res://tests/")[1] for line in f})
 
     def test_nonzero_and_error_log_fail_closed(self):
-        for failure in ("log", "exit"):
+        for failure in ("log", "exit", "mixed"):
             with self.subTest(failure=failure):
                 run, calls = self.run_profile("quick", failure)
                 self.assertNotEqual(run.returncode, 0)
                 self.assertEqual(len(calls), 1)
                 self.assertNotIn("CI SUITE profile=", run.stdout)
+
+    def test_exact_headless_font_diagnostic_allowed(self):
+        run, calls = self.run_profile("quick", "font")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertTrue(calls)
+        self.assertIn("HEADLESS DIAGNOSTIC", run.stdout)
+        self.assertIn("CI SUITE profile=quick", run.stdout)
 
     def test_unknown_profile_rejected(self):
         run, calls = self.run_profile("unknown")
