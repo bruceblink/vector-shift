@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -21,6 +22,29 @@ COLOR_SHOT = (217, 116, 112)
 COLOR_ACTIVE = (101, 218, 206)
 COLOR_INACTIVE = (87, 103, 115)
 WIDTH, HEIGHT = 1280, 720
+# 排除悬空守卫本体及其预警、生命条；只观察飞向玩家的区域。
+SHOT_REGION = (730, 466, 991, 565)
+
+
+def predict_shot(previous, current, now, lead):
+    """从连续截图推算点击位置；不接受静止、反向或异常速度的候选。"""
+    x0, y0, t0 = previous
+    x1, y1, t1 = current
+    dt = t1 - t0
+    if not 0.010 <= dt <= 0.100 or not 0 <= now - t1 <= 0.050:
+        return None
+    dx, dy = x1 - x0, y1 - y0
+    vx, vy = dx / dt, dy / dt
+    if not (-540 <= vx <= -140 and 0 <= vy <= 270
+            and 180 <= math.hypot(vx, vy) <= 570):
+        return None
+    horizon = now - t1 + lead
+    if not 0 <= horizon <= 0.080:
+        return None
+    point = (x1 + vx * horizon, y1 + vy * horizon)
+    if not (720 <= point[0] <= 990 and 450 <= point[1] <= 575):
+        return None
+    return tuple(map(round, point))
 
 
 class TrialWindow:
@@ -236,23 +260,37 @@ class TrialWindow:
         time.sleep(0.59)
         self.move_right(1.08)
         time.sleep(0.1)
-        deadline = time.monotonic() + 8
-        # 由屏幕上的实际守卫弹体颜色定位；允许有限的重新瞄准，不生成弹体。
+        deadline = time.monotonic() + 12
+        # 连续屏幕样本区分守卫装饰和真实飞行弹体，补偿截图及物理步延迟。
+        previous = None
+        attempt = 0
         while time.monotonic() < deadline:
             if self.room_complete():
                 self.advance(4)
                 return
-            point = self.point_mask((760, 450, 1035, 565), COLOR_SHOT, 4, 131)
-            if point:
-                x, y, score = point
-                print(f"SHOT CANDIDATE {round(x)}, {round(y)} confidence={score}", flush=True)
-                # 目标移动方向固定，提前少量像素补偿 X11 输入延迟。
-                self.xd("mousemove", "--window", self.wid, round(x - 5), round(y + 2), "mousedown", 3)
-                time.sleep(0.035)
-                self.xd("mousemove", "--window", self.wid, 1060, 450, "mouseup", 3)
-                time.sleep(0.6)
-            else:
-                time.sleep(0.015)
+            start = time.monotonic()
+            point = self.point_mask(SHOT_REGION, COLOR_SHOT, 4, 131)
+            current = (*point[:2], start) if point else None
+            if previous and current:
+                lead = (0.024, 0.036, 0.016)[attempt % 3]
+                aim = predict_shot(previous, current, time.monotonic(), lead)
+                if aim:
+                    attempt += 1
+                    print(f"SHOT TRACK {attempt}: {previous[:2]} -> {current[:2]} "
+                          f"click={aim} lead={lead:.3f}", flush=True)
+                    self.xd("mousemove", "--window", self.wid, *aim, "mousedown", 3)
+                    time.sleep(0.05)
+                    self.record(f"room-4-shot-{attempt:02d}-hold")
+                    self.xd("mousemove", "--window", self.wid, 1060, 450, "mouseup", 3)
+                    time.sleep(0.18)
+                    self.record(f"room-4-shot-{attempt:02d}-release")
+                    previous = None
+                    continue
+            if current and (previous is None or current[:2] != previous[:2]):
+                previous = current
+            elif not current or (previous and start - previous[2] > 0.100):
+                previous = None
+            time.sleep(0.012)
         require(False, "Combined room not cleared by actual shot reflection")
 
     def save_report(self, manifest):
