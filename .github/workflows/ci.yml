@@ -1,6 +1,12 @@
 name: Project checks
 
 on:
+  workflow_dispatch:
+    inputs:
+      release_candidate:
+        description: Validate a frozen release candidate on main
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -48,6 +54,14 @@ jobs:
     container: barichello/godot-ci:4.7.2
     steps:
       - uses: actions/checkout@v4
+      - name: Check version consistency
+        run: bash tools/check_release_version.sh
+      - name: Check frozen release candidate
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.release_candidate }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          bash tools/check_release_version.sh --release
       - name: Import and parse project
         run: godot --headless --path . --editor --quit
       - name: Headless startup
