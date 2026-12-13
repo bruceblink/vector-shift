@@ -2,6 +2,8 @@ extends RefCounted
 ## 局内奖励抽样：固定种子、分阶段独立随机序列、无放回。仅承诺当前引擎版本可复现。
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const MAX_SEED := 2147483647
+# 契约只减少第二工段初始能量，不改变容量与储备上限。
+const CONTRACT_ENERGY_FRACTION := 0.5
 const POOL: Array[Driver.Upgrade] = [
 	Driver.Upgrade.IMPULSE, Driver.Upgrade.RANGE, Driver.Upgrade.CAPACITY, Driver.Upgrade.EFFICIENCY,
 ]
@@ -11,10 +13,10 @@ static func new_seed() -> int:
 	rng.randomize()
 	return int(rng.randi() & MAX_SEED)
 
-# 首次抽三项；第二次排除已领取项，从剩余三项抽两项。拒绝无效种子或已选项。
-static func draw(seed_value: int, first: Driver.Upgrade = Driver.Upgrade.NONE) -> Array[Driver.Upgrade]:
+# 首次抽三项；第二次从剩余三项抽两项，完成契约才开放第三项。
+static func draw(seed_value: int, first: Driver.Upgrade = Driver.Upgrade.NONE, contract_earned: bool = false) -> Array[Driver.Upgrade]:
 	var result: Array[Driver.Upgrade] = []
-	if seed_value < 0 or seed_value > MAX_SEED:
+	if seed_value < 0 or seed_value > MAX_SEED or (contract_earned and first == Driver.Upgrade.NONE):
 		return result
 	if first != Driver.Upgrade.NONE and not Driver.is_upgrade_choice(first):
 		return result
@@ -24,7 +26,8 @@ static func draw(seed_value: int, first: Driver.Upgrade = Driver.Upgrade.NONE) -
 	rng.seed = seed_value
 	if first != Driver.Upgrade.NONE:
 		result.erase(first)
-		count = 2
+		# 额外候选是同一抽样序列的第三项，不刷新或替换原两项。
+		count = 3 if contract_earned else 2
 		# 第二阶段使用独立种子；不依赖菜单访问次数、物理帧数或全局 RNG。
 		rng.seed = seed_value + 2147483648
 	for i in range(result.size() - 1, 0, -1):

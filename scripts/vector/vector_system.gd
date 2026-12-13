@@ -21,6 +21,8 @@ const REDIRECT_COST_SCALE := Driver.BASE_REDIRECT_COST
 # 房间入树前接收本轮强化，独立实验室默认使用基础装配。
 var upgrade := Driver.Upgrade.NONE
 var followup_upgrade := Driver.Upgrade.NONE
+# 由主场景在入树前设置；默认满能量，不影响容量与原有恢复机制。
+var initial_energy_fraction := 1.0
 const CONTROLLABLE_LAYER := 4
 # 只限制玩家冲击注入的速度，不截断引擎碰撞产生的速度或折轨速率。
 const IMPULSE_SPEED_LIMIT := 1400.0
@@ -61,7 +63,7 @@ func _initialize_driver() -> void:
 	if not _loadout_valid:
 		feedback = "INVALID DRIVER"
 		return
-	control_energy = _driver_stats.max_energy
+	control_energy = float(_driver_stats.max_energy) * clampf(initial_energy_fraction, 0.0, 1.0)
 	reserve_remaining = _driver_stats.reserve_energy
 
 func _ready() -> void:

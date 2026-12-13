@@ -118,7 +118,7 @@ func _clear_ground(room: Node, encounter: int) -> bool:
 	return _check(not is_instance_valid(ground) and not hits.is_empty() and is_instance_valid(air) and air.health == 24.0 and objective.active_enemy_count == 1 and not objective.room_is_cleared, "地面守卫死亡后仍需处理悬空守卫")
 
 # 移动进入射程，等敌人真实发射，通过普通右键输入支付折轨成本并回击。
-func _clear_air(room: Node) -> bool:
+func _clear_air(room: Node, approach_frames: int = 55) -> bool:
 	var air: RigidBody2D = room.get_node("EnemyB")
 	var player: CharacterBody2D = room.get_node("Player")
 	var vector: Node = room.get_node("VectorSystem")
@@ -128,7 +128,8 @@ func _clear_air(room: Node) -> bool:
 	room.get_node("CombatSystem").enemy_impact.connect(func(source, enemy, damage):
 		if enemy.get_instance_id() == air_id:
 			hits.append({"id": source.get_instance_id(), "damage": damage}))
-	await _move(55)
+	if approach_frames > 0:
+		await _move(approach_frames)
 	await _frames(10)
 	var shot: RigidBody2D
 	for i in range(200):

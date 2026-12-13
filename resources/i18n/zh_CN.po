@@ -638,3 +638,21 @@ msgstr "用货物击败地面守卫，再折回悬空守卫的弹体。"
 
 msgid "Re-accelerate braked cargo, then redirect the air guard's shots."
 msgstr "重新加速制动货物，再折回悬空守卫的弹体。"
+
+msgid "Overload contract"
+msgstr "超载契约"
+
+msgid "Contract: second bay starts at 50% energy. No damage or retry before confirming clear earns a third choice."
+msgstr "契约：第二工段初始能量减半，确认清场前无伤且不重试，奖励三选一。"
+
+msgid "Contract fulfilled: choose from all remaining upgrades."
+msgstr "契约完成：可从所有剩余强化中选择。"
+
+msgid "Contract failed: normal two-choice reward."
+msgstr "契约失败：保留普通二选一奖励。"
+
+msgid "CONTRACT ACTIVE"
+msgstr "契约生效"
+
+msgid "CONTRACT FAILED"
+msgstr "契约失败"

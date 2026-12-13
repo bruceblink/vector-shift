@@ -229,3 +229,22 @@ LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
 ```
 
 证据位于 .export/station-layout-checks/。抽样可通关性不等同于全种子、全强化组合或真人平衡证明；尚未实现任意地形生成，不替代目标平台真机及正式发行验收。
+
+
+## P5 超载契约与风险奖励验收
+
+第一奖励界面主动启用超载契约后，第二工段以 50% 当前最大控制能量进入，容量、生命及储备恢复机制不变。确认清场前无伤且未重试时，第二奖励开放同一抽样序列的第三项；失败保留原两项，仍只选一项。重试保持半能量但不可恢复资格，首领房恢复满能量。契约及候选仅属于本轮，不写入存档。
+
+验收覆盖 1024 个奖励扩展样本、36 套装配半能量真实无伤清场（轮换首选与生成布局）、五条完整首领路线（货运线成功、重试失败、实际敌方弹体伤害失败、普通模式、检修分支成功）、放弃及实验室隔离。确认主场景拒绝通过修改菜单副本领取未提供候选；成功路线实际选择原普通抽样未提供的第三项。Quick 32/32、Python 工具测试 33/33。首次实际窗口中文测试因读取未翻译文本导致断言失败，修复后两次复验通过，最终实际窗口覆盖中英文风险选择及三张奖励卡片。
+
+专项复跑：
+
+```sh
+godot --headless --fixed-fps 60 --path . --script res://tests/station_risk_smoke.gd
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
+  godot --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy \
+  --resolution 1280x720 --fixed-fps 60 --path . \
+  --script res://tests/station_risk_smoke.gd -- --rendered
+```
+
+证据位于 .export/station-risk-checks/。本轮不等同于全部风险组合的渲染验收、真人难度平衡或 Windows/macOS 真机运行。

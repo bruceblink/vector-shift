@@ -46,6 +46,9 @@ var _followup_upgrade := Driver.Upgrade.NONE
 var _dispatch_route := Station.DispatchRoute.FREIGHT
 var _freight_encounter := Station.FreightEncounter.STANDARD
 var _reward_seed := -1
+# 契约只作用于第二工段；资格一旦失效，本轮不能恢复。
+var _risk_contract := false
+var _risk_eligible := false
 # 固定种子可供开发复现；正常游戏每轮生成新种子，不写入存档。
 var station_seed_override := -1
 var _reward_offer: Array[Driver.Upgrade] = []
@@ -79,6 +82,8 @@ func _show_menu() -> void:
 	_dispatch_route = Station.DispatchRoute.FREIGHT
 	_freight_encounter = Station.FreightEncounter.STANDARD
 	_reward_seed = -1
+	_risk_contract = false
+	_risk_eligible = false
 	_reward_offer.clear()
 	menu = MENU_SCENE.instantiate() as Menu
 	menu.initial_indices.assign(_selection)
@@ -131,6 +136,8 @@ func _enter_room(index: int, retry: bool = false) -> void:
 			if room_index == 0:
 				_upgrade = Driver.Upgrade.NONE
 				_dispatch_route = Station.DispatchRoute.FREIGHT
+				_risk_contract = false
+				_risk_eligible = false
 			else:
 				_followup_upgrade = Driver.Upgrade.NONE
 		push_error("Invalid laboratory route room")
@@ -148,6 +155,12 @@ func _enter_room(index: int, retry: bool = false) -> void:
 	active_room = next_room
 	active_room.get_node("VectorSystem").upgrade = _upgrade
 	active_room.get_node("VectorSystem").followup_upgrade = _followup_upgrade
+	if _station_run and index == 1 and _risk_contract:
+		# 重试仍以半能量开始，但不再具备奖励资格。
+		if retry:
+			_risk_eligible = false
+		active_room.get_node("VectorSystem").initial_energy_fraction = Rewards.CONTRACT_ENERGY_FRACTION
+		active_room.get_node("Player").health_changed.connect(_on_contract_health_changed.bind(active_room))
 	var objective := active_room.get_node("CombatRoom")
 	objective.room_cleared.connect(_show_return)
 	add_child(active_room)
@@ -158,6 +171,7 @@ func _enter_room(index: int, retry: bool = false) -> void:
 			names += " + " + tr(UpgradeMenu.TITLES[_followup_upgrade])
 		footer.text = tr("UPGRADE  /  %s") % names
 		footer.add_theme_color_override("font_color", Color("65DACE"))
+	_update_contract_footer()
 	_add_abort_button()
 	_add_retry_button()
 	pause_layer = TrialPause.new()
@@ -171,6 +185,21 @@ func _enter_room(index: int, retry: bool = false) -> void:
 		retry_count += 1
 		room_retried.emit(index, retry_count)
 	room_entered.emit(index)
+
+# 监听实际生命值变化，恢复生命或重试不能重新获得资格。
+func _on_contract_health_changed(current: float, maximum: float, source: Node) -> void:
+	if source != active_room or room_index != 1 or not _risk_contract or not _risk_eligible:
+		return
+	if current < maximum:
+		_risk_eligible = false
+		_update_contract_footer()
+
+# 保留原强化名称，在现有底部状态区显示当前契约状态。
+func _update_contract_footer() -> void:
+	if not _risk_contract or room_index != 1 or not is_instance_valid(active_room):
+		return
+	var footer: Label = active_room.get_node("Interface/Footer")
+	footer.text = tr("UPGRADE  /  %s") % tr(UpgradeMenu.TITLES[_upgrade]) + "  |  " + tr("CONTRACT ACTIVE" if _risk_eligible else "CONTRACT FAILED")
 
 func _add_abort_button() -> void:
 	# 放弃整轮会清除所有进度，不是房间内补能或跳关；二次点击确认。
@@ -285,12 +314,17 @@ func _request_return() -> void:
 
 # 先销毁已清场工段；两个奖励菜单均与战斗输入和有效物理计时隔离。
 func _open_upgrade_menu() -> void:
+	# 在销毁房间前读取真实清场与存活状态；额外候选不能仅凭菜单状态生成。
+	var contract_earned: bool = room_index == 1 and _risk_contract and _risk_eligible and is_instance_valid(active_room) and active_room.get_node("CombatRoom").room_is_cleared and not active_room.get_node("Player").is_disabled
 	_dispose_room()
 	upgrade_menu = UpgradeMenu.new()
 	upgrade_menu.driver = _run_driver
 	upgrade_menu.first_upgrade = _upgrade
-	_reward_offer = Rewards.draw(_reward_seed, _upgrade)
+	# 只在已完成第二工段、玩家确认离开后结算；菜单只接收权威候选的副本。
+	_reward_offer = Rewards.draw(_reward_seed, _upgrade, contract_earned)
 	upgrade_menu.offered_upgrades.assign(_reward_offer)
+	upgrade_menu.contract_selected = room_index == 1 and _risk_contract
+	upgrade_menu.contract_earned = contract_earned
 	upgrade_menu.run_seed = _reward_seed
 	upgrade_menu.freight_encounter = _freight_encounter
 	upgrade_menu.upgrade_selected.connect(_select_upgrade.bind(upgrade_menu))
@@ -309,6 +343,8 @@ func _select_upgrade(choice: Driver.Upgrade, source: UpgradeMenu) -> void:
 		if not Station.is_valid_dispatch_route(branch):
 			return
 		_dispatch_route = branch
+		_risk_contract = source.selected_risk_contract()
+		_risk_eligible = _risk_contract
 		_upgrade = choice
 	elif room_index == 1 and Driver.is_upgrade_choice(_upgrade) and _followup_upgrade == Driver.Upgrade.NONE and choice != _upgrade:
 		_followup_upgrade = choice

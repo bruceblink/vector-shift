@@ -56,8 +56,11 @@ P Pause/resume | Esc Cancel lock, otherwise pause/resume
 Enter Abandoned Assembly Station to restore power, choose a route and an upgrade,
 clear the freight line or relay service bay, choose a different offered upgrade,
 and defeat the Gantry Warden. Four upgrades form a seeded random pool;
-the first offer has three choices and the second has two distinct choices
-excluding the upgrade already taken. Note the seed shown on reward screens.
+the first offer has three choices and the second normally has two choices
+excluding the upgrade already taken. Optional Overload contract starts the
+second bay at half control energy. Confirm its clear without damage or retry
+to open a third choice; otherwise keep the normal two. The boss starts at
+full energy. Note the seed shown on reward screens.
 The freight encounter uses the seed modulo four: standard, brake field,
 mixed patrol, or mixed patrol with a brake field. Re-accelerate slowed cargo
 and redirect air guard shots when present. Clear every guard to advance.
