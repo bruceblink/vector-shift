@@ -1,9 +1,12 @@
 extends "res://tests/loadout_menu_smoke.gd"
 ## 用正常输入检查工段间强化、重试、放弃、完成和实验室隔离。
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
+# 种子 0 保留旧三项的全部六条路径，随机池另有完整专项。
+const LEGACY_REWARD_SEED := 0
 
 func _run() -> void:
 	var game := MAIN.instantiate()
+	game.station_seed_override = LEGACY_REWARD_SEED
 	var progress_path := "user://station-route-" + Crypto.new().generate_random_bytes(8).hex_encode() + ".json"
 	game.station_progress_path = progress_path
 	game.route_completed.connect(func(): completion_count += 1)
@@ -113,6 +116,8 @@ func _check_dispatch(game: Node, choice: Driver.Upgrade, base: Dictionary) -> bo
 			expected.max_distance = 436.0
 		Driver.Upgrade.CAPACITY:
 			expected.max_energy = 180.0
+		Driver.Upgrade.EFFICIENCY:
+			expected.redirect_cost_scale *= 0.8
 	var source: Node = game.upgrade_menu
 	source.upgrade_selected.emit(Driver.Upgrade.NONE)
 	if not _check(game.upgrade_menu == source and not game._transition_pending, "首项拒绝空奖励"):
@@ -197,6 +202,8 @@ func _choose_second_reward(game: Node, first: Driver.Upgrade, choice: Driver.Upg
 			key = "max_distance"
 		Driver.Upgrade.CAPACITY:
 			key = "max_energy"
+		Driver.Upgrade.EFFICIENCY:
+			key = "redirect_cost_scale"
 	var before := float(expected[key])
 	match choice:
 		Driver.Upgrade.IMPULSE:
@@ -205,7 +212,10 @@ func _choose_second_reward(game: Node, first: Driver.Upgrade, choice: Driver.Upg
 			expected[key] += 100.0
 		Driver.Upgrade.CAPACITY:
 			expected[key] += 40.0
-	var preview := "%s  →  %s" % [String.num(before, 2), String.num(expected[key], 2)]
+		Driver.Upgrade.EFFICIENCY:
+			expected[key] *= 0.8
+	var decimals := 5 if choice == Driver.Upgrade.EFFICIENCY else 2
+	var preview := "%s  →  %s" % [String.num(before, decimals), String.num(expected[key], decimals)]
 	if choice == Driver.Upgrade.RANGE:
 		preview += " px"
 	if not _check(source.previews[choice].text == preview, "第二奖励预览必须反映已选强化"):

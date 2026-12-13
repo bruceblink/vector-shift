@@ -120,5 +120,7 @@ jobs:
         run: timeout 45s godot --headless --fixed-fps 60 --path . --script res://tests/assembly_station_smoke.gd
       - name: P5 station relay branch and reward paths
         run: timeout 90s godot --headless --fixed-fps 60 --path . --script res://tests/station_branch_smoke.gd
+      - name: P5 seeded random reward pool and complete builds
+        run: timeout 90s godot --headless --fixed-fps 60 --path . --script res://tests/station_reward_pool_smoke.gd
       - name: Simplified Chinese trial and report
         run: timeout 100s godot --headless --language zh_CN --path . --script res://tests/playtest_session_smoke.gd

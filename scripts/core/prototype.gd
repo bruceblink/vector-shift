@@ -7,6 +7,7 @@ const Station = preload("res://scripts/world/assembly_station.gd")
 const MENU_SCENE = preload("res://scenes/ui/loadout_menu.tscn")
 const TrialPause = preload("res://scripts/ui/trial_pause.gd")
 const UpgradeMenu = preload("res://scripts/ui/station_upgrade_menu.gd")
+const Rewards = preload("res://scripts/equipment/station_rewards.gd")
 const Report = preload("res://scripts/core/playtest_report.gd")
 const Progress = preload("res://scripts/core/station_progress.gd")
 const Unlocks = preload("res://scripts/equipment/station_unlocks.gd")
@@ -43,6 +44,10 @@ var _station_run := false
 var _upgrade := Driver.Upgrade.NONE
 var _followup_upgrade := Driver.Upgrade.NONE
 var _dispatch_route := Station.DispatchRoute.FREIGHT
+var _reward_seed := -1
+# 固定种子可供开发复现；正常游戏每轮生成新种子，不写入存档。
+var station_seed_override := -1
+var _reward_offer: Array[Driver.Upgrade] = []
 # 默认写入玩家本机数据目录；隔离测试在实例加入场景前指定独立文件。
 var station_progress_path := Progress.PATH
 
@@ -71,6 +76,8 @@ func _show_menu() -> void:
 	_upgrade = Driver.Upgrade.NONE
 	_followup_upgrade = Driver.Upgrade.NONE
 	_dispatch_route = Station.DispatchRoute.FREIGHT
+	_reward_seed = -1
+	_reward_offer.clear()
 	menu = MENU_SCENE.instantiate() as Menu
 	menu.initial_indices.assign(_selection)
 	menu.start_requested.connect(_request_start)
@@ -93,6 +100,8 @@ func _request_start(driver: Driver, indices: Array[int], station: bool = false) 
 	_transition_pending = true
 	_selection.assign(indices)
 	_station_run = station
+	if station:
+		_reward_seed = station_seed_override if station_seed_override >= 0 and station_seed_override <= Rewards.MAX_SEED else Rewards.new_seed()
 	# 装配数据深复制，整轮试验不从共享 Resource 再读取外部修改。
 	_run_driver = driver.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as Driver
 	completed_rooms = 0
@@ -277,6 +286,9 @@ func _open_upgrade_menu() -> void:
 	upgrade_menu = UpgradeMenu.new()
 	upgrade_menu.driver = _run_driver
 	upgrade_menu.first_upgrade = _upgrade
+	_reward_offer = Rewards.draw(_reward_seed, _upgrade)
+	upgrade_menu.offered_upgrades.assign(_reward_offer)
+	upgrade_menu.run_seed = _reward_seed
 	upgrade_menu.upgrade_selected.connect(_select_upgrade.bind(upgrade_menu))
 	upgrade_menu.abandon_requested.connect(_abandon_upgrade.bind(upgrade_menu))
 	add_child(upgrade_menu)
@@ -286,7 +298,7 @@ func _open_upgrade_menu() -> void:
 func _select_upgrade(choice: Driver.Upgrade, source: UpgradeMenu) -> void:
 	if _transition_pending or not _station_run or not is_instance_valid(upgrade_menu) or source != upgrade_menu or is_instance_valid(active_room):
 		return
-	if not Driver.is_upgrade_choice(choice) or completed_rooms != room_index + 1:
+	if not Driver.is_upgrade_choice(choice) or not _reward_offer.has(choice) or completed_rooms != room_index + 1:
 		return
 	if room_index == 0 and _upgrade == Driver.Upgrade.NONE and _followup_upgrade == Driver.Upgrade.NONE:
 		var branch := source.selected_dispatch_route()
@@ -311,6 +323,7 @@ func _close_upgrade_menu() -> void:
 		remove_child(upgrade_menu)
 		upgrade_menu.queue_free()
 		upgrade_menu = null
+		_reward_offer.clear()
 
 # 仅在玩家明确离开已完成房间时记录数值；不保留场景或目标引用。
 # 耗时包含该房间的所有重试与清场后等待，暂停切换及菜单不计入。

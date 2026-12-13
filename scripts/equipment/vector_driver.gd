@@ -2,7 +2,7 @@ extends Resource
 ## 矢量驱动器配置。组合四个独立槽位，每槽最多一个模块；默认参数与 P2 一致。
 const Module = preload("res://scripts/equipment/vector_module.gd")
 
-enum Upgrade { NONE, IMPULSE, RANGE, CAPACITY }
+enum Upgrade { NONE, IMPULSE, RANGE, CAPACITY, EFFICIENCY }
 
 const BASE_ENERGY := 100.0
 const BASE_RANGE := 420.0
@@ -26,9 +26,9 @@ func is_valid_loadout() -> bool:
 		ids[item.module_id] = true
 	return true
 
-# 只允许三个明确的强化选项；NONE 仅表示尚未选择。
+# 只允许目录中的强化选项；NONE 仅表示尚未选择。
 static func is_upgrade_choice(choice: int) -> bool:
-	return choice in [Upgrade.IMPULSE, Upgrade.RANGE, Upgrade.CAPACITY]
+	return choice in [Upgrade.IMPULSE, Upgrade.RANGE, Upgrade.CAPACITY, Upgrade.EFFICIENCY]
 
 func snapshot(upgrade: Upgrade = Upgrade.NONE, followup: Upgrade = Upgrade.NONE) -> Dictionary:
 	# 两个强化最多各生效一次；拒绝重复、跳过第一项和未知选项。
@@ -65,4 +65,6 @@ func snapshot(upgrade: Upgrade = Upgrade.NONE, followup: Upgrade = Upgrade.NONE)
 				stats.max_distance += 100.0
 			Upgrade.CAPACITY:
 				stats.max_energy += 40.0
+			Upgrade.EFFICIENCY:
+				stats.redirect_cost_scale *= 0.8
 	return stats

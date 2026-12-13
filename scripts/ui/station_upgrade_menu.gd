@@ -1,11 +1,12 @@
 extends Control
-## 工段结算后预览本轮强化；第二次只展示尚未选择的两项。
+## 工段结算后预览本轮抽出的强化；第二次排除已领取项。
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const Station = preload("res://scripts/world/assembly_station.gd")
 const TITLES := {
 	Driver.Upgrade.IMPULSE: "Impulse strength",
 	Driver.Upgrade.RANGE: "Control range",
 	Driver.Upgrade.CAPACITY: "Energy capacity",
+	Driver.Upgrade.EFFICIENCY: "Redirect efficiency",
 }
 const ACCENT := Color("65DACE")
 const INK := Color("DEE5DF")
@@ -16,6 +17,8 @@ signal abandon_requested
 
 var driver: Driver
 var first_upgrade := Driver.Upgrade.NONE
+var offered_upgrades: Array[Driver.Upgrade] = []
+var run_seed := -1
 var previews: Dictionary[Driver.Upgrade, Label] = {}
 var buttons: Dictionary[Driver.Upgrade, Button] = {}
 var abandon_button: Button
@@ -25,6 +28,7 @@ var _abandon_armed := false
 # 在固定的 1280 × 720 逻辑视口内布局，整块选项都能点击。
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_label(self, tr("Run seed: %d") % run_seed, 38, 14, MUTED)
 	_label(self, "ABANDONED ASSEMBLY STATION", 74, 16, ACCENT)
 	var second := first_upgrade != Driver.Upgrade.NONE
 	_label(self, "Choose a second driver upgrade" if second else "Choose a driver upgrade", 112, 36, INK)
@@ -32,15 +36,20 @@ func _ready() -> void:
 	if second:
 		_label(self, tr("Installed: %s") % tr(TITLES[first_upgrade]), 208, 17, ACCENT)
 	var base := driver.snapshot(first_upgrade)
-	if first_upgrade != Driver.Upgrade.IMPULSE:
-		_add_choice(Driver.Upgrade.IMPULSE, "impulse_strength", base, "Launch freight and orbs faster")
-	if first_upgrade != Driver.Upgrade.RANGE:
-		_add_choice(Driver.Upgrade.RANGE, "max_distance", base, "Catch incoming orbs earlier")
-	if first_upgrade != Driver.Upgrade.CAPACITY:
-		_add_choice(Driver.Upgrade.CAPACITY, "max_energy", base, "Store more energy for redirects")
+	for choice in offered_upgrades:
+		match choice:
+			Driver.Upgrade.IMPULSE:
+				_add_choice(choice, "impulse_strength", base, "Launch freight and orbs faster")
+			Driver.Upgrade.RANGE:
+				_add_choice(choice, "max_distance", base, "Catch incoming orbs earlier")
+			Driver.Upgrade.CAPACITY:
+				_add_choice(choice, "max_energy", base, "Store more energy for redirects")
+			Driver.Upgrade.EFFICIENCY:
+				_add_choice(choice, "redirect_cost_scale", base, "Spend less energy on redirects")
 	if not second:
 		_add_route_selector()
-	(buttons.values()[0] as Button).grab_focus()
+	if not buttons.is_empty():
+		(buttons.values()[0] as Button).grab_focus()
 	abandon_button = Button.new()
 	abandon_button.text = "ABANDON TRIAL"
 	abandon_button.position = Vector2(528, 608)
@@ -78,7 +87,8 @@ func _add_choice(choice: Driver.Upgrade, stat: String, base: Dictionary, hint: S
 	buttons[choice] = button
 	_label(button, TITLES[choice], 106, 23, INK)
 	var upgraded := driver.snapshot(choice) if first_upgrade == Driver.Upgrade.NONE else driver.snapshot(first_upgrade, choice)
-	var values := "%s  →  %s" % [String.num(base[stat], 2), String.num(upgraded[stat], 2)]
+	var decimals := 5 if choice == Driver.Upgrade.EFFICIENCY else 2
+	var values := "%s  →  %s" % [String.num(base[stat], decimals), String.num(upgraded[stat], decimals)]
 	if choice == Driver.Upgrade.RANGE:
 		values += " px"
 	previews[choice] = _label(button, values, 151, 28, ACCENT)
@@ -119,6 +129,10 @@ func _draw_symbol(button: Button, choice: Driver.Upgrade) -> void:
 			for radius in [16, 28]:
 				button.draw_arc(center, radius, -1.1, 1.1, 32, ACCENT, 3, true)
 				button.draw_arc(center, radius, PI - 1.1, PI + 1.1, 32, ACCENT, 3, true)
+		Driver.Upgrade.EFFICIENCY:
+			button.draw_arc(center, 25, -PI * 0.5, PI * 1.3, 36, ACCENT, 3, true)
+			button.draw_line(center + Vector2(-12, 4), center + Vector2(0, 16), ACCENT, 4, true)
+			button.draw_line(center + Vector2(0, 16), center + Vector2(16, -12), ACCENT, 4, true)
 		Driver.Upgrade.CAPACITY:
 			button.draw_rect(Rect2(center - Vector2(30, 16), Vector2(60, 32)), ACCENT, false, 3)
 			button.draw_rect(Rect2(center + Vector2(31, -7), Vector2(5, 14)), ACCENT)

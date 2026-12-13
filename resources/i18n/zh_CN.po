@@ -602,3 +602,12 @@ msgstr "用货物撞击守卫。"
 
 msgid "Transfer momentum, activate the switch and defeat the guard."
 msgstr "传递动量，激活开关并击败守卫。"
+
+msgid "Run seed: %d"
+msgstr "本轮种子：%d"
+
+msgid "Redirect efficiency"
+msgstr "折轨效率"
+
+msgid "Spend less energy on redirects"
+msgstr "降低折轨的能量消耗"

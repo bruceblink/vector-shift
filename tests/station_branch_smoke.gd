@@ -10,6 +10,7 @@ func _run() -> void:
 	if not rendered and not await _check_relay_matrix():
 		return
 	var game := MAIN.instantiate()
+	game.station_seed_override = LEGACY_REWARD_SEED
 	var path := "user://station-branch-" + Crypto.new().generate_random_bytes(8).hex_encode() + ".json"
 	game.station_progress_path = path
 	game.route_completed.connect(func(): completion_count += 1)
@@ -129,7 +130,7 @@ func _open_second_reward(game: Node, first: Driver.Upgrade) -> bool:
 	await _frames(90)
 	return _check(game.upgrade_menu == source and game._followup_upgrade == Driver.Upgrade.NONE and game._dispatch_route == Station.DispatchRoute.RELAY and is_equal_approx(game.elapsed_trial_seconds(), elapsed), "第二奖励不得重复选择或计入等待时间")
 
-# 直接创建真实房间夹具；遍历全部36种装备和三种第一奖励的合法清场路径。
+# 直接创建真实房间夹具；遍历全部36种装备和四种第一奖励的合法清场路径。
 func _check_relay_matrix() -> bool:
 	if not _check(Route.create(1, Driver.new(), true, 99) == null and Route.create(1, Driver.new(), false, Station.DispatchRoute.RELAY) == null, "非法分支及实验室分支注入必须拒绝"):
 		return false
@@ -139,7 +140,7 @@ func _check_relay_matrix() -> bool:
 			for reaction in range(2):
 				for power in range(3):
 					var indices: Array[int] = [drive, vector, reaction, power]
-					for first in [Driver.Upgrade.IMPULSE, Driver.Upgrade.RANGE, Driver.Upgrade.CAPACITY]:
+					for first in [Driver.Upgrade.IMPULSE, Driver.Upgrade.RANGE, Driver.Upgrade.CAPACITY, Driver.Upgrade.EFFICIENCY]:
 						var config := Catalog.build(indices)
 						var room := Route.create(1, config, true, Station.DispatchRoute.RELAY)
 						room.get_node("VectorSystem").upgrade = first
@@ -151,5 +152,5 @@ func _check_relay_matrix() -> bool:
 						room.queue_free()
 						await _ui_frames(3)
 						count += 1
-	print("RELAY MATRIX ", count, "/108 actual input paths")
-	return _check(count == 108, "完整中继分支装备矩阵")
+	print("RELAY MATRIX ", count, "/144 actual input paths")
+	return _check(count == 144, "完整中继分支装备矩阵")

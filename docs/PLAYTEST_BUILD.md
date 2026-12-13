@@ -162,3 +162,19 @@ LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
 ```
 
 完整无头专项执行 tests/station_branch_smoke.gd，不传 --rendered。日志保存在本地 .export/station-branch-checks/。实际窗口代表性路线不等同于全部组合的图形后端验证、真人测试或 Windows/macOS 真机运行。
+
+
+## P5 固定种子随机奖励池验收
+
+固定 Godot 4.7.2。无头专项覆盖 256 个首阶段种子、1024 个第二阶段抽样、全部可能候选集合、固定向量、重复与未抽中选项拒绝；完整中继分支完成 12 条有序奖励路径。原有六条货运线和中继区固定池路径以种子 0 保留。36 套装备的 144 项单强化和 432 项有序双强化数值矩阵、144 个中继区正常物理输入样本通过。
+
+实际窗口专项使用折轨效率＋距离组合，验证中英文奖励卡片及种子显示、真实物理首领战、重试和结算。复跑：
+
+```sh
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
+  godot --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy \
+  --resolution 1280x720 --fixed-fps 60 --path . \
+  --script res://tests/station_reward_pool_smoke.gd -- --rendered
+```
+
+完整无头专项不传 --rendered，日志保存在 .export/station-random-checks/。本轮不保证跨引擎版本随机序列相同；未提供玩家手动输入种子的界面，不是随机遭遇、真人平衡或目标平台真机验收。

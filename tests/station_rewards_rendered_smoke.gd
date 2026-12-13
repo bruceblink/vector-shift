@@ -6,6 +6,7 @@ func _run() -> void:
 	if not _check(DisplayServer.get_name() != "headless", "必须使用实际显示后端"):
 		return
 	var game := MAIN.instantiate()
+	game.station_seed_override = LEGACY_REWARD_SEED
 	var path := "user://station-rendered-" + Crypto.new().generate_random_bytes(8).hex_encode() + ".json"
 	game.station_progress_path = path
 	game.route_completed.connect(func(): completion_count += 1)
@@ -53,6 +54,8 @@ func _check_localized_menu(source: Control) -> bool:
 	var localized := UpgradeUI.new()
 	localized.driver = source.driver
 	localized.first_upgrade = source.first_upgrade
+	localized.offered_upgrades.assign(source.offered_upgrades)
+	localized.run_seed = source.run_seed
 	root.add_child(localized)
 	await _ui_frames(4)
 	var title_found := false

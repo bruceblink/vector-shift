@@ -48,7 +48,7 @@ func _run() -> void:
 			return
 	if not _check(_check_independence(), "目录资源与装配结果不得共享可变模块"):
 		return
-	print("Vector Shift catalog checks passed; 36 loadouts, 108 single and 216 ordered double station upgrades")
+	print("Vector Shift catalog checks passed; 36 loadouts, 144 single and 432 ordered double station upgrades")
 	quit(0)
 
 func _verify_combination(indices: Array[int]) -> bool:
@@ -91,14 +91,17 @@ func _check_upgrades(config: Driver, indices: Array[int], base: Dictionary) -> b
 	reach.max_distance = [520.0, 604.0, 436.0][indices[1]]
 	var capacity := base.duplicate()
 	capacity.max_energy = [140.0, 180.0, 140.0][indices[3]]
+	var efficiency := base.duplicate()
+	efficiency.redirect_cost_scale *= 0.8
 	if not (_check(config.snapshot(Driver.Upgrade.IMPULSE) == impulse, "冲击强化错误 " + str(indices))
 		and _check(config.snapshot(Driver.Upgrade.RANGE) == reach, "距离强化错误 " + str(indices))
-		and _check(config.snapshot(Driver.Upgrade.CAPACITY) == capacity, "容量强化错误 " + str(indices))):
+		and _check(config.snapshot(Driver.Upgrade.CAPACITY) == capacity, "容量强化错误 " + str(indices))
+		and _check(config.snapshot(Driver.Upgrade.EFFICIENCY) == efficiency, "折轨效率强化错误 " + str(indices))):
 		return false
-	# 对全部 36 套装配独立计算六种有序奖励，核对效果仅出现一次且与顺序无关。
-	var choices := [Driver.Upgrade.IMPULSE, Driver.Upgrade.RANGE, Driver.Upgrade.CAPACITY]
-	var keys := ["impulse_strength", "max_distance", "max_energy"]
-	var singles := [impulse, reach, capacity]
+	# 对全部 36 套装配独立计算十二种有序奖励，核对效果仅出现一次且与顺序无关。
+	var choices := [Driver.Upgrade.IMPULSE, Driver.Upgrade.RANGE, Driver.Upgrade.CAPACITY, Driver.Upgrade.EFFICIENCY]
+	var keys := ["impulse_strength", "max_distance", "max_energy", "redirect_cost_scale"]
+	var singles := [impulse, reach, capacity, efficiency]
 	for i in range(choices.size()):
 		if not _check(config.snapshot(choices[i], choices[i]).is_empty() and config.snapshot(Driver.Upgrade.NONE, choices[i]).is_empty(), "禁止重复或跳过第一项强化"):
 			return false
