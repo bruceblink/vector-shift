@@ -4,7 +4,7 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 
 核心宣传语是 **Rewrite Motion. Turn the World into Your Weapon.**
 
-当前版本是 `Prototype 0.1 — Motion Laboratory`。本阶段用于验证移动、刚体交互、冲击、折轨、目标锁定和持续运动资源的基础体验。项目使用 Godot 4.7.2 和 GDScript，目标平台是 Windows、macOS、Linux。
+当前工程版本：`0.1.0`（开发中，未正式发布）。P4 原型已按约定范围完成验收，当前推进 P5 垂直切片“废弃装配站”。项目使用 Godot 4.7.2 和 GDScript，目标平台是 Windows、macOS、Linux。
 
 ## 运行
 
@@ -71,12 +71,16 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - [x] P4-S2C-1 高速冲量边界、同帧速度一致性、路线 CCD 与动态弹体生命周期验收（[PR #11](https://github.com/bruceblink/vector-shift/pull/11)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48738454686)）
 - [x] P4-S2C-2A 全部 36 套装配连续通关、装配策略提示与房间结果报告（本地验收）
 - [x] P4-S2C-2A 远端 CI 通过（[PR #12](https://github.com/bruceblink/vector-shift/pull/12)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48742464860)）
-- [ ] PR #12 保留未合并状态，等待用户明确授权
+- [x] PR #12 已合并（[PR #12](https://github.com/bruceblink/vector-shift/pull/12)）
 - [ ] 后续真人试玩、手感和关卡平衡评估
 - [x] P4-S3-A 三平台私有试玩包本地导出、资源/架构校验与 Linux 实际窗口启动（本地验收）
 - [x] P4-S3-B1 暂停与输入隔离、本地试玩 JSON、构建身份追溯与更新后的三平台试玩包（本地验收）
 - [x] P4-S3-B2A Linux 导出包黑盒四房间完整通关、显式报告保存及构建身份校验（本地验收）
 - [x] P4-S3-B2B Windows 与 macOS 本机运行检查（本地验收）
+- [x] P5 废弃装配站首段：收料区与装运区（[实现提交](https://github.com/bruceblink/vector-shift/commit/5efa09a)）
+- [x] 简体中文与英文切换、语言偏好本地保存（[实现提交](https://github.com/bruceblink/vector-shift/commit/e1e7e29)）
+- [ ] P5 完整垂直切片、正式美术与声音、成长、首领及存档
+- [ ] 正式版本发布
 
 P4 已按 Windows 和 macOS 本机运行检查的范围完成本地验收。参见 [开发计划](docs/DEVELOPMENT_PLAN.md#p4-原型验收)。
 
@@ -99,7 +103,7 @@ P4 已按 Windows 和 macOS 本机运行检查的范围完成本地验收。参�
 3. Momentum Relay：至少一次高速实验刚体间接触，激活动量开关，并击败中继守卫。
 4. Combined Trial：地面与悬空守卫、危险区及敌方弹体；利用冲击与向上折轨击败守卫。
 
-四个房间使用原有 Godot 物理系统，不通过脚本强制击杀。标准装备的连续输入回归已验证全部四间；其中第三间的中继刚体实际造成伤害，第四间的付费折轨实际命中悬空目标。36 种装备仍完成参数与初始化回归，但未声称每一种均连续通关。当前图形为原创程序化原型表现，HUD 支持简体中文和英文，目标体验时长及真人手感尚未验证。
+四个房间使用原有 Godot 物理系统，不通过脚本强制击杀。标准装备的连续输入回归已验证全部四间；其中第三间的中继刚体实际造成伤害，第四间的付费折轨实际命中悬空目标。S1 当时仅验收标准装配；后续 S2C-2A 已完成 36 种合法装配的连续通关自动化矩阵。当前图形为原创程序化原型表现，HUD 支持简体中文和英文，目标体验时长及真人手感尚未验证。
 
 ## P4-S2A 操控与视觉反馈
 
@@ -123,7 +127,7 @@ P4 已按 Windows 和 macOS 本机运行检查的范围完成本地验收。参�
 
 环境机关包括既有危险区、新增减速场与动量开关。减速场只对本房间实验刚体每次进入施加一次反向冲量，默认减少 45% 线速度，不改变方向、不补充控制能量。动量开关需要实验刚体进入感应区时满足质量乘速率不低于 180（游戏内部质量单位·px/s），每房间仅激活一次；中继房必须同时完成中继接触、开关激活和敌人清场。
 
-中继房玩家及实验刚体初始高度对齐，等待两秒后仍可完成真实输入中继。实测弹性刚体冲击初速度 560 px/s，首次减速至 308 px/s，壁面水平速度回弹比 0.85；动量开关实测触发值 600。三套代表性装备四房间回归继续通过。敌人主动行为见下节；人工体验时长及三平台构建仍待验收。
+中继房玩家及实验刚体初始高度对齐，等待两秒后仍可完成真实输入中继。实测弹性刚体冲击初速度 560 px/s，首次减速至 308 px/s，壁面水平速度回弹比 0.85；动量开关实测触发值 600。三套代表性装备四房间回归继续通过。敌人主动行为见下节；后续 S3 已完成三平台试玩导出，人工体验时长仍待评估。
 
 ## P4-S2B-2B 主动敌人与折回攻击
 
@@ -175,6 +179,14 @@ Linux X11 黑盒工具 `tools/verify_linux_playtest.py` 从经过 SHA-256 校验
 ## CI 触发规则
 
 纯文档变更（README.md、AGENTS.md、CHANGELOG.md、docs/ 等文档目录以及 Markdown、reStructuredText、AsciiDoc 文件）不触发 GitHub Actions 游戏检查。代码、场景、工程配置、游戏资源、测试与工作流变更仍触发检查；混合提交只要包含上述运行时或工程文件，就必须通过 CI。
+
+## 构建、部署与发布
+
+- [部署手册](docs/DEPLOYMENT.md)：固定工具链、三平台构建、安装、完整性和签名边界。
+- [Release 规范](docs/RELEASE.md)：版本准备、CI、Tag、产物验收和 GitHub Release。
+- [CHANGELOG](CHANGELOG.md)：未发布变更与历史开发记录。
+
+正式发布必须先核验版本准备后的准确主线提交的 CI；历史试玩包不等于正式发行包。纯文档提交仍不自动触发游戏 CI，可针对主线手动执行发布候选检查。
 
 ## IP 与资源
 
