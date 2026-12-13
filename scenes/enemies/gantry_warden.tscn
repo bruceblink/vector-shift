@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/gantry_warden.gd" id="1_warden"]
+
+[sub_resource type="CircleShape2D" id="Circle_core"]
+radius = 46.0
+
+[node name="GantryWarden" type="RigidBody2D" groups=["vector_enemies"]]
+position = Vector2(740, 410)
+freeze = true
+collision_layer = 8
+collision_mask = 7
+script = ExtResource("1_warden")
+enemy_label = "GANTRY WARDEN"
+impact_threshold = 96.0
+impact_scale = 0.125
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Circle_core")

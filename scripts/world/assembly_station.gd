@@ -1,8 +1,9 @@
 class_name AssemblyStation
 extends Node2D
 ## 装配站的工段布局和起重设备外观。机关激活与守卫伤害均由现有物理组件结算。
-const BAYS = ["RECEIVING / POWER FEED", "DISPATCH / FREIGHT LINE"]
+const BAYS = ["RECEIVING / POWER FEED", "DISPATCH / FREIGHT LINE", "GANTRY CONTROL"]
 const SWITCH = preload("res://scenes/world/momentum_switch.tscn")
+const WARDEN = preload("res://scenes/enemies/gantry_warden.tscn")
 const STEEL := Color("3e5059")
 const RUST := Color("996748")
 const LAMP := Color("e8b775")
@@ -27,7 +28,7 @@ static func configure(room: Node2D, index: int) -> void:
 		var receiver := SWITCH.instantiate() as Area2D
 		receiver.position = Vector2(815, 552)
 		room.add_child(receiver)
-	else:
+	elif index == 1:
 		objective.instruction = "Clear the loading rail. Strike the guard with the freight mass."
 		var guard := room.get_node("EnemyA")
 		guard.position = Vector2(745, 575)
@@ -35,6 +36,12 @@ static func configure(room: Node2D, index: int) -> void:
 		guard.max_health = 28.0
 		guard.enemy_label = "DISPATCH GUARD"
 		cargo.label_text = "FREIGHT MASS"
+	else:
+		# 核心只接收回击的能量球，机房不放置普通货物或守卫。
+		room.get_node("EnemyA").free()
+		cargo.free()
+		objective.instruction = "Return the orbs to the core with Impulse or Redirect. Watch for a second orb at half health."
+		room.add_child(WARDEN.instantiate())
 	var gantry := AssemblyStation.new()
 	room.add_child(gantry)
 	room.move_child(gantry, 0)

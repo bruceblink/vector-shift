@@ -55,12 +55,13 @@ func _open_upgrade_menu(game: Node, base: Dictionary) -> bool:
 		return false
 	return _check(game.upgrade_menu.buttons.size() == 3 and game.completed_rooms == 1, "通电后应提供三个强化选项")
 
-# 装配站有两个工段，每次进入和重试都应从当前容量满能量开始。
+# 装配站有三个工段，每次进入和重试都应从当前容量满能量开始。
 func _room_matches_station(game: Node, index: int, expected: Dictionary) -> bool:
 	if not is_instance_valid(game.active_room) or game.room_index != index or game.return_button != null:
 		return false
 	var vector: Node = game.active_room.get_node("VectorSystem")
-	return game.active_room.get_node("CombatRoom").room_total == 2 and vector.get_driver_stats() == expected and is_equal_approx(vector.control_energy, expected.max_energy)
+	var objective: Node = game.active_room.get_node("CombatRoom")
+	return objective.room_number == index + 1 and objective.room_total == 3 and game.completed_rooms == index and vector.get_driver_stats() == expected and is_equal_approx(vector.control_energy, expected.max_energy)
 
 # 选择时不计入物理耗时，连续两次点击才放弃本轮。
 func _abandon_upgrade_menu(game: Node, selection: Array[int]) -> bool:
@@ -109,8 +110,9 @@ func _abandon_dispatch(game: Node, selection: Array[int]) -> bool:
 		return false
 	return _check(game.completed_rooms == 0 and game.retry_count == 0, "放弃应清除工段进度和重试次数")
 
-# 通过货物碰撞清场，确认装配站不会生成实验室报告。
+# 通过货物碰撞清场，再用真实折轨击败起重机守卫。
 func _finish_dispatch(game: Node, base: Dictionary) -> bool:
+	var dispatch_stats: Dictionary = game.active_room.get_node("VectorSystem").get_driver_stats()
 	var freight := game.active_room.get_node("MassA") as RigidBody2D
 	_click(freight.position)
 	await _frames(3)
@@ -120,6 +122,183 @@ func _finish_dispatch(game: Node, base: Dictionary) -> bool:
 		return false
 	_click(game.return_button.get_global_rect().get_center())
 	await _ui_frames(4)
-	if not _check(game.menu != null and game.menu._run_note.text.contains("STATION ONLINE"), "通关后应返回装配菜单"):
+	if not await _check_warden_room(game, 2, dispatch_stats):
+		return false
+	if not await _damage_warden_and_retry(game, dispatch_stats):
+		return false
+	if not await _defeat_warden(game):
+		return false
+	var final_room: Node = game.active_room
+	var player: Node = final_room.get_node("Player")
+	if not _check(final_room.get_node("CombatRoom").room_is_cleared and game.completed_rooms == 3 and game.return_button != null and not player.is_disabled and get_nodes_in_group("guard_projectiles").is_empty(), "核心被真实回击击败后应存活、清理余弹并完成第三工段"):
+		return false
+	_click(game.return_button.get_global_rect().get_center())
+	await _ui_frames(4)
+	if not _check(not is_instance_valid(final_room) and game.active_room == null and game.menu != null and game.menu._run_note.text.contains("STATION ONLINE") and get_nodes_in_group("guard_projectiles").is_empty(), "第三工段完成后应清理房间并返回装配菜单"):
 		return false
 	return _check(game.menu.preview_stats == base and game.menu.get_playtest_report().is_empty() and not game.menu.report_button.visible, "通关应恢复原装配并隐藏实验室报告")
+
+# 首领房固定在桁架上，并沿用装运区已经应用的强化快照。
+func _check_warden_room(game: Node, index: int, expected: Dictionary) -> bool:
+	if not _check(_room_matches_station(game, index, expected), "清场装运区后必须进入第三工段并保留强化"):
+		return false
+	var room: Node = game.active_room
+	var warden := room.get_node_or_null("GantryWarden") as RigidBody2D
+	if not _check(warden != null and warden.get_parent() == room and warden.freeze and warden.position.is_equal_approx(Vector2(740, 410)) and warden.max_health == 40.0 and is_equal_approx(warden.health, warden.max_health), "第三工段应放置满血固定首领"):
+		return false
+	return _check(get_nodes_in_group("guard_projectiles").is_empty(), "首领房间不得保留旧弹体")
+
+# 先打掉一层，再验证第二阶段连发预警可暂停，最后确认重试不丢进度。
+func _damage_warden_and_retry(game: Node, expected: Dictionary) -> bool:
+	var room: Node = game.active_room
+	var warden: RigidBody2D = room.get_node("GantryWarden")
+	var impacts := _observe_warden_impacts(room, warden)
+	for i in range(30):
+		if warden.attack_state == warden.AttackState.WINDUP:
+			break
+		await physics_frame
+	if not _check(warden.attack_state == warden.AttackState.WINDUP, "首领必须先发出瞄准预警"):
+		return false
+	_key(KEY_P)
+	await _ui_frames()
+	var warning: float = warden.attack_remaining
+	await _frames(70)
+	if not _check(paused and is_equal_approx(warden.attack_remaining, warning) and warden.attacks_launched == 0, "暂停必须冻结首领预警和发射计数"):
+		return false
+	_key(KEY_P)
+	await _ui_frames()
+	if not await _wait_warden_launch(warden, 1):
+		return false
+	var orb := await _find_warden_orb(room.get_node("Player"))
+	if not _check(orb != null and is_equal_approx(orb.mass, 0.4) and is_equal_approx(orb.linear_velocity.length(), 260.0), "首领必须发射质量 0.4、初速 260 的能量球"):
+		return false
+	if not await _return_warden_orb(game, warden, impacts):
+		return false
+	for i in range(300):
+		if warden.attacks_launched == 2 and warden.attack_state == warden.AttackState.WINDUP:
+			break
+		await physics_frame
+	if not _check(impacts.size() == 1 and is_equal_approx(float(impacts[0].damage), 20.0) and warden.attacks_launched == 2 and warden.attack_state == warden.AttackState.WINDUP, "首领受一次真实 20 点伤害后必须进入半血双发预警"):
+		return false
+	return await _pause_double_shot_and_retry(game, warden, expected)
+
+# 在追发预警中暂停并核对冻结，再重试并检查前两房进度、强化和首领状态。
+func _pause_double_shot_and_retry(game: Node, warden: RigidBody2D, expected: Dictionary) -> bool:
+	var warning: float = warden.attack_remaining
+	var shots_before: int = get_nodes_in_group("guard_projectiles").size()
+	_key(KEY_P)
+	await _ui_frames()
+	await _frames(70)
+	if not _check(paused and is_equal_approx(warden.attack_remaining, warning) and warden.attacks_launched == 2 and get_nodes_in_group("guard_projectiles").size() == shots_before, "第二阶段追发预警暂停后不得推进或生成弹体"):
+		return false
+	_key(KEY_P)
+	await _ui_frames()
+	if not await _wait_warden_launch(warden, 3):
+		return false
+	if not _check(get_nodes_in_group("guard_projectiles").size() == 2, "第二阶段必须实际发出第二枚弹体"):
+		return false
+	var old_room: Node = game.active_room
+	var old_warden := warden
+	for i in range(2):
+		_click(game.retry_button.get_global_rect().get_center())
+		await _ui_frames(4)
+	await _ui_frames(4)
+	if not _check(not is_instance_valid(old_room) and game.retry_count == 2 and game.completed_rooms == 2 and game.room_index == 2 and _room_matches_station(game, 2, expected), "首领受损后重试必须保留前两房、重试记录和强化"):
+		return false
+	var fresh := game.active_room.get_node("GantryWarden") as RigidBody2D
+	return _check(not is_instance_valid(old_warden) and fresh.health == fresh.max_health and fresh.attacks_launched == 0 and get_nodes_in_group("guard_projectiles").is_empty(), "重试必须重置首领并清除上一房弹体")
+
+# 返回原路上的弹体，核对实际折轨扣费和 Combat System 碰撞事件。
+func _return_warden_orb(game: Node, warden: RigidBody2D, impacts: Array[Dictionary]) -> bool:
+	var player: CharacterBody2D = game.active_room.get_node("Player")
+	var orb := await _find_warden_orb(player)
+	if not _check(orb != null and player.global_position.distance_to(orb.global_position) >= 200.0 and player.global_position.distance_to(orb.global_position) <= 290.0, "玩家原地应能在 200 到 290 像素距离锁定飞来的能量球"):
+		return false
+	var vector: Node = game.active_room.get_node("VectorSystem")
+	var quote: Dictionary = vector.quote_redirect(orb, warden.global_position)
+	if not _check(quote.reason == "READY" and float(quote.cost) > 0.0, "首领能量球必须有可支付的折轨报价"):
+		return false
+	var energy_before: float = vector.control_energy
+	var orb_id: int = orb.get_instance_id()
+	var previous_impacts := impacts.size()
+	_mouse(MOUSE_BUTTON_RIGHT, true, orb.global_position)
+	await _frames(2)
+	if not _check(vector.lock_active and vector.locked_target == orb, "右键按住两帧必须锁定真实能量球"):
+		return false
+	_mouse(MOUSE_BUTTON_RIGHT, false, warden.global_position)
+	await _frames(2)
+	if not _check(vector.feedback == "REDIRECT APPLIED" and orb.player_controlled and is_equal_approx(energy_before - vector.control_energy, float(quote.cost)), "右键释放必须付费折返真实能量球"):
+		return false
+	for i in range(120):
+		if impacts.size() > previous_impacts:
+			break
+		await physics_frame
+	if not _check(impacts.size() == previous_impacts + 1, "折返的能量球必须真实命中首领"):
+		return false
+	var hit: Dictionary = impacts.back()
+	return _check(int(hit.source_id) == orb_id and is_equal_approx(float(hit.damage), 20.0), "Combat System 必须记录该能量球造成的一层 20 点伤害")
+
+# 只记录 Combat System 的真实首领碰撞，避免命中后再读取可能失效的首领。
+func _observe_warden_impacts(room: Node, warden: RigidBody2D) -> Array[Dictionary]:
+	var impacts: Array[Dictionary] = []
+	room.get_node("CombatSystem").enemy_impact.connect(func(source, enemy, damage):
+		if enemy == warden:
+			impacts.append({"source_id": source.get_instance_id(), "damage": damage})
+	)
+	return impacts
+
+# 等待实际弹体进入玩家可操作距离，不改写其位置或速度。
+func _find_warden_orb(player: CharacterBody2D) -> RigidBody2D:
+	for i in range(180):
+		for node in get_nodes_in_group("guard_projectiles"):
+			var orb := node as RigidBody2D
+			var distance := player.global_position.distance_to(orb.global_position)
+			if distance >= 200.0 and distance <= 290.0:
+				return orb
+		await physics_frame
+	return null
+
+# 等待首领的真实发射计数推进到指定数量。
+func _wait_warden_launch(warden: RigidBody2D, count: int) -> bool:
+	for i in range(360):
+		if warden.attacks_launched >= count:
+			return true
+		await physics_frame
+	return _check(false, "首领未在时限内发射预期能量球")
+
+# 重试后的首领通过两次真实折轨受击，第二次命中应回收同房余弹。
+func _defeat_warden(game: Node) -> bool:
+	var warden: RigidBody2D = game.active_room.get_node("GantryWarden")
+	var impacts := _observe_warden_impacts(game.active_room, warden)
+	if not await _wait_warden_launch(warden, 1):
+		return false
+	if not await _return_warden_orb(game, warden, impacts):
+		return false
+	if not await _wait_warden_launch(warden, 2):
+		return false
+	if not await _impulse_returning_warden_orb(game, impacts):
+		return false
+	await _frames(3)
+	return _check(not is_instance_valid(warden) and impacts.size() == 2 and is_equal_approx(float(impacts[1].damage), 20.0), "第二次真实碰撞应由左键冲击送回的能量球击败核心")
+
+# 左键冲击后，以真实命中事件确认能量球击败核心。
+func _impulse_returning_warden_orb(game: Node, impacts: Array[Dictionary]) -> bool:
+	var player: CharacterBody2D = game.active_room.get_node("Player")
+	var orb := await _find_warden_orb(player)
+	if not _check(orb != null and player.global_position.distance_to(orb.global_position) >= 200.0 and player.global_position.distance_to(orb.global_position) <= 290.0, "第二阶段能量球应进入原地玩家的冲击距离"):
+		return false
+	var vector: Node = game.active_room.get_node("VectorSystem")
+	var orb_id: int = orb.get_instance_id()
+	var previous_impacts := impacts.size()
+	_click(orb.global_position)
+	await _frames(2)
+	if not _check(vector.feedback == "IMPULSE APPLIED", "左键输入必须真实冲击能量球"):
+		return false
+	for i in range(90):
+		if impacts.size() > previous_impacts:
+			break
+		await physics_frame
+	if not _check(impacts.size() == previous_impacts + 1, "冲击弹体必须真实命中首领"):
+		return false
+	var hit: Dictionary = impacts.back()
+	return _check(int(hit.source_id) == orb_id and is_equal_approx(float(hit.damage), 20.0), "冲击弹体必须造成最后一层 20 点伤害")

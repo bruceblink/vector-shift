@@ -144,6 +144,24 @@ msgstr "收料区 / 接通电源"
 msgid "DISPATCH / FREIGHT LINE"
 msgstr "装运区 / 货运线"
 
+msgid "ENTER GANTRY  >"
+msgstr "进入龙门机房  >"
+
+msgid "GANTRY CONTROL"
+msgstr "龙门机房"
+
+msgid "GANTRY WARDEN"
+msgstr "龙门守卫长"
+
+msgid "SINGLE PULSE"
+msgstr "单发脉冲"
+
+msgid "DOUBLE PULSE"
+msgstr "双发脉冲"
+
+msgid "Return the orbs to the core with Impulse or Redirect. Watch for a second orb at half health."
+msgstr "用冲击或折轨将能量球送回核心。核心耐久减半后，小心第二颗球。"
+
 msgid "Impulse the counterweight through the momentum switch."
 msgstr "冲击配重，让它穿过动量开关。"
 
@@ -201,11 +219,11 @@ msgstr "选择驱动器强化"
 msgid "Choose one to enter Dispatch. Your upgrade lasts through retries until this run ends."
 msgstr "选择一项强化后进入装运区。重试时保留强化，本轮结束后清除。"
 
-msgid "Push freight faster"
-msgstr "让货物获得更高的速度"
+msgid "Launch freight and orbs faster"
+msgstr "让货物和能量球获得更高的速度"
 
-msgid "Reach distant freight"
-msgstr "从更远处操控货物"
+msgid "Catch incoming orbs earlier"
+msgstr "更早锁定飞来的能量球"
 
 msgid "Store more energy for redirects"
 msgstr "储存更多能量用于折轨"
@@ -480,8 +498,8 @@ msgstr "开关动量 %.0f"
 msgid "TRIAL COMPLETE  /  %d of 4  |  %.1f s  |  Retries %d"
 msgstr "试验完成  %d / 4  ·  %.1f 秒  ·  重试 %d 次"
 
-msgid "STATION ONLINE  /  Freight line restored."
-msgstr "装配站已通电，货运线已恢复。"
+msgid "STATION ONLINE  /  Gantry Warden disabled."
+msgstr "龙门守卫长已停机，装配站恢复运行。"
 
 msgid "TRIAL ABANDONED  /  Start a new trial."
 msgstr "已放弃本轮，可重新开始。"

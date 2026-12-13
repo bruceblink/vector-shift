@@ -270,7 +270,7 @@ func set_abandoned_message() -> void:
 
 # 装配站独立结算，不生成实验室四房间报告。
 func set_station_complete() -> void:
-	_run_note.text = "STATION ONLINE  /  Freight line restored."
+	_run_note.text = "STATION ONLINE  /  Gantry Warden disabled."
 	_run_note.add_theme_color_override("font_color", ACCENT)
 
 

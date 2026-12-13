@@ -215,6 +215,8 @@ func _show_return() -> void:
 	return_button.text = "FINISH / LOADOUT" if final_room else "NEXT ROOM  >"
 	if _station_run and room_index == 0:
 		return_button.text = "CHOOSE UPGRADE  >"
+	elif _station_run and room_index == 1:
+		return_button.text = "ENTER GANTRY  >"
 	return_button.position = Vector2(970, 642)
 	return_button.size = Vector2(238, 44)
 	return_button.pressed.connect(_request_return)
