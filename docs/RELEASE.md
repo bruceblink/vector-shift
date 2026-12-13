@@ -14,7 +14,7 @@ project.godot 是版本来源。README 的当前工程版本、Windows 文件/�
 
 ## G2 主线候选 CI（创建 Tag 前）
 
-合并后获取 main 的完整 SHA；确认工作树干净、候选版本一致、没有并行发布者或同名 Tag/Release。运行 Project checks 工作流的 workflow_dispatch，选择 main、release_candidate=true。即使版本准备只修改文档，也必须执行此显式检查。确认实际运行的 head_sha 等于候选 SHA、head_branch 为 main、事件为 workflow_dispatch、工作流及所有要求的步骤成功。记录 run URL、SHA、版本和发布范围。历史运行、PR 合并前 SHA、取消、跳过或未完成均不能放行。
+合并后获取 main 的完整 SHA；确认工作树干净、候选版本一致、没有并行发布者或同名 Tag/Release。运行 Project checks 工作流的 workflow_dispatch，选择 main、release_candidate=true。所有手动运行均执行 tools/run_ci.sh full，包含原实时模式和中英文完整报告回归；日常 quick CI 不替代此门禁。即使版本准备只修改文档，也必须执行此显式检查。确认实际运行的 head_sha 等于候选 SHA、head_branch 为 main、事件为 workflow_dispatch、工作流及所有要求的步骤成功。记录 run URL、SHA、版本和发布范围。历史运行、PR 合并前 SHA、取消、跳过或未完成均不能放行。
 
 使用已授权的 GitHub UI 或 CLI 可执行：
 ```bash
@@ -22,7 +22,7 @@ gh workflow run ci.yml --ref main -f release_candidate=true
 gh run list --workflow ci.yml --branch main --event workflow_dispatch
 gh run view RUN_ID --json headSha,headBranch,event,status,conclusion,jobs,url
 ```
-检查实际运行输入和 Check frozen release candidate 步骤成功；不能只看命令退出码。
+检查实际运行输入、Check frozen release candidate 步骤成功及 Run project regression suite 的 CI SUITE profile=full 记录，确认 full_only_skipped=0；不能只看命令退出码。
 
 ## G3 正式 Tag（需明确发布授权）
 

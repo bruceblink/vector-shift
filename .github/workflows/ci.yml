@@ -12,14 +12,15 @@ on:
     paths:
       - 'project.godot'
       - 'export_presets.cfg'
-      - 'tools/**'
       - 'scripts/**'
       - 'scenes/**'
       - 'resources/**'
       - 'assets/**'
       - 'tests/**'
-      - '.github/workflows/**'
-      # 排除文档，负向规则必须放在正向规则之后。
+      - 'tools/**/*.py'
+      - 'tools/**/*.sh'
+      - '.github/workflows/ci.yml'
+      # 负向规则在正向规则之后。纯文档、非执行工具说明及无关 workflow 不触发。
       - '!**/*.md'
       - '!**/*.mdx'
       - '!**/*.rst'
@@ -28,17 +29,20 @@ on:
       - '!**/docs/**'
       - '!**/documentation/**'
   pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'project.godot'
       - 'export_presets.cfg'
-      - 'tools/**'
       - 'scripts/**'
       - 'scenes/**'
       - 'resources/**'
       - 'assets/**'
       - 'tests/**'
-      - '.github/workflows/**'
-      # 排除文档，负向规则必须放在正向规则之后。
+      - 'tools/**/*.py'
+      - 'tools/**/*.sh'
+      - '.github/workflows/ci.yml'
+      # 负向规则在正向规则之后。纯文档、非执行工具说明及无关 workflow 不触发。
       - '!**/*.md'
       - '!**/*.mdx'
       - '!**/*.rst'
@@ -47,10 +51,20 @@ on:
       - '!**/docs/**'
       - '!**/documentation/**'
 
+# 同一 PR 或主线仅保留最新开发检查；手动完整检查独立，不被后续推送取消。
+concurrency:
+  group: project-checks-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+permissions:
+  contents: read
+
 jobs:
   godot-project-check:
     name: Godot project check
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     container: barichello/godot-ci:4.7.2
     steps:
       - uses: actions/checkout@v4
@@ -62,65 +76,7 @@ jobs:
           test "$GITHUB_REF" = refs/heads/main
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           bash tools/check_release_version.sh --release
-      - name: Import and parse project
-        run: godot --headless --path . --editor --quit
-      - name: Headless startup
-        run: timeout 10s godot --headless --path . --quit-after 3
-      - name: P0 smoke test
-        run: godot --headless --path . --script res://tests/project_smoke.gd
-      - name: P1 vector system smoke test
-        run: godot --headless --path . --script res://tests/vector_system_smoke.gd
-      - name: P2 combat system smoke test
-        run: godot --headless --path . --script res://tests/combat_system_smoke.gd
-      - name: P2 chain collision smoke test
-        run: godot --headless --path . --script res://tests/chain_collision_smoke.gd
-      - name: P2 player health smoke test
-        run: godot --headless --path . --script res://tests/player_health_smoke.gd
-      - name: P2 hazard zone smoke test
-        run: godot --headless --path . --script res://tests/hazard_zone_smoke.gd
-      - name: P2 projectile smoke test
-        run: godot --headless --path . --script res://tests/projectile_smoke.gd
-      - name: P2 combat room smoke test
-        run: godot --headless --path . --script res://tests/combat_room_smoke.gd
-      - name: P2 real impact and transmission test
-        run: timeout 30s godot --headless --path . --script res://tests/impact_physics_smoke.gd
-      - name: P2 default room normal-input clear test
-        run: timeout 30s godot --headless --path . --script res://tests/combat_room_input_smoke.gd
-      - name: P3 equipment loadout validation
-        run: timeout 30s godot --headless --path . --script res://tests/equipment_loadout_smoke.gd
-      - name: P3 equipped vector normal-input test
-        run: timeout 30s godot --headless --path . --script res://tests/equipment_input_smoke.gd
-      - name: P3 reaction and finite energy recovery test
-        run: timeout 60s godot --headless --path . --script res://tests/energy_recovery_smoke.gd
-      - name: P3 complete equipment catalog validation
-        run: timeout 30s godot --headless --path . --script res://tests/equipment_catalog_smoke.gd
-      - name: P3 mass coupler input test
-        run: timeout 30s godot --headless --path . --script res://tests/mass_coupler_smoke.gd
-      - name: P4 four-room normal-input route and lifecycle test
-        run: timeout 60s godot --headless --path . --script res://tests/loadout_menu_smoke.gd
-      - name: P4 vector feedback and lifecycle test
-        run: timeout 45s godot --headless --path . --script res://tests/vector_feedback_smoke.gd
-      - name: P4 representative loadouts and room retry test
-        run: timeout 90s godot --headless --path . --script res://tests/representative_trial_smoke.gd
-      - name: P4 physical objects and environment interactions
-        run: timeout 60s godot --headless --path . --script res://tests/physical_interactions_smoke.gd
-      - name: P4 active enemy behavior and projectile reflection
-        run: timeout 90s godot --headless --path . --script res://tests/active_enemy_smoke.gd
-      - name: P4 high-speed physics stability
-        run: timeout 80s godot --headless --path . --script res://tests/physics_stability_smoke.gd
-      - name: P4 full loadout matrix and trial report
-        run: timeout 180s godot --headless --fixed-fps 60 --path . --script res://tests/full_loadout_matrix_smoke.gd
-      - name: P4 pause and local playtest report
-        run: timeout 100s godot --headless --path . --script res://tests/playtest_session_smoke.gd
-      - name: P5 local station progress storage
-        run: timeout 30s godot --headless --path . --script res://tests/station_progress_smoke.gd
-      - name: P5 station progression and module unlocks
-        run: timeout 30s godot --headless --fixed-fps 60 --path . --script res://tests/station_unlocks_smoke.gd
-      - name: P5 assembly station route
-        run: timeout 45s godot --headless --fixed-fps 60 --path . --script res://tests/assembly_station_smoke.gd
-      - name: P5 station relay branch and reward paths
-        run: timeout 90s godot --headless --fixed-fps 60 --path . --script res://tests/station_branch_smoke.gd
-      - name: P5 seeded random reward pool and complete builds
-        run: timeout 90s godot --headless --fixed-fps 60 --path . --script res://tests/station_reward_pool_smoke.gd
-      - name: Simplified Chinese trial and report
-        run: timeout 100s godot --headless --language zh_CN --path . --script res://tests/playtest_session_smoke.gd
+      - name: Run project regression suite
+        env:
+          CI_PROFILE: ${{ github.event_name == 'workflow_dispatch' && 'full' || 'quick' }}
+        run: bash tools/run_ci.sh "$CI_PROFILE"

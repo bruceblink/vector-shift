@@ -196,7 +196,9 @@ Linux X11 黑盒工具 `tools/verify_linux_playtest.py` 从经过 SHA-256 校验
 
 ## CI 触发规则
 
-纯文档变更（README.md、AGENTS.md、CHANGELOG.md、docs/ 等文档目录以及 Markdown、reStructuredText、AsciiDoc 文件）不触发 GitHub Actions 游戏检查。代码、场景、工程配置、游戏资源、测试与工作流变更仍触发检查；混合提交只要包含上述运行时或工程文件，就必须通过 CI。
+日常自动检查仅针对 main 推送及目标为 main 的非草稿 PR（打开、更新、重新打开或转为待审查）。工程配置、运行时代码、场景、游戏资源、测试、tools/ 下 Python/Shell 脚本及 .github/workflows/ci.yml 变更触发检查；纯文档及其他无关工作流不触发。新增工具语言或配置依赖时同步更新路径白名单。混合提交仍触发检查。过时的同分支开发检查自动取消，手动检查互相隔离。
+
+日常 CI 使用 `bash tools/run_ci.sh quick`，确定性物理测试以固定 60 FPS 运行，保留所有独立游戏测试脚本和中文版暂停及报告回归。手动运行 `bash tools/run_ci.sh full` 恢复原有实时测试及两种语言的完整报告流程。正式发布必须通过针对准确主线提交的手动 full 工作流和冻结版本检查；quick 不替代 full。
 
 ## 构建、部署与发布
 

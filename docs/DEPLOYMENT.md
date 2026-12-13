@@ -1,5 +1,9 @@
 # Vector Shift 部署手册
 
+## CI 验收入口
+
+日常检查：`bash tools/run_ci.sh quick`。手动完整检查：`bash tools/run_ci.sh full`。可通过 GODOT_BIN 指定已安装的 Godot 4.7.2 官方二进制。两者均执行工程导入、无头启动、独立测试数据目录与有界超时；检测非零退出和实际脚本错误。发布候选仍执行完整模式及冻结版本检查，不能使用快速模式替代。Python 工具测试仍需在本地执行。
+
 ## 构建范围
 
 当前工程版本由 project.godot 的 config/version 确定。Windows x86-64、macOS Universal（Intel 与 Apple Silicon）、Linux x86-64 为目标平台。当前没有服务端、容器镜像或镜像仓库部署需求；镜像验收记为不适用。Godot CI 容器不是游戏发行产物。
