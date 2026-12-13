@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/rebound_rail.gd" id="1_rail"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_rail"]
+size = Vector2(20, 116)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_rail"]
+friction = 0.0
+bounce = 0.0
+
+[node name="ReboundRail" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+physics_material_override = SubResource("PhysicsMaterial_rail")
+script = ExtResource("1_rail")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape_rail")

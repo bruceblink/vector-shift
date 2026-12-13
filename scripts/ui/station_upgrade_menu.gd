@@ -72,10 +72,12 @@ func _add_route_selector() -> void:
 	route_selector.size = Vector2(520, 42)
 	route_selector.add_item(Station.freight_route_label(freight_encounter), Station.DispatchRoute.FREIGHT)
 	route_selector.add_item("Relay service bay / Momentum transfer", Station.DispatchRoute.RELAY)
+	route_selector.add_item("Elastic return bay / Rebound", Station.DispatchRoute.REBOUND)
 	route_selector.select(0)
 	add_child(route_selector)
 	route_selector.get_popup().set_item_tooltip(0, tr(Station.freight_instruction(freight_encounter)))
 	route_selector.get_popup().set_item_tooltip(1, tr("Transfer momentum, activate the switch and defeat the guard."))
+	route_selector.get_popup().set_item_tooltip(2, tr("Bounce the puck off the rail, activate the return switch and defeat the guard."))
 
 # 默认不启用契约，明确展示代价和奖励；只在首项奖励前允许选择。
 func _add_contract_selector() -> void:

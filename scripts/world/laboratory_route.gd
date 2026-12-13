@@ -25,6 +25,10 @@ static func create(index: int, driver: Driver, station: bool = false, branch: in
 		layout = Station.freight_layout(layout_seed, encounter)
 		if layout.is_empty():
 			return null
+	elif station and index == 1 and branch == Station.DispatchRoute.REBOUND:
+		layout = Station.ReboundLayout.generate(layout_seed)
+		if layout.is_empty():
+			return null
 	var lab := ROOM.instantiate() as Node2D
 	lab.get_node("VectorSystem").driver_config = driver.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as Driver
 	var objective := lab.get_node("CombatRoom")

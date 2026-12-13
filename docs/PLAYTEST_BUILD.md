@@ -248,3 +248,22 @@ LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
 ```
 
 证据位于 .export/station-risk-checks/。本轮不等同于全部风险组合的渲染验收、真人难度平衡或 Windows/macOS 真机运行。
+
+
+## P5 弹性回流舱与实体反弹机关验收
+
+新增第二工段第三分支：弹性回流舱。玩家向右冲击弹性刚体，Godot 实体碰撞材质产生反弹。反弹板在下一次输入前确认真实反向速度；回流开关仅接受同一已反弹刚体的有效左向进入及足够线动量，且须击败守卫才可推进。独立种子序列生成有界布局，重试重建房间并恢复机关初始状态。普通及超载契约奖励、存档、旧路线与实验室规则保持兼容。
+
+专项通过 512 个种子几何检查（75 个不同布局）、36 套装配实际反弹清场（轮换首项强化）、真实节点布局检查、未经反弹直接接触开关并击杀守卫的拒绝测试、两条完整首领路线（普通与契约成功）、重试及放弃、存档与实验室隔离。首次负向测试因守卫阻挡普通移动而失败，改用正常跳跃后复跑通过。实际 Linux OpenGL 窗口代表性生成布局路线及中英文第三路线选择器通过。Quick 33/33、Python 工具测试 33/33；新增专项约 3 秒，Quick 主体 127 秒。未增加 CI 工作流步骤和触发范围。
+
+复跑：
+
+```sh
+godot --headless --fixed-fps 60 --path . --script res://tests/station_rebound_smoke.gd
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
+  godot --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy \
+  --resolution 1280x720 --fixed-fps 60 --path . \
+  --script res://tests/station_rebound_smoke.gd -- --rendered
+```
+
+证据保留于 .export/station-rebound-checks/。样本通过不等同于全种子、全强化组合的图形后端验证、真人平衡及目标平台真机验收。

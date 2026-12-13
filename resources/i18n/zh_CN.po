@@ -656,3 +656,21 @@ msgstr "契约生效"
 
 msgid "CONTRACT FAILED"
 msgstr "契约失败"
+
+msgid "ELASTIC RETURN BAY"
+msgstr "弹性回流舱"
+
+msgid "Elastic return bay / Rebound"
+msgstr "弹性回流舱 / 反弹"
+
+msgid "REBOUND RAIL"
+msgstr "反弹板"
+
+msgid "RETURN SWITCH"
+msgstr "回流开关"
+
+msgid "RETURN GUARD"
+msgstr "回流守卫"
+
+msgid "Bounce the puck off the rail, activate the return switch and defeat the guard."
+msgstr "将弹性刚体击向反弹板，激活回流开关并击败守卫。"

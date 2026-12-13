@@ -1,10 +1,14 @@
 class_name AssemblyStation
 extends Node2D
 ## 装配站的工段布局和起重设备外观。机关激活与守卫伤害均由现有物理组件结算。
-enum DispatchRoute { FREIGHT, RELAY }
+enum DispatchRoute { FREIGHT, RELAY, REBOUND }
 enum FreightEncounter { STANDARD, BRAKE_FIELD, MIXED_PATROL, MIXED_BRAKE }
 const BAYS = ["RECEIVING / POWER FEED", "DISPATCH / FREIGHT LINE", "GANTRY CONTROL"]
 const RELAY_BAY := "RELAY SERVICE BAY"
+const REBOUND_BAY := "ELASTIC RETURN BAY"
+const ReboundLayout = preload("res://scripts/world/rebound_layout.gd")
+const REBOUND_RAIL = preload("res://scenes/world/rebound_rail.tscn")
+const ELASTIC_PUCK = preload("res://scenes/physics/elastic_puck.tscn")
 const BRAKE_BAY := "DISPATCH / BRAKE FIELD"
 const PATROL_BAY := "DISPATCH / MIXED PATROL"
 const PATROL_BRAKE_BAY := "DISPATCH / MIXED PATROL + BRAKE"
@@ -19,7 +23,7 @@ const LAMP := Color("e8b775")
 var relay_bay := false
 
 static func is_valid_dispatch_route(branch: int) -> bool:
-	return branch in [DispatchRoute.FREIGHT, DispatchRoute.RELAY]
+	return branch in [DispatchRoute.FREIGHT, DispatchRoute.RELAY, DispatchRoute.REBOUND]
 
 static func is_valid_encounter(encounter: int) -> bool:
 	return encounter in [FreightEncounter.STANDARD, FreightEncounter.BRAKE_FIELD, FreightEncounter.MIXED_PATROL, FreightEncounter.MIXED_BRAKE]
@@ -82,6 +86,8 @@ static func configure(room: Node2D, index: int, branch: int, encounter: int, lay
 		room.add_child(receiver)
 	elif use_relay:
 		_configure_relay_bay(room)
+	elif index == 1 and branch == DispatchRoute.REBOUND:
+		_configure_rebound_bay(room, layout)
 	elif index == 1:
 		objective.instruction = freight_instruction(encounter)
 		# 只应用经过生成门禁的坐标；布局快照用于复验，不参与战斗结算。
@@ -143,6 +149,31 @@ static func _configure_relay_bay(room: Node2D) -> void:
 		body.linear_damp = 0.0
 	var receiver := SWITCH.instantiate() as Area2D
 	receiver.position = Vector2(565, 575)
+	room.add_child(receiver)
+
+# 回流舱利用已有弹性刚体和真实静态碰撞，开关须等待同一刚体反弹后通过。
+static func _configure_rebound_bay(room: Node2D, layout: Dictionary) -> void:
+	var objective := room.get_node("CombatRoom")
+	objective.room_name = REBOUND_BAY
+	objective.require_momentum_switch = true
+	objective.instruction = "Bounce the puck off the rail, activate the return switch and defeat the guard."
+	room.set_meta("rebound_layout", layout.duplicate())
+	room.get_node("Player").position = Vector2(ReboundLayout.PLAYER_X, ReboundLayout.GROUND_Y)
+	room.get_node("MassA").free()
+	var puck := ELASTIC_PUCK.instantiate() as RigidBody2D
+	puck.position = Vector2(layout.puck_x, ReboundLayout.GROUND_Y)
+	room.add_child(puck)
+	var rail := REBOUND_RAIL.instantiate() as StaticBody2D
+	rail.position = Vector2(layout.rail_x, 542)
+	room.add_child(rail)
+	var guard := room.get_node("EnemyA") as RigidBody2D
+	guard.position = Vector2(layout.guard_x, ReboundLayout.GROUND_Y)
+	guard.gravity_scale = 0.0
+	guard.max_health = 24.0
+	guard.enemy_label = "RETURN GUARD"
+	var receiver := SWITCH.instantiate() as Area2D
+	receiver.position = Vector2(layout.switch_x, 552)
+	receiver.require_rebound = true
 	room.add_child(receiver)
 
 func _ready() -> void:

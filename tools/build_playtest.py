@@ -54,7 +54,8 @@ A/D Move | Space Jump | Shift Evade
 LMB Impulse | Hold RMB, aim, release Redirect
 P Pause/resume | Esc Cancel lock, otherwise pause/resume
 Enter Abandoned Assembly Station to restore power, choose a route and an upgrade,
-clear the freight line or relay service bay, choose a different offered upgrade,
+clear the freight line, relay service bay or elastic return bay,
+choose a different offered upgrade,
 and defeat the Gantry Warden. Four upgrades form a seeded random pool;
 the first offer has three choices and the second normally has two choices
 excluding the upgrade already taken. Optional Overload contract starts the
@@ -66,6 +67,9 @@ mixed patrol, or mixed patrol with a brake field. Re-accelerate slowed cargo
 and redirect air guard shots when present. Clear every guard to advance.
 Seeds 0 through 3 preserve the original layouts; other seeds generate
 bounded freight positions. Room retries reproduce the same layout.
+In Elastic return bay, launch the puck right against the solid rail.
+A verified physical rebound, leftward switch entry and guard defeat are
+required to clear the bay; a direct hit alone does not open the switch.
 Confirmed station clears save local progress and unlock more modules.
 The laboratory always permits every module.
 For the laboratory trial, complete its four rooms, then open View trial report.
