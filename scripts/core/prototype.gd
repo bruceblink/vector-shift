@@ -40,6 +40,7 @@ var _run_driver: Driver
 var _transition_pending := false
 var _station_run := false
 var _upgrade := Driver.Upgrade.NONE
+var _followup_upgrade := Driver.Upgrade.NONE
 # 默认写入玩家本机数据目录；隔离测试在实例加入场景前指定独立文件。
 var station_progress_path := Progress.PATH
 
@@ -66,6 +67,7 @@ func _on_pause_changed(paused: bool) -> void:
 
 func _show_menu() -> void:
 	_upgrade = Driver.Upgrade.NONE
+	_followup_upgrade = Driver.Upgrade.NONE
 	menu = MENU_SCENE.instantiate() as Menu
 	menu.initial_indices.assign(_selection)
 	menu.start_requested.connect(_request_start)
@@ -74,7 +76,7 @@ func _show_menu() -> void:
 	menu.set_station_progress(Progress.load_record(station_progress_path))
 
 func _request_start(driver: Driver, indices: Array[int], station: bool = false) -> void:
-	if _transition_pending or is_instance_valid(active_room) or driver == null or not driver.is_valid_loadout():
+	if _transition_pending or not is_instance_valid(menu) or is_instance_valid(active_room) or driver == null or not driver.is_valid_loadout():
 		return
 	# 装配站入口重新读取已保存记录；禁止旧菜单或信号绕过解锁约束。
 	if station:
@@ -109,6 +111,12 @@ func _enter_room(index: int, retry: bool = false) -> void:
 			return_button.disabled = false
 		if is_instance_valid(pause_layer):
 			pause_layer.restore_after_failed_transition()
+		# 选项已记录但未成功创建房间时，恢复选取阶段，避免卡死或重复生效。
+		if is_instance_valid(upgrade_menu):
+			if room_index == 0:
+				_upgrade = Driver.Upgrade.NONE
+			else:
+				_followup_upgrade = Driver.Upgrade.NONE
 		push_error("Invalid laboratory route room")
 		return
 	if is_instance_valid(menu):
@@ -123,12 +131,16 @@ func _enter_room(index: int, retry: bool = false) -> void:
 		_room_retry_base = retry_count
 	active_room = next_room
 	active_room.get_node("VectorSystem").upgrade = _upgrade
+	active_room.get_node("VectorSystem").followup_upgrade = _followup_upgrade
 	var objective := active_room.get_node("CombatRoom")
 	objective.room_cleared.connect(_show_return)
 	add_child(active_room)
 	if _upgrade != Driver.Upgrade.NONE:
 		var footer: Label = active_room.get_node("Interface/Footer")
-		footer.text = tr("UPGRADE  /  %s") % tr(UpgradeMenu.TITLES[_upgrade])
+		var names := tr(UpgradeMenu.TITLES[_upgrade])
+		if _followup_upgrade != Driver.Upgrade.NONE:
+			names += " + " + tr(UpgradeMenu.TITLES[_followup_upgrade])
+		footer.text = tr("UPGRADE  /  %s") % names
 		footer.add_theme_color_override("font_color", Color("65DACE"))
 	_add_abort_button()
 	_add_retry_button()
@@ -231,7 +243,7 @@ func _show_return() -> void:
 	if _station_run and room_index == 0:
 		return_button.text = "CHOOSE UPGRADE  >"
 	elif _station_run and room_index == 1:
-		return_button.text = "ENTER GANTRY  >"
+		return_button.text = "CHOOSE REWARD  >"
 	return_button.position = Vector2(970, 642)
 	return_button.size = Vector2(238, 44)
 	return_button.pressed.connect(_request_return)
@@ -245,7 +257,7 @@ func _request_return() -> void:
 	_transition_pending = true
 	pause_layer.disable_for_transition()
 	return_button.disabled = true
-	if _station_run and room_index == 0:
+	if _station_run and room_index in [0, 1]:
 		_open_upgrade_menu.call_deferred()
 		return
 	if not _station_run:
@@ -255,26 +267,34 @@ func _request_return() -> void:
 	else:
 		_finish_route.call_deferred()
 
-# 先销毁收料区，选取期间没有活动物理房间，输入和计时均与战斗隔离。
+# 先销毁已清场工段；两个奖励菜单均与战斗输入和有效物理计时隔离。
 func _open_upgrade_menu() -> void:
 	_dispose_room()
 	upgrade_menu = UpgradeMenu.new()
 	upgrade_menu.driver = _run_driver
-	upgrade_menu.upgrade_selected.connect(_select_upgrade)
-	upgrade_menu.abandon_requested.connect(_abandon_upgrade)
+	upgrade_menu.first_upgrade = _upgrade
+	upgrade_menu.upgrade_selected.connect(_select_upgrade.bind(upgrade_menu))
+	upgrade_menu.abandon_requested.connect(_abandon_upgrade.bind(upgrade_menu))
 	add_child(upgrade_menu)
 	_transition_pending = false
 
-# 强化由本轮持有，重试只从原始装配重新计算一次快照。
-func _select_upgrade(choice: Driver.Upgrade) -> void:
-	if _transition_pending:
+# 校验来源、工段和已选强化，重复信号不能再次领取或越过房间。
+func _select_upgrade(choice: Driver.Upgrade, source: UpgradeMenu) -> void:
+	if _transition_pending or not _station_run or not is_instance_valid(upgrade_menu) or source != upgrade_menu or is_instance_valid(active_room):
+		return
+	if not Driver.is_upgrade_choice(choice) or completed_rooms != room_index + 1:
+		return
+	if room_index == 0 and _upgrade == Driver.Upgrade.NONE and _followup_upgrade == Driver.Upgrade.NONE:
+		_upgrade = choice
+	elif room_index == 1 and Driver.is_upgrade_choice(_upgrade) and _followup_upgrade == Driver.Upgrade.NONE and choice != _upgrade:
+		_followup_upgrade = choice
+	else:
 		return
 	_transition_pending = true
-	_upgrade = choice
 	_enter_room.call_deferred(room_index + 1)
 
-func _abandon_upgrade() -> void:
-	if not _transition_pending:
+func _abandon_upgrade(source: UpgradeMenu) -> void:
+	if not _transition_pending and is_instance_valid(upgrade_menu) and source == upgrade_menu:
 		_transition_pending = true
 		_abort_route.call_deferred()
 

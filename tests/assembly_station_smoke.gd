@@ -21,20 +21,23 @@ func _run() -> void:
 		return
 	if not _check(not FileAccess.file_exists(progress_path), "强化菜单放弃不得创建通关记录"):
 		return
-	for choice in [Driver.Upgrade.IMPULSE, Driver.Upgrade.RANGE, Driver.Upgrade.CAPACITY]:
-		if not await _open_upgrade_menu(game, base):
-			return
-		if not await _check_dispatch(game, choice, base):
-			return
-		if choice == Driver.Upgrade.RANGE:
-			if not await _abandon_dispatch(game, selection):
+	if not await _check_reward_abandons(game, base, selection):
+		return
+	var choices := [Driver.Upgrade.IMPULSE, Driver.Upgrade.RANGE, Driver.Upgrade.CAPACITY]
+	for choice in choices:
+		for followup in choices:
+			if choice == followup:
+				continue
+			if not await _open_upgrade_menu(game, base):
 				return
-		elif not await _finish_dispatch(game, base):
-			return
-	if not _check(completion_count == 2, "只有两轮通关应发出完成信号"):
+			if not await _check_dispatch(game, choice, base):
+				return
+			if not await _finish_dispatch(game, base, choice, followup):
+				return
+	if not _check(completion_count == 6, "六条有序奖励路径应各产生一次完成信号"):
 		return
 	var saved := ProgressStore.load_record(progress_path)
-	if not _check(saved.ok and saved.record.completed_runs == 2 and saved.record.last_retries == 2 and saved.record.best_simulation_ms > 0, "两次首领通关应只保存两次，记录真实重试和用时"):
+	if not _check(saved.ok and saved.record.completed_runs == 6 and saved.record.last_retries == 2 and saved.record.best_simulation_ms > 0, "六次首领通关应只保存六次，记录真实重试和用时"):
 		return
 	_click(game.menu.start_button.get_global_rect().get_center())
 	await _frames(4)
@@ -51,13 +54,13 @@ func _run() -> void:
 	var previous_locale := TranslationServer.get_locale()
 	TranslationServer.set_locale("zh_CN")
 	restarted.menu.set_station_progress(saved)
-	if not _check(restarted.menu._station_progress_label.text.contains("通关 2 次"), "本地进度需支持中文界面"):
+	if not _check(restarted.menu._station_progress_label.text.contains("通关 6 次"), "本地进度需支持中文界面"):
 		return
 	TranslationServer.set_locale(previous_locale)
 	restarted.queue_free()
 	await _ui_frames()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(progress_path))
-	print("Assembly station upgrades, retry, abandon, completion and lab isolation passed")
+	print("Assembly station six ordered reward paths, retry, abandon, completion and lab isolation passed")
 	quit(0)
 
 # 每轮从装配菜单恢复供电，核对前一轮强化已清除且开关无法绕过。
@@ -75,7 +78,7 @@ func _open_upgrade_menu(game: Node, base: Dictionary) -> bool:
 	await _ui_frames(4)
 	if not _check(not is_instance_valid(receiving) and game.active_room == null and game.upgrade_menu != null, "强化选择期间应释放收料区"):
 		return false
-	return _check(game.upgrade_menu.buttons.size() == 3 and game.completed_rooms == 1, "通电后应提供三个强化选项")
+	return _check(game.upgrade_menu.buttons.size() == 3 and game.completed_rooms == 1 and game._upgrade == Driver.Upgrade.NONE and game._followup_upgrade == Driver.Upgrade.NONE, "通电后应提供三个强化选项且不得继承上一轮奖励")
 
 # 装配站有三个工段，每次进入和重试都应从当前容量满能量开始。
 func _room_matches_station(game: Node, index: int, expected: Dictionary) -> bool:
@@ -110,8 +113,13 @@ func _check_dispatch(game: Node, choice: Driver.Upgrade, base: Dictionary) -> bo
 			expected.max_distance = 436.0
 		Driver.Upgrade.CAPACITY:
 			expected.max_energy = 180.0
-	var button: Button = game.upgrade_menu.buttons[choice]
+	var source: Node = game.upgrade_menu
+	source.upgrade_selected.emit(Driver.Upgrade.NONE)
+	if not _check(game.upgrade_menu == source and not game._transition_pending, "首项拒绝空奖励"):
+		return false
+	var button: Button = source.buttons[choice]
 	_click(button.get_global_rect().get_center())
+	source.upgrade_selected.emit(choice)
 	await _frames(4)
 	if not _check(game.upgrade_menu == null and _room_matches_station(game, 1, expected), "装运区只能应用所选强化"):
 		return false
@@ -131,12 +139,35 @@ func _abandon_dispatch(game: Node, selection: Array[int]) -> bool:
 	if not _check(game.active_room == null and game.menu != null and game.menu.selected_indices() == selection, "放弃应回到原装配"):
 		return false
 	var loaded := ProgressStore.load_record(game.station_progress_path)
-	return _check(game.completed_rooms == 0 and game.retry_count == 0 and loaded.ok and loaded.record.completed_runs == completion_count, "放弃应清除工段进度和重试次数，不改变已完成记录")
+	return _check(game.completed_rooms == 0 and game.retry_count == 0 and game._upgrade == Driver.Upgrade.NONE and game._followup_upgrade == Driver.Upgrade.NONE and loaded.ok and loaded.record.completed_runs == completion_count, "放弃应清除工段进度、重试和两项奖励，不改变已完成记录")
 
-# 通过货物碰撞清场，再用真实折轨击败起重机守卫。
-func _finish_dispatch(game: Node, base: Dictionary) -> bool:
-	var dispatch_stats: Dictionary = game.active_room.get_node("VectorSystem").get_driver_stats()
-	var freight := game.active_room.get_node("MassA") as RigidBody2D
+# 保留第一项奖励后放弃、第二奖励菜单放弃及进入首领房后的放弃路径。
+func _check_reward_abandons(game: Node, base: Dictionary, selection: Array[int]) -> bool:
+	if not await _open_upgrade_menu(game, base) or not await _check_dispatch(game, Driver.Upgrade.RANGE, base):
+		return false
+	if not await _abandon_dispatch(game, selection):
+		return false
+	if not await _open_upgrade_menu(game, base) or not await _check_dispatch(game, Driver.Upgrade.CAPACITY, base):
+		return false
+	if not await _open_second_reward(game, Driver.Upgrade.CAPACITY):
+		return false
+	if not await _abandon_upgrade_menu(game, selection):
+		return false
+	if not _check(game._upgrade == Driver.Upgrade.NONE and game._followup_upgrade == Driver.Upgrade.NONE and not FileAccess.file_exists(game.station_progress_path), "第二奖励菜单放弃不得保存或保留强化"):
+		return false
+	if not await _open_upgrade_menu(game, base) or not await _check_dispatch(game, Driver.Upgrade.RANGE, base):
+		return false
+	var expected: Dictionary = game.active_room.get_node("VectorSystem").get_driver_stats()
+	if not await _open_second_reward(game, Driver.Upgrade.RANGE):
+		return false
+	if not await _choose_second_reward(game, Driver.Upgrade.RANGE, Driver.Upgrade.IMPULSE, expected):
+		return false
+	return await _abandon_dispatch(game, selection)
+
+# 清场必须来自实际货物碰撞；奖励菜单不保留战斗房间或计入模拟时间。
+func _open_second_reward(game: Node, first: Driver.Upgrade) -> bool:
+	var dispatch: Node = game.active_room
+	var freight := dispatch.get_node("MassA") as RigidBody2D
 	_click(freight.position)
 	await _frames(3)
 	_click(freight.position)
@@ -145,9 +176,55 @@ func _finish_dispatch(game: Node, base: Dictionary) -> bool:
 		return false
 	_click(game.return_button.get_global_rect().get_center())
 	await _ui_frames(4)
-	if not await _check_warden_room(game, 2, dispatch_stats):
+	var source: Node = game.upgrade_menu
+	if not _check(not is_instance_valid(dispatch) and game.active_room == null and source != null and source.buttons.size() == 2 and not source.buttons.has(first) and source.first_upgrade == first, "第二奖励只提供未选择的两项"):
 		return false
-	if not await _damage_warden_and_retry(game, dispatch_stats):
+	var elapsed: float = game.elapsed_trial_seconds()
+	await _frames(90)
+	source.upgrade_selected.emit(first)
+	source.upgrade_selected.emit(Driver.Upgrade.NONE)
+	await _ui_frames(4)
+	return _check(game.upgrade_menu == source and not game._transition_pending and game._followup_upgrade == Driver.Upgrade.NONE and is_equal_approx(game.elapsed_trial_seconds(), elapsed) and ProgressStore.load_record(game.station_progress_path).record.completed_runs == completion_count, "第二奖励禁止重复、空选择和提前结算，等待不计时")
+
+# 独立计算新增参数并核对真实按钮预览，快速重复输入只结算一次。
+func _choose_second_reward(game: Node, first: Driver.Upgrade, choice: Driver.Upgrade, expected: Dictionary) -> bool:
+	var source: Node = game.upgrade_menu
+	var key := ""
+	match choice:
+		Driver.Upgrade.IMPULSE:
+			key = "impulse_strength"
+		Driver.Upgrade.RANGE:
+			key = "max_distance"
+		Driver.Upgrade.CAPACITY:
+			key = "max_energy"
+	var before := float(expected[key])
+	match choice:
+		Driver.Upgrade.IMPULSE:
+			expected[key] *= 1.25
+		Driver.Upgrade.RANGE:
+			expected[key] += 100.0
+		Driver.Upgrade.CAPACITY:
+			expected[key] += 40.0
+	var preview := "%s  →  %s" % [String.num(before, 2), String.num(expected[key], 2)]
+	if choice == Driver.Upgrade.RANGE:
+		preview += " px"
+	if not _check(source.previews[choice].text == preview, "第二奖励预览必须反映已选强化"):
+		return false
+	_click(source.buttons[choice].get_global_rect().get_center())
+	source.upgrade_selected.emit(choice)
+	await _ui_frames(4)
+	return _check(not is_instance_valid(source) and game.upgrade_menu == null and game._upgrade == first and game._followup_upgrade == choice and _room_matches_station(game, 2, expected), "两项强化必须在首领房各生效一次")
+
+# 通过实际奖励选择和真实折轨击败起重机守卫。
+func _finish_dispatch(game: Node, base: Dictionary, first: Driver.Upgrade, followup: Driver.Upgrade) -> bool:
+	var expected: Dictionary = game.active_room.get_node("VectorSystem").get_driver_stats()
+	if not await _open_second_reward(game, first):
+		return false
+	if not await _choose_second_reward(game, first, followup, expected):
+		return false
+	if not await _check_warden_room(game, 2, expected):
+		return false
+	if not await _damage_warden_and_retry(game, expected):
 		return false
 	if not await _defeat_warden(game):
 		return false
@@ -170,13 +247,13 @@ func _finish_dispatch(game: Node, base: Dictionary) -> bool:
 	var reaction: Array[int] = [0, 0, 1, 0]
 	var reserve: Array[int] = [0, 0, 0, 2]
 	var unlocks = preload("res://scripts/equipment/station_unlocks.gd")
-	if not _check(game.menu._station_progress.record.completed_runs == after.record.completed_runs and unlocks.allows(precision, game.menu._station_progress) and unlocks.allows(reaction, game.menu._station_progress) == (after.record.completed_runs >= 2) and not unlocks.allows(reserve, game.menu._station_progress), "实际通关只能按已保存里程碑解锁"):
+	if not _check(game.menu._station_progress.record.completed_runs == after.record.completed_runs and unlocks.allows(precision, game.menu._station_progress) and unlocks.allows(reaction, game.menu._station_progress) == (after.record.completed_runs >= 2) and unlocks.allows(reserve, game.menu._station_progress) == (after.record.completed_runs >= 3), "实际通关只能按已保存里程碑解锁"):
 		return false
 	if not _check(not is_instance_valid(final_room) and game.active_room == null and game.menu != null and game.menu._run_note.text.contains("STATION ONLINE") and get_nodes_in_group("guard_projectiles").is_empty(), "第三工段完成后应清理房间并返回装配菜单"):
 		return false
-	return _check(game.menu.preview_stats == base and game.menu.get_playtest_report().is_empty() and not game.menu.report_button.visible, "通关应恢复原装配并隐藏实验室报告")
+	return _check(game._upgrade == Driver.Upgrade.NONE and game._followup_upgrade == Driver.Upgrade.NONE and game.menu.preview_stats == base and game.menu.get_playtest_report().is_empty() and not game.menu.report_button.visible, "通关应恢复原装配、清除双强化并隐藏实验室报告")
 
-# 首领房固定在桁架上，并沿用装运区已经应用的强化快照。
+# 首领房固定在桁架上，同时使用两项奖励形成的强化快照。
 func _check_warden_room(game: Node, index: int, expected: Dictionary) -> bool:
 	if not _check(_room_matches_station(game, index, expected), "清场装运区后必须进入第三工段并保留强化"):
 		return false

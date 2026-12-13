@@ -563,3 +563,15 @@ msgstr "所选模块仅实验室可用。"
 
 msgid "Station requires %d clears for this loadout. Laboratory remains open."
 msgstr "此装配需通关 %d 次才可进入装配站，实验室仍可进入。"
+
+msgid "CHOOSE REWARD  >"
+msgstr "选择奖励  >"
+
+msgid "Choose a second driver upgrade"
+msgstr "选择第二项驱动器强化"
+
+msgid "Choose a different upgrade before entering Gantry."
+msgstr "选择另一项强化后进入龙门机房。"
+
+msgid "Installed: %s"
+msgstr "已安装：%s"

@@ -48,7 +48,7 @@ func _run() -> void:
 			return
 	if not _check(_check_independence(), "目录资源与装配结果不得共享可变模块"):
 		return
-	print("Vector Shift catalog checks passed; 36 loadouts, 108 station upgrades")
+	print("Vector Shift catalog checks passed; 36 loadouts, 108 single and 216 ordered double station upgrades")
 	quit(0)
 
 func _verify_combination(indices: Array[int]) -> bool:
@@ -91,12 +91,26 @@ func _check_upgrades(config: Driver, indices: Array[int], base: Dictionary) -> b
 	reach.max_distance = [520.0, 604.0, 436.0][indices[1]]
 	var capacity := base.duplicate()
 	capacity.max_energy = [140.0, 180.0, 140.0][indices[3]]
-	return (
-		_check(config.snapshot(Driver.Upgrade.IMPULSE) == impulse, "冲击强化错误 " + str(indices))
+	if not (_check(config.snapshot(Driver.Upgrade.IMPULSE) == impulse, "冲击强化错误 " + str(indices))
 		and _check(config.snapshot(Driver.Upgrade.RANGE) == reach, "距离强化错误 " + str(indices))
-		and _check(config.snapshot(Driver.Upgrade.CAPACITY) == capacity, "容量强化错误 " + str(indices))
-		and _check(config.snapshot() == base, "强化污染原装配 " + str(indices))
-	)
+		and _check(config.snapshot(Driver.Upgrade.CAPACITY) == capacity, "容量强化错误 " + str(indices))):
+		return false
+	# 对全部 36 套装配独立计算六种有序奖励，核对效果仅出现一次且与顺序无关。
+	var choices := [Driver.Upgrade.IMPULSE, Driver.Upgrade.RANGE, Driver.Upgrade.CAPACITY]
+	var keys := ["impulse_strength", "max_distance", "max_energy"]
+	var singles := [impulse, reach, capacity]
+	for i in range(choices.size()):
+		if not _check(config.snapshot(choices[i], choices[i]).is_empty() and config.snapshot(Driver.Upgrade.NONE, choices[i]).is_empty(), "禁止重复或跳过第一项强化"):
+			return false
+		for j in range(choices.size()):
+			if i == j:
+				continue
+			var expected := base.duplicate()
+			expected[keys[i]] = singles[i][keys[i]]
+			expected[keys[j]] = singles[j][keys[j]]
+			if not _check(config.snapshot(choices[i], choices[j]) == expected, "双强化数值错误 %s %s %s" % [indices, choices[i], choices[j]]):
+				return false
+	return _check(config.snapshot() == base, "强化污染原装配 " + str(indices))
 
 func _check_independence() -> bool:
 	var first := Catalog.build([1, 2, 1, 2])

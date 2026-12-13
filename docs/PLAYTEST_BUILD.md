@@ -132,3 +132,19 @@ python3 tools/verify_playtest_report.py --target linux \
 针对此前失败的同一 Linux 归档（源提交 5bcc71e92d4aae893cd8d0c6a17f04a085398912，SHA-256 73d661c772cf7c31c1d29c81c1196a2330a926e014bde2ccf848a1bd616bb90f），修复后的工具在独立 Xvfb 实际窗口连续四次完成四房间、显式保存及报告身份校验，均为标准装配、零次房间重试、最低离场生命 100、最低离场能量约 65.44。模拟耗时 12.28–13.20 秒。证据位于本地修复工作树 .export/tracking-run-01 至 .export/tracking-run-04。新增四项运动预测单元测试通过，全部工具测试 29/29 通过。
 
 该结果支持黑盒输入定位是上述失败的主要原因；不保证所有设备、所有帧调度或人工操作均可稳定折回。当前修复不是游戏机制变更，不等同于真人手感、目标平台真机或正式发行验收。
+
+
+## P5 双奖励构筑窗口复验（2026-12-13）
+
+使用 Godot 4.7.2 和 Xvfb/Mesa OpenGL 软件渲染。无头装配站测试覆盖全部六条有序奖励路径；装备目录测试覆盖 36 套装配的 108 项单强化和 216 项有序双强化。实际窗口运行全量装配站测试在 90 秒内完成两轮通关但未完成整个测试，按超时记录，不作为完整渲染通过证据。
+
+代表性专项使用原生窗口与正常 Godot 键鼠输入，完成冲击＋容量构筑的三工段、第二奖励中英文布局检查、真实首领回击、确认结束和本地记录保存。测试脚本为 tests/station_rewards_rendered_smoke.gd，必须使用实际显示后端；复跑示例：
+
+```sh
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX' \
+  godot --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy \
+  --resolution 1280x720 --fixed-fps 60 --path . \
+  --script res://tests/station_rewards_rendered_smoke.gd
+```
+
+无头完整矩阵与实际窗口代表性路线属于不同证据。此检查不是人工试玩、Windows/macOS 真机运行或正式发行验收。证据保留于本地 .export/station-rewards-checks/。

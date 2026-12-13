@@ -1,5 +1,5 @@
 extends Control
-## 收料区通电后预览本轮装配的三种强化。选择和放弃都由主场景切换房间。
+## 工段结算后预览本轮强化；第二次只展示尚未选择的两项。
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const TITLES := {
 	Driver.Upgrade.IMPULSE: "Impulse strength",
@@ -14,6 +14,8 @@ signal upgrade_selected(choice: Driver.Upgrade)
 signal abandon_requested
 
 var driver: Driver
+var first_upgrade := Driver.Upgrade.NONE
+var previews: Dictionary[Driver.Upgrade, Label] = {}
 var buttons: Dictionary[Driver.Upgrade, Button] = {}
 var abandon_button: Button
 var _abandon_armed := false
@@ -22,13 +24,19 @@ var _abandon_armed := false
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_label(self, "ABANDONED ASSEMBLY STATION", 74, 16, ACCENT)
-	_label(self, "Choose a driver upgrade", 112, 36, INK)
-	_label(self, "Choose one to enter Dispatch. Your upgrade lasts through retries until this run ends.", 176, 18, MUTED)
-	var base := driver.snapshot()
-	_add_choice(Driver.Upgrade.IMPULSE, "impulse_strength", base, "Launch freight and orbs faster")
-	_add_choice(Driver.Upgrade.RANGE, "max_distance", base, "Catch incoming orbs earlier")
-	_add_choice(Driver.Upgrade.CAPACITY, "max_energy", base, "Store more energy for redirects")
-	buttons[Driver.Upgrade.IMPULSE].grab_focus()
+	var second := first_upgrade != Driver.Upgrade.NONE
+	_label(self, "Choose a second driver upgrade" if second else "Choose a driver upgrade", 112, 36, INK)
+	_label(self, "Choose a different upgrade before entering Gantry." if second else "Choose one to enter Dispatch. Your upgrade lasts through retries until this run ends.", 176, 18, MUTED)
+	if second:
+		_label(self, tr("Installed: %s") % tr(TITLES[first_upgrade]), 208, 17, ACCENT)
+	var base := driver.snapshot(first_upgrade)
+	if first_upgrade != Driver.Upgrade.IMPULSE:
+		_add_choice(Driver.Upgrade.IMPULSE, "impulse_strength", base, "Launch freight and orbs faster")
+	if first_upgrade != Driver.Upgrade.RANGE:
+		_add_choice(Driver.Upgrade.RANGE, "max_distance", base, "Catch incoming orbs earlier")
+	if first_upgrade != Driver.Upgrade.CAPACITY:
+		_add_choice(Driver.Upgrade.CAPACITY, "max_energy", base, "Store more energy for redirects")
+	(buttons.values()[0] as Button).grab_focus()
 	abandon_button = Button.new()
 	abandon_button.text = "ABANDON TRIAL"
 	abandon_button.position = Vector2(528, 608)
@@ -40,7 +48,7 @@ func _ready() -> void:
 # 数值来自战斗使用的同一份快照计算，保留增幅模块叠加后的非整数结果。
 func _add_choice(choice: Driver.Upgrade, stat: String, base: Dictionary, hint: String) -> void:
 	var button := Button.new()
-	button.position = Vector2(76 + buttons.size() * 384, 248)
+	button.position = Vector2((76 if first_upgrade == Driver.Upgrade.NONE else 268) + buttons.size() * 384, 248)
 	button.size = Vector2(360, 282)
 	button.add_theme_stylebox_override("normal", _style(Color("202E39"), Color("405965")))
 	button.add_theme_stylebox_override("hover", _style(Color("263D46"), ACCENT))
@@ -50,15 +58,15 @@ func _add_choice(choice: Driver.Upgrade, stat: String, base: Dictionary, hint: S
 	add_child(button)
 	buttons[choice] = button
 	_label(button, TITLES[choice], 106, 23, INK)
-	var upgraded := driver.snapshot(choice)
+	var upgraded := driver.snapshot(choice) if first_upgrade == Driver.Upgrade.NONE else driver.snapshot(first_upgrade, choice)
 	var values := "%s  →  %s" % [String.num(base[stat], 2), String.num(upgraded[stat], 2)]
 	if choice == Driver.Upgrade.RANGE:
 		values += " px"
-	_label(button, values, 151, 28, ACCENT)
+	previews[choice] = _label(button, values, 151, 28, ACCENT)
 	_label(button, hint, 222, 17, MUTED)
 
 # 子标签让鼠标事件直接到达按钮，方向键与确认键交给原生焦点处理。
-func _label(parent: Control, value: String, y: float, font_size: int, color: Color) -> void:
+func _label(parent: Control, value: String, y: float, font_size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.text = value
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -68,6 +76,7 @@ func _label(parent: Control, value: String, y: float, font_size: int, color: Col
 	parent.add_child(label)
 	label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	label.position.y = y
+	return label
 
 func _style(background: Color, border: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

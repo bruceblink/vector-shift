@@ -26,9 +26,15 @@ func is_valid_loadout() -> bool:
 		ids[item.module_id] = true
 	return true
 
-func snapshot(upgrade: Upgrade = Upgrade.NONE) -> Dictionary:
-	# 原子验证后一次性计算参数。Vector System 持有数值快照而非可变资源引用。
-	if not is_valid_loadout():
+# 只允许三个明确的强化选项；NONE 仅表示尚未选择。
+static func is_upgrade_choice(choice: int) -> bool:
+	return choice in [Upgrade.IMPULSE, Upgrade.RANGE, Upgrade.CAPACITY]
+
+func snapshot(upgrade: Upgrade = Upgrade.NONE, followup: Upgrade = Upgrade.NONE) -> Dictionary:
+	# 两个强化最多各生效一次；拒绝重复、跳过第一项和未知选项。
+	if not is_valid_loadout() or (upgrade != Upgrade.NONE and not is_upgrade_choice(upgrade)):
+		return {}
+	if followup != Upgrade.NONE and (upgrade == Upgrade.NONE or followup == upgrade or not is_upgrade_choice(followup)):
 		return {}
 	var stats := {
 		"driver_name": driver_name,
@@ -50,12 +56,13 @@ func snapshot(upgrade: Upgrade = Upgrade.NONE) -> Dictionary:
 		stats.reaction_refund_ratio += item.reaction_refund_ratio
 		stats.reserve_energy += item.reserve_energy
 		stats.reserve_rate += item.reserve_rate
-	# 强化在模块结算后单独应用，每次快照只生效一个强化。
-	match upgrade:
-		Upgrade.IMPULSE:
-			stats.impulse_strength *= 1.25
-		Upgrade.RANGE:
-			stats.max_distance += 100.0
-		Upgrade.CAPACITY:
-			stats.max_energy += 40.0
+	# 先结算原装配，再独立计算两项不同强化；不修改 Resource，不在重试时累积。
+	for choice in [upgrade, followup]:
+		match choice:
+			Upgrade.IMPULSE:
+				stats.impulse_strength *= 1.25
+			Upgrade.RANGE:
+				stats.max_distance += 100.0
+			Upgrade.CAPACITY:
+				stats.max_energy += 40.0
 	return stats
