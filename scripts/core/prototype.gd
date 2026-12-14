@@ -310,11 +310,11 @@ func _request_return() -> void:
 	_transition_pending = true
 	pause_layer.disable_for_transition()
 	return_button.disabled = true
+	# 两条路线都仅在确认离开时记录；奖励界面等待不计入工段。
+	_record_room_result()
 	if _station_run and room_index in [0, 1]:
 		_open_upgrade_menu.call_deferred()
 		return
-	if not _station_run:
-		_record_room_result()
 	if room_index + 1 < active_room.get_node("CombatRoom").room_total:
 		_enter_room.call_deferred(room_index + 1)
 	else:
@@ -382,7 +382,7 @@ func _record_room_result() -> void:
 	var stats: Dictionary = vector.get_driver_stats()
 	_room_results.append({
 		"room": room_index + 1,
-		"name": Route.ROOM_NAMES[room_index],
+		"name": String(active_room.get_node("CombatRoom").room_name),
 		"seconds": float(_trial_ticks - _room_started_tick) / float(Engine.physics_ticks_per_second),
 		"retries": retry_count - _room_retry_base,
 		"hull": float(player.health),
@@ -407,11 +407,12 @@ func _dispose_room() -> void:
 func _finish_route() -> void:
 	if not is_instance_valid(active_room):
 		return
-	var report := {} if _station_run else _completed_trial_report()
+	var report := _completed_trial_report()
 	# 只在玩家确认离开已完成的最后工段后结算，不保存中途重试或放弃。
 	var progress := {}
 	if _station_run:
 		progress = Progress.record_completion(roundi(elapsed_trial_seconds() * 1000.0), retry_count, station_progress_path)
+		_add_station_report_context(report, progress)
 	_dispose_room()
 	room_index = -1
 	_run_driver = null
@@ -419,6 +420,7 @@ func _finish_route() -> void:
 	if _station_run:
 		menu.set_station_complete()
 		menu.set_station_progress(progress)
+		menu.set_station_report(report)
 	else:
 		menu.set_completion_message(completed_rooms, elapsed_trial_seconds(), retry_count)
 		menu.set_trial_report(_room_results)
@@ -435,3 +437,14 @@ func _completed_trial_report() -> Dictionary:
 	var report := Report.snapshot(_room_results, _selection, _run_driver.snapshot(), elapsed_trial_seconds(), wall_seconds, float(_paused_wall_msec) / 1000.0, retry_count)
 	report["module_ids"] = module_ids
 	return report
+
+# 在清除本轮状态前附加实际完成路线；报告不参与进度或战斗结算。
+func _add_station_report_context(report: Dictionary, progress: Dictionary) -> void:
+	report["kind"] = "station"
+	report["seed"] = _reward_seed
+	report["dispatch_route"] = String(Station.DispatchRoute.keys()[_dispatch_route]).to_lower()
+	report["freight_encounter"] = String(Station.FreightEncounter.keys()[_freight_encounter]).to_lower() if _dispatch_route == Station.DispatchRoute.FREIGHT else null
+	report["upgrades"] = [String(Driver.Upgrade.keys()[_upgrade]).to_lower(), String(Driver.Upgrade.keys()[_followup_upgrade]).to_lower()]
+	report["final_driver"] = _run_driver.snapshot(_upgrade, _followup_upgrade)
+	report["contract"] = ("fulfilled" if _risk_eligible else "failed") if _risk_contract else "disabled"
+	report["progress_saved"] = bool(progress.get("ok", false))

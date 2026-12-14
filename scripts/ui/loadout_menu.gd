@@ -5,6 +5,7 @@ const Catalog = preload("res://scripts/equipment/equipment_catalog.gd")
 const Report = preload("res://scripts/core/playtest_report.gd")
 const Unlocks = preload("res://scripts/equipment/station_unlocks.gd")
 const Rewards = preload("res://scripts/equipment/station_rewards.gd")
+const UpgradeMenu = preload("res://scripts/ui/station_upgrade_menu.gd")
 const ACCENT := Color("65DACE")
 const INK := Color("DEE5DF")
 const MUTED := Color("A8B6BF")
@@ -26,6 +27,9 @@ var _stats_labels: Dictionary = {}
 var _submitted := false
 var _run_note: Label
 var report_button: Button
+var station_report_button: Button
+var _station_report: Dictionary = {}
+var _reuse_seed_button: Button
 var _report_dialog: AcceptDialog
 var _report_rows: Array[Dictionary] = []
 var _playtest_report: Dictionary = {}
@@ -109,11 +113,19 @@ func _build_interface() -> void:
 	report_button.hide()
 	report_button.pressed.connect(_show_trial_report)
 	footer.add_child(report_button)
+	station_report_button = Button.new()
+	station_report_button.text = "View station report"
+	station_report_button.custom_minimum_size = Vector2(160, 42)
+	station_report_button.hide()
+	station_report_button.pressed.connect(_show_station_report)
+	footer.add_child(station_report_button)
 	_report_dialog = AcceptDialog.new()
 	_report_dialog.title = "Motion Laboratory / Trial report"
 	_report_dialog.exclusive = true
 	add_child(_report_dialog)
 	_report_save_button = _report_dialog.add_button("Save JSON locally", true, "save_local_report")
+	_reuse_seed_button = _report_dialog.add_button("Use this seed", false, "reuse_station_seed")
+	_reuse_seed_button.hide()
 	_report_dialog.custom_action.connect(_on_report_action)
 	reset_button = Button.new()
 	reset_button.text = "Reset modules"
@@ -370,10 +382,26 @@ func set_playtest_report(report: Dictionary) -> void:
 func get_playtest_report() -> Dictionary:
 	return _playtest_report.duplicate(true)
 
+# 仅保留本次完成的独立快照；选择新装备不能改写它。
+func set_station_report(report: Dictionary) -> void:
+	_station_report = report.duplicate(true)
+	station_report_button.visible = _station_report.get("kind") == "station" and _station_report.get("rooms", []).size() == 3
+	_report_save_status = ""
+	_save_detail = ""
+
+func get_station_report() -> Dictionary:
+	return _station_report.duplicate(true)
+
 func _on_report_action(action: StringName) -> void:
+	if action == &"reuse_station_seed" and not _station_report.is_empty():
+		# 只填入种子，不自动开始、不恢复装备或跨越解锁限制。
+		seed_input.text = str(_station_report.seed)
+		_refresh_preview()
+		_report_dialog.hide()
+		return
 	if action != &"save_local_report":
 		return
-	var result := Report.save_local(_playtest_report)
+	var result := Report.save_station_local(_station_report) if not _station_report.is_empty() else Report.save_local(_playtest_report)
 	if result.ok:
 		_save_detail = String(result.path).get_file()
 		_report_save_button.tooltip_text = String(result.path)
@@ -384,19 +412,43 @@ func _on_report_action(action: StringName) -> void:
 
 func _show_trial_report() -> void:
 	_report_save_button.disabled = _playtest_report.is_empty()
+	_reuse_seed_button.hide()
 	_refresh_report_text()
 	_report_dialog.popup_centered(Vector2i(760, 430))
 
+func _show_station_report() -> void:
+	_report_dialog.title = "Assembly station / Run report"
+	_report_save_button.disabled = _station_report.is_empty()
+	_reuse_seed_button.show()
+	_refresh_report_text()
+	_report_dialog.popup_centered(Vector2i(820, 520))
+
 func _refresh_report_text() -> void:
 	var lines: PackedStringArray = [tr("Room departure snapshots / simulation time")]
-	if not _playtest_report.is_empty():
-		lines.append(tr("Wall time %.2f s  |  Paused %.2f s  |  Simulation %.2f s") % [_playtest_report.wall_seconds, _playtest_report.paused_wall_seconds, _playtest_report.simulation_seconds])
-		lines.append(tr("Build: %s") % String(_playtest_report.build.source_commit))
+	var report := _station_report if not _station_report.is_empty() else _playtest_report
+	if not report.is_empty():
+		lines.append(tr("Wall time %.2f s  |  Paused %.2f s  |  Simulation %.2f s") % [report.wall_seconds, report.paused_wall_seconds, report.simulation_seconds])
+		lines.append(tr("Build: %s") % String(report.build.source_commit))
 		lines.append(tr("Local JSON only. No report is sent automatically."))
-	for row in _report_rows:
+	if not _station_report.is_empty():
+		_append_station_report_lines(lines, report)
+	var rows: Array = report.get("rooms", _report_rows)
+	for row in rows:
 		lines.append("\n" + tr("%02d  %s  |  %.2f s  |  Retries %d") % [row.room, tr(row.name), row.seconds, row.retries])
 		lines.append(tr("Hull %.1f / 100   Energy %.1f / %.0f   Reserve %.1f   Chain %d") % [row.hull, row.energy, row.capacity, row.reserve, row.chain])
 	if not _save_detail.is_empty():
 		_report_save_status = tr("Saved locally: %s") % _save_detail if _save_ok else tr("Save failed: %s") % tr(_save_detail)
 		lines.append("\n" + _report_save_status)
 	_report_dialog.dialog_text = "\n".join(lines)
+
+# 使用报告中的真实路线、奖励顺序和进度结果，按当前语言格式化。
+func _append_station_report_lines(lines: PackedStringArray, report: Dictionary) -> void:
+	lines.append(tr("Run seed: %d") % report.seed)
+	lines.append(tr("Route: %s") % tr(report.rooms[1].name))
+	var upgrades: PackedStringArray = []
+	for id in report.upgrades:
+		upgrades.append(tr(UpgradeMenu.TITLES[Driver.Upgrade[String(id).to_upper()]]))
+	lines.append(tr("Upgrades: %s") % " + ".join(upgrades))
+	var statuses := {"disabled": "Contract not selected", "fulfilled": "Contract fulfilled", "failed": "Contract failed"}
+	lines.append(tr(statuses[report.contract]))
+	lines.append(tr("Station progress saved." if report.progress_saved else "Station progress not saved."))

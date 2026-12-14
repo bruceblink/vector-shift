@@ -686,3 +686,36 @@ msgstr "留空随机"
 
 msgid "Blank for random, or enter 0–2147483647 (up to 10 digits)."
 msgstr "留空随机，或输入 0–2147483647（最多 10 位数字）。"
+
+msgid "View station report"
+msgstr "查看装配站报告"
+
+msgid "Assembly station / Run report"
+msgstr "装配站 / 通关报告"
+
+msgid "Use this seed"
+msgstr "使用此种子"
+
+msgid "Route: %s"
+msgstr "路线：%s"
+
+msgid "Upgrades: %s"
+msgstr "强化：%s"
+
+msgid "Contract not selected"
+msgstr "未启用契约"
+
+msgid "Contract fulfilled"
+msgstr "契约完成"
+
+msgid "Contract failed"
+msgstr "契约失败"
+
+msgid "Station progress saved."
+msgstr "装配站进度已保存。"
+
+msgid "Station progress not saved."
+msgstr "装配站进度未保存。"
+
+msgid "No completed station report"
+msgstr "尚无已完成的装配站报告"

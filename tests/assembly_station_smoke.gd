@@ -245,12 +245,19 @@ func _finish_dispatch(game: Node, base: Dictionary, first: Driver.Upgrade, follo
 	var before := ProgressStore.load_record(game.station_progress_path)
 	if not _check(before.ok and before.record.completed_runs == completion_count, "仅击败首领但未确认结束不写入记录"):
 		return false
+	var seed_before: int = game._reward_seed
+	var route_before: int = game._dispatch_route
+	var room_name: String = game._room_results[1].name
 	var finish_point: Vector2 = game.return_button.get_global_rect().get_center()
 	_click(finish_point)
 	_click(finish_point)
 	await _ui_frames(4)
 	var after := ProgressStore.load_record(game.station_progress_path)
 	if not _check(after.ok and after.record.completed_runs == before.record.completed_runs + 1, "重复完成输入也只能结算一次"):
+		return false
+	# 所有继承本流程的路线回归均检查独立报告来自真实完成房间。
+	var station_report: Dictionary = game.menu.get_station_report()
+	if not _check(station_report.kind == "station" and station_report.seed == seed_before and station_report.dispatch_route == String(AssemblyStation.DispatchRoute.keys()[route_before]).to_lower() and station_report.rooms.size() == 3 and station_report.rooms[1].name == room_name and station_report.progress_saved and game.menu.station_report_button.visible, "三条分支完成报告必须记录真实路线"):
 		return false
 	# 实际首领通关后，新菜单立即反映本轮解锁，不必重启。
 	var precision: Array[int] = [0, 1, 0, 0]
