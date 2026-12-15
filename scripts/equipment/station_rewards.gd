@@ -53,3 +53,22 @@ static func draw(seed_value: int, first: Driver.Upgrade = Driver.Upgrade.NONE, c
 		result[j] = item
 	result.resize(count)
 	return result
+
+# 构筑名称只描述两项实际强化的组合，不授予额外数值；领取顺序不改变名称。
+static func build_name(first: int, second: int) -> String:
+	if not Driver.is_upgrade_choice(first) or not Driver.is_upgrade_choice(second) or first == second:
+		return ""
+	match [mini(first, second), maxi(first, second)]:
+		[Driver.Upgrade.IMPULSE, Driver.Upgrade.RANGE]:
+			return "Long-range assault"
+		[Driver.Upgrade.IMPULSE, Driver.Upgrade.CAPACITY]:
+			return "Sustained assault"
+		[Driver.Upgrade.IMPULSE, Driver.Upgrade.EFFICIENCY]:
+			return "Kinetic economy"
+		[Driver.Upgrade.RANGE, Driver.Upgrade.CAPACITY]:
+			return "Wide-field endurance"
+		[Driver.Upgrade.RANGE, Driver.Upgrade.EFFICIENCY]:
+			return "Efficient interception"
+		[Driver.Upgrade.CAPACITY, Driver.Upgrade.EFFICIENCY]:
+			return "Redirect endurance"
+	return ""

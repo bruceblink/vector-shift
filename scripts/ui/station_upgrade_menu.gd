@@ -2,11 +2,18 @@ extends Control
 ## 工段结算后预览本轮抽出的强化；第二次排除已领取项。
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const Station = preload("res://scripts/world/assembly_station.gd")
+const Rewards = preload("res://scripts/equipment/station_rewards.gd")
 const TITLES := {
 	Driver.Upgrade.IMPULSE: "Impulse strength",
 	Driver.Upgrade.RANGE: "Control range",
 	Driver.Upgrade.CAPACITY: "Energy capacity",
 	Driver.Upgrade.EFFICIENCY: "Redirect efficiency",
+}
+const STAT_KEYS := {
+	Driver.Upgrade.IMPULSE: "impulse_strength",
+	Driver.Upgrade.RANGE: "max_distance",
+	Driver.Upgrade.CAPACITY: "max_energy",
+	Driver.Upgrade.EFFICIENCY: "redirect_cost_scale",
 }
 const ACCENT := Color("65DACE")
 const INK := Color("DEE5DF")
@@ -21,6 +28,8 @@ var offered_upgrades: Array[Driver.Upgrade] = []
 var run_seed := -1
 var freight_encounter := Station.FreightEncounter.STANDARD
 var previews: Dictionary[Driver.Upgrade, Label] = {}
+var build_previews: Dictionary[Driver.Upgrade, Label] = {}
+var installed_previews: Dictionary[Driver.Upgrade, Label] = {}
 var buttons: Dictionary[Driver.Upgrade, Button] = {}
 var abandon_button: Button
 var route_selector: OptionButton
@@ -117,6 +126,15 @@ func _add_choice(choice: Driver.Upgrade, stat: String, base: Dictionary, hint: S
 		values += " px"
 	previews[choice] = _label(button, values, 151, 28, ACCENT)
 	_label(button, hint, 222, 17, MUTED)
+	# 第二奖励显示最终构筑及已安装强化的实际最终值，不改变奖励或战斗参数。
+	if first_upgrade != Driver.Upgrade.NONE:
+		var build_name := Rewards.build_name(first_upgrade, choice)
+		build_previews[choice] = _label(button, tr("Combat build: %s") % tr(build_name), 190, 17, ACCENT)
+		var installed_stat: String = STAT_KEYS[first_upgrade]
+		var installed_value := String.num(upgraded[installed_stat], 5 if first_upgrade == Driver.Upgrade.EFFICIENCY else 2)
+		if first_upgrade == Driver.Upgrade.RANGE:
+			installed_value += " px"
+		installed_previews[choice] = _label(button, tr("%s: %s") % [tr(TITLES[first_upgrade]), installed_value], 252, 15, MUTED)
 
 # 子标签让鼠标事件直接到达按钮，方向键与确认键交给原生焦点处理。
 func _label(parent: Control, value: String, y: float, font_size: int, color: Color) -> Label:

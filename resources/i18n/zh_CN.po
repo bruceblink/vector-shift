@@ -743,3 +743,27 @@ msgstr "校准：再冲击"
 
 msgid "CALIBRATION: PASS"
 msgstr "校准：通过开关"
+
+msgid "Combat build: %s"
+msgstr "构筑：%s"
+
+msgid "%s: %s"
+msgstr "%s：%s"
+
+msgid "Long-range assault"
+msgstr "远距强袭"
+
+msgid "Sustained assault"
+msgstr "持续强袭"
+
+msgid "Kinetic economy"
+msgstr "动能节约"
+
+msgid "Wide-field endurance"
+msgstr "广域续航"
+
+msgid "Efficient interception"
+msgstr "高效拦截"
+
+msgid "Redirect endurance"
+msgstr "折轨续航"

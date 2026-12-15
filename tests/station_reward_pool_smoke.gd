@@ -7,7 +7,7 @@ func _run() -> void:
 	var rendered := OS.get_cmdline_user_args().has("--rendered")
 	if rendered and not _check(DisplayServer.get_name() != "headless", "实际窗口专项不得使用无头显示"):
 		return
-	if not _check_draws():
+	if not _check_draws() or not _check_build_names():
 		return
 	var game := MAIN.instantiate()
 	var path := "user://station-random-" + Crypto.new().generate_random_bytes(8).hex_encode() + ".json"
@@ -20,6 +20,8 @@ func _run() -> void:
 		if not await _choose(game.menu, slot, selection[slot]):
 			return
 	var base: Dictionary = game.menu.preview_stats.duplicate()
+	if rendered and not await _check_all_build_layouts(Catalog.build(selection)):
+		return
 	# 正常入口必须生成有效种子；确认真实抽取与放弃边界。
 	if not rendered:
 		if not await _open_upgrade_menu(game, base):
@@ -61,6 +63,68 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	print("RANDOM REWARDS 256 seeds, 1024 follow-up draws; ", total, " complete physical boss routes passed")
 	quit(0)
+
+# 独立名称向量：六种无序组合，双方向一致，非法、重复和未选择均无构筑。
+func _check_build_names() -> bool:
+	var names := ["Long-range assault", "Sustained assault", "Kinetic economy", "Wide-field endurance", "Efficient interception", "Redirect endurance"]
+	var seen: Array[String] = []
+	for first in Rewards.POOL:
+		for second in Rewards.POOL:
+			if first < second:
+				var actual := Rewards.build_name(first, second)
+				if not _check(actual == Rewards.build_name(second, first) and actual == names[seen.size()], "构筑名称与领取顺序无关"):
+					return false
+				seen.append(actual)
+			elif first == second and not _check(Rewards.build_name(first, second).is_empty(), "重复强化无构筑"):
+				return false
+	return _check(seen.size() == 6 and Rewards.build_name(Driver.Upgrade.NONE, Driver.Upgrade.RANGE).is_empty() and Rewards.build_name(999, Driver.Upgrade.IMPULSE).is_empty(), "六种有效构筑及非法输入")
+
+# 读取战斗使用的最终快照，检查每个候选同时展示当前安装值和组合名称。
+func _check_build_preview(source: Control, first: Driver.Upgrade) -> bool:
+	if first == Driver.Upgrade.NONE:
+		return _check(source.build_previews.is_empty() and source.installed_previews.is_empty(), "首项强化不显示双强化构筑")
+	var keys := ["", "impulse_strength", "max_distance", "max_energy", "redirect_cost_scale"]
+	var titles := ["", "Impulse strength", "Control range", "Energy capacity", "Redirect efficiency"]
+	if not _check(source.build_previews.keys() == source.offered_upgrades and source.installed_previews.keys() == source.offered_upgrades, "每项第二奖励均有最终构筑预览"):
+		return false
+	for choice in source.offered_upgrades:
+		var stats: Dictionary = source.driver.snapshot(first, choice)
+		var value := String.num(stats[keys[first]], 5 if first == Driver.Upgrade.EFFICIENCY else 2)
+		if first == Driver.Upgrade.RANGE:
+			value += " px"
+		var expected: String = tr("Combat build: %s") % tr(Rewards.build_name(first, choice))
+		if not _check(source.build_previews[choice].text == expected and source.installed_previews[choice].text == tr("%s: %s") % [tr(titles[first]), value], "组合与已安装数值严格来自最终快照"):
+			return false
+	return true
+
+# 渲染全部六种构筑的两种领取顺序，覆盖契约的三候选卡片布局。
+func _check_all_build_layouts(driver: Driver) -> bool:
+	var previous := TranslationServer.get_locale()
+	for locale in ["en", "zh_CN"]:
+		TranslationServer.set_locale(locale)
+		for first in Rewards.POOL:
+			var ui := RewardUI.new()
+			ui.driver = driver
+			ui.first_upgrade = first
+			ui.offered_upgrades.assign(Rewards.POOL)
+			ui.offered_upgrades.erase(first)
+			ui.contract_selected = true
+			ui.contract_earned = true
+			ui.run_seed = 0
+			root.add_child(ui)
+			await _ui_frames(4)
+			var valid := _check_build_preview(ui, first) and _reward_controls_fit(ui)
+			if locale == "zh_CN":
+				for label in ui.build_previews.values():
+					valid = valid and label.text.begins_with("构筑：") and not label.text.contains("assault") and not label.text.contains("endurance")
+			ui.queue_free()
+			await _ui_frames(3)
+			if not _check(valid, "全部构筑双语三候选布局"):
+				TranslationServer.set_locale(previous)
+				return false
+	TranslationServer.set_locale(previous)
+	print("BUILD PREVIEWS 6 unordered pairs, 12 ordered pairs, bilingual three-choice cards passed")
+	return true
 
 func _seed_for_pair(first: Driver.Upgrade, second: Driver.Upgrade) -> int:
 	for value in range(4096):
@@ -121,6 +185,8 @@ func _check_live_offer(game: Node, first: Driver.Upgrade) -> bool:
 	var source: Node = game.upgrade_menu
 	var expected := Rewards.draw(game._reward_seed, first)
 	if not _check(source.run_seed == game._reward_seed and source.offered_upgrades == expected and game._reward_offer == expected and source.buttons.keys() == expected, "界面与权威抽样集合必须一致"):
+		return false
+	if not _check_build_preview(source, first):
 		return false
 	var elapsed: float = game.elapsed_trial_seconds()
 	for choice in Rewards.POOL:
