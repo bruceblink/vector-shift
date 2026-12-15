@@ -159,8 +159,8 @@ msgstr "单发脉冲"
 msgid "DOUBLE PULSE"
 msgstr "双发脉冲"
 
-msgid "Return the orbs to the core with Impulse or Redirect. Watch for a second orb at half health."
-msgstr "用冲击或折轨将能量球送回核心。核心耐久减半后，小心第二颗球。"
+msgid "Return the orbs with Impulse or Redirect. At half health, the follow-up orb aims again."
+msgstr "用冲击或折轨回击能量球。核心耐久减半后，追发会重新瞄准。"
 
 msgid "Impulse the counterweight through the momentum switch."
 msgstr "冲击配重，让它穿过动量开关。"
@@ -767,3 +767,6 @@ msgstr "高效拦截"
 
 msgid "Redirect endurance"
 msgstr "折轨续航"
+
+msgid "FOLLOW-UP AIM"
+msgstr "追发瞄准"

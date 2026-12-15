@@ -122,7 +122,7 @@ static func configure(room: Node2D, index: int, branch: int, encounter: int, lay
 		# 核心只接收回击的能量球，机房不放置普通货物或守卫。
 		room.get_node("EnemyA").free()
 		cargo.free()
-		objective.instruction = "Return the orbs to the core with Impulse or Redirect. Watch for a second orb at half health."
+		objective.instruction = "Return the orbs with Impulse or Redirect. At half health, the follow-up orb aims again."
 		room.add_child(WARDEN.instantiate())
 	var gantry := AssemblyStation.new()
 	gantry.relay_bay = use_relay
