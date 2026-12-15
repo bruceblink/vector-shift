@@ -104,7 +104,7 @@ func _check_contract_run(game: Node, base: Dictionary) -> bool:
 
 func _choose_rebound(source: Control) -> bool:
 	var selector: OptionButton = source.route_selector
-	if not _check(selector.item_count == 3 and selector.get_item_id(2) == Station.DispatchRoute.REBOUND and selector.selected == 0, "第三路线明确可选且默认仍为货运线"):
+	if not _check(selector.item_count == 4 and selector.get_item_id(2) == Station.DispatchRoute.REBOUND and selector.selected == 0, "第三路线明确可选且默认仍为货运线"):
 		return false
 	if OS.get_cmdline_user_args().has("--rendered") and not await _check_localized_selector(source):
 		return false

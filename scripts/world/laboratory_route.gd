@@ -25,6 +25,10 @@ static func create(index: int, driver: Driver, station: bool = false, branch: in
 		layout = Station.freight_layout(layout_seed, encounter)
 		if layout.is_empty():
 			return null
+	elif station and index == 1 and branch == Station.DispatchRoute.CALIBRATION:
+		layout = Station.FreightLayout.generate(layout_seed, false, true)
+		if layout.is_empty():
+			return null
 	elif station and index == 1 and branch == Station.DispatchRoute.REBOUND:
 		layout = Station.ReboundLayout.generate(layout_seed)
 		if layout.is_empty():

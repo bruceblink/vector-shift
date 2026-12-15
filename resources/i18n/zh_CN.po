@@ -719,3 +719,27 @@ msgstr "装配站进度未保存。"
 
 msgid "No completed station report"
 msgstr "尚无已完成的装配站报告"
+
+msgid "BRAKE CALIBRATION BAY"
+msgstr "制动校准舱"
+
+msgid "Brake calibration bay / Re-accelerate"
+msgstr "制动校准舱 / 再加速"
+
+msgid "Brake the cargo, impulse it again, pass the switch and defeat the guard."
+msgstr "使货物减速，再次冲击，通过开关并击败守卫。"
+
+msgid "CALIBRATION MASS"
+msgstr "校准货物"
+
+msgid "CALIBRATION GUARD"
+msgstr "校准守卫"
+
+msgid "CALIBRATION: BRAKE"
+msgstr "校准：减速"
+
+msgid "CALIBRATION: BOOST"
+msgstr "校准：再冲击"
+
+msgid "CALIBRATION: PASS"
+msgstr "校准：通过开关"

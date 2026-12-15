@@ -52,7 +52,7 @@ static func _valid_station_report(report: Dictionary) -> bool:
 		return false
 	if upgrades[0] == upgrades[1] or upgrades.any(func(id): return id not in ["impulse", "range", "capacity", "efficiency"]):
 		return false
-	if report.get("dispatch_route") not in ["freight", "relay", "rebound"] or report.get("contract") not in ["disabled", "fulfilled", "failed"] or not report.get("progress_saved") is bool:
+	if report.get("dispatch_route") not in ["freight", "relay", "rebound", "calibration"] or report.get("contract") not in ["disabled", "fulfilled", "failed"] or not report.get("progress_saved") is bool:
 		return false
 	var encounter: Variant = report.get("freight_encounter")
 	if report.dispatch_route == "freight" and encounter not in ["standard", "brake_field", "mixed_patrol", "mixed_brake"]:

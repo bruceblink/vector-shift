@@ -1,11 +1,12 @@
 class_name AssemblyStation
 extends Node2D
 ## 装配站的工段布局和起重设备外观。机关激活与守卫伤害均由现有物理组件结算。
-enum DispatchRoute { FREIGHT, RELAY, REBOUND }
+enum DispatchRoute { FREIGHT, RELAY, REBOUND, CALIBRATION }
 enum FreightEncounter { STANDARD, BRAKE_FIELD, MIXED_PATROL, MIXED_BRAKE }
 const BAYS = ["RECEIVING / POWER FEED", "DISPATCH / FREIGHT LINE", "GANTRY CONTROL"]
 const RELAY_BAY := "RELAY SERVICE BAY"
 const REBOUND_BAY := "ELASTIC RETURN BAY"
+const CALIBRATION_BAY := "BRAKE CALIBRATION BAY"
 const ReboundLayout = preload("res://scripts/world/rebound_layout.gd")
 const REBOUND_RAIL = preload("res://scenes/world/rebound_rail.tscn")
 const ELASTIC_PUCK = preload("res://scenes/physics/elastic_puck.tscn")
@@ -23,7 +24,7 @@ const LAMP := Color("e8b775")
 var relay_bay := false
 
 static func is_valid_dispatch_route(branch: int) -> bool:
-	return branch in [DispatchRoute.FREIGHT, DispatchRoute.RELAY, DispatchRoute.REBOUND]
+	return branch in [DispatchRoute.FREIGHT, DispatchRoute.RELAY, DispatchRoute.REBOUND, DispatchRoute.CALIBRATION]
 
 static func is_valid_encounter(encounter: int) -> bool:
 	return encounter in [FreightEncounter.STANDARD, FreightEncounter.BRAKE_FIELD, FreightEncounter.MIXED_PATROL, FreightEncounter.MIXED_BRAKE]
@@ -88,6 +89,8 @@ static func configure(room: Node2D, index: int, branch: int, encounter: int, lay
 		_configure_relay_bay(room)
 	elif index == 1 and branch == DispatchRoute.REBOUND:
 		_configure_rebound_bay(room, layout)
+	elif index == 1 and branch == DispatchRoute.CALIBRATION:
+		_configure_calibration_bay(room, layout)
 	elif index == 1:
 		objective.instruction = freight_instruction(encounter)
 		# 只应用经过生成门禁的坐标；布局快照用于复验，不参与战斗结算。
@@ -174,6 +177,31 @@ static func _configure_rebound_bay(room: Node2D, layout: Dictionary) -> void:
 	var receiver := SWITCH.instantiate() as Area2D
 	receiver.position = Vector2(layout.switch_x, 552)
 	receiver.require_rebound = true
+	room.add_child(receiver)
+
+# 制动校准舱复用已验证的制动布局；通过开关确认实际减速后的主动再加速。
+static func _configure_calibration_bay(room: Node2D, layout: Dictionary) -> void:
+	var objective := room.get_node("CombatRoom")
+	objective.room_name = CALIBRATION_BAY
+	objective.require_momentum_switch = true
+	objective.instruction = "Brake the cargo, impulse it again, pass the switch and defeat the guard."
+	room.set_meta("calibration_layout", layout.duplicate())
+	var cargo := room.get_node("MassA") as RigidBody2D
+	cargo.position = Vector2(layout.cargo_x, FreightLayout.GROUND_Y)
+	cargo.label_text = "CALIBRATION MASS"
+	var guard := room.get_node("EnemyA") as RigidBody2D
+	guard.position = Vector2(layout.guard_x, FreightLayout.GROUND_Y)
+	guard.gravity_scale = 0.0
+	guard.max_health = 24.0
+	guard.enemy_label = "CALIBRATION GUARD"
+	var field := BRAKING_FIELD.instantiate() as Area2D
+	field.position = Vector2(layout.brake_x, 525)
+	field.brake_ratio = 0.55
+	room.add_child(field)
+	var receiver := SWITCH.instantiate() as Area2D
+	receiver.position = Vector2(layout.cargo_x + 220, 552)
+	receiver.required_momentum = 350.0
+	receiver.require_brake_recovery = true
 	room.add_child(receiver)
 
 func _ready() -> void:

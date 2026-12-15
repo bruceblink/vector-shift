@@ -78,6 +78,7 @@ cases=(
   "station_rebound_smoke.gd|90|fixed|en|both"
   "station_seed_input_smoke.gd|45|fixed|en|both"
   "station_report_smoke.gd|90|fixed|en|both"
+  "station_calibration_smoke.gd|90|fixed|en|both"
   "playtest_session_smoke.gd|100|real|zh_CN|both"
 )
 passed=0

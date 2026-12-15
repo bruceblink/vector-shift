@@ -78,7 +78,7 @@ func _begin_relay(game: Node, base: Dictionary, first: Driver.Upgrade) -> bool:
 		return false
 	var menu: Node = game.upgrade_menu
 	var selector: OptionButton = menu.route_selector
-	if not _check(selector != null and selector.item_count == 3 and menu.selected_dispatch_route() == Station.DispatchRoute.FREIGHT and Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(selector.get_global_rect()), "第一奖励应显示三条路线且默认货运线"):
+	if not _check(selector != null and selector.item_count == 4 and menu.selected_dispatch_route() == Station.DispatchRoute.FREIGHT and Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(selector.get_global_rect()), "第一奖励应显示四条路线且默认货运线"):
 		return false
 	selector.grab_focus()
 	_key(KEY_ENTER)
