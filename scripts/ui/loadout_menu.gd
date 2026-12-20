@@ -6,6 +6,8 @@ const Report = preload("res://scripts/core/playtest_report.gd")
 const Unlocks = preload("res://scripts/equipment/station_unlocks.gd")
 const Rewards = preload("res://scripts/equipment/station_rewards.gd")
 const UpgradeMenu = preload("res://scripts/ui/station_upgrade_menu.gd")
+const AudioSettings = preload("res://scripts/ui/audio_settings.gd")
+const AudioSettingsPanel = preload("res://scripts/ui/audio_settings_panel.gd")
 const ACCENT := Color("65DACE")
 const INK := Color("DEE5DF")
 const MUTED := Color("A8B6BF")
@@ -20,6 +22,9 @@ var slot_descriptions: Array[Label] = []
 var start_button: Button
 var station_button: Button
 var language_button: Button
+var audio_settings_button: Button
+var _audio_settings_panel: AudioSettingsPanel
+var audio_settings_path := AudioSettings.PATH
 var _completed_summary: Array = []
 var reset_button: Button
 var preview_stats: Dictionary = {}
@@ -46,6 +51,7 @@ var _seed_label: Label
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	AudioSettings.apply_saved_volume(audio_settings_path)
 	_build_interface()
 	_apply_indices(initial_indices)
 	_refresh_preview()
@@ -73,6 +79,11 @@ func _build_interface() -> void:
 	language_button.text = "中文 / English"
 	language_button.pressed.connect(_toggle_language)
 	heading.add_child(language_button)
+	audio_settings_button = Button.new()
+	audio_settings_button.name = "AudioSettings"
+	audio_settings_button.text = tr("AUDIO SETTINGS")
+	audio_settings_button.pressed.connect(_open_audio_settings)
+	heading.add_child(audio_settings_button)
 	station_button = Button.new()
 	station_button.text = "ENTER ABANDONED ASSEMBLY STATION  >"
 	station_button.pressed.connect(_start.bind(true))
@@ -142,11 +153,27 @@ func _build_interface() -> void:
 # 原生控件随语言更改自动翻译；带数值的文本需按原装配和报告重新格式化。
 func _toggle_language() -> void:
 	get_node("/root/LanguageSettings").toggle()
+	audio_settings_button.text = tr("AUDIO SETTINGS")
 	_refresh_preview()
 	if not _completed_summary.is_empty():
 		set_completion_message(_completed_summary[0], _completed_summary[1], _completed_summary[2])
 	_refresh_report_text()
 	_refresh_station_progress()
+
+# 主菜单持有一次音量设置面板，关闭后释放临时控件。
+func _open_audio_settings() -> void:
+	if is_instance_valid(_audio_settings_panel):
+		return
+	_audio_settings_panel = AudioSettingsPanel.new()
+	_audio_settings_panel.storage_path = audio_settings_path
+	_audio_settings_panel.closed.connect(_close_audio_settings)
+	add_child(_audio_settings_panel)
+
+func _close_audio_settings() -> void:
+	if is_instance_valid(_audio_settings_panel):
+		_audio_settings_panel.queue_free()
+		_audio_settings_panel = null
+		audio_settings_button.grab_focus()
 
 func _make_panel(parent: HBoxContainer, ratio: float) -> VBoxContainer:
 	var panel := PanelContainer.new()

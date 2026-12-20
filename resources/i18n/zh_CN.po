@@ -18,6 +18,24 @@ msgstr "配置矢量驱动器"
 msgid "Select one module per slot, then enter the station or the four-room laboratory."
 msgstr "每个槽位可选一个模块。装配后可进入装配站，或前往实验室挑战四个房间。"
 
+msgid "AUDIO SETTINGS"
+msgstr "音效设置"
+
+msgid "Sound effects"
+msgstr "音效"
+
+msgid "Off"
+msgstr "关闭"
+
+msgid "Saved on this device."
+msgstr "已保存在本机。"
+
+msgid "Could not save audio settings."
+msgstr "无法保存音效设置。"
+
+msgid "CLOSE"
+msgstr "关闭"
+
 msgid "01  /  EQUIPMENT"
 msgstr "01  /  装备"
 

@@ -1,6 +1,7 @@
 extends Node2D
 ## 实验室背景与原生 HUD 布局。全部图形由原创几何绘制，不改变物理碰撞形状。
 const Feedback = preload("res://scripts/ui/motion_feedback.gd")
+const RoomSfx = preload("res://scripts/audio/room_sfx.gd")
 const BACKGROUND := Color("17212B")
 const STRUCTURE := Color("576773")
 const VECTOR := Color("65DACE")
@@ -16,6 +17,11 @@ func _ready() -> void:
 	var feedback_layer := Feedback.new()
 	feedback_layer.name = "MotionFeedback"
 	add_child(feedback_layer)
+	# 纯无头玩法回归无需播放，音效专项会显式接入同一节点。
+	if DisplayServer.get_name() != "headless":
+		var sound_layer := RoomSfx.new()
+		sound_layer.name = "RoomSfx"
+		add_child(sound_layer)
 	if route_room:
 		$Interface/Footer.text = "ROOM RESOURCES RESET ON ADVANCE OR RETRY"
 	queue_redraw()

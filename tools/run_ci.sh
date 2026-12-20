@@ -80,6 +80,8 @@ cases=(
   "station_report_smoke.gd|90|fixed|en|both"
   "station_calibration_smoke.gd|90|fixed|en|both"
   "warden_reaim_smoke.gd|90|fixed|en|both"
+  "audio_runtime_smoke.gd|45|fixed|en|both"
+  "audio_settings_smoke.gd|45|fixed|en|both"
   "playtest_session_smoke.gd|100|real|zh_CN|both"
 )
 passed=0

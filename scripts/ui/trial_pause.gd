@@ -3,6 +3,8 @@ extends CanvasLayer
 const ACCENT := Color("65DACE")
 const INK := Color("DEE5DF")
 const MUTED := Color("A8B6BF")
+const AudioSettings = preload("res://scripts/ui/audio_settings.gd")
+const AudioSettingsPanel = preload("res://scripts/ui/audio_settings_panel.gd")
 
 signal pause_changed(paused: bool)
 
@@ -11,6 +13,9 @@ var location_name := "MOTION LABORATORY"
 var pause_button: Button
 var resume_button: Button
 var overlay: Control
+var audio_settings_button: Button
+var _audio_settings_panel: Control
+var audio_settings_path := AudioSettings.PATH
 var _owns_pause := false
 var _resume_pending := false
 
@@ -65,6 +70,12 @@ func _build_interface() -> void:
 	_add_label(stack, "ESC  Cancel an active lock, otherwise pause. P pauses directly.", 15, MUTED)
 	_add_label(stack, "Redirect keeps speed. Use the cost preview before release.", 15, MUTED)
 	_add_label(stack, "Return light guard shots or use moving masses.\nRetry and abandon still require confirmation after resuming.", 15, MUTED)
+	audio_settings_button = Button.new()
+	audio_settings_button.text = tr("AUDIO SETTINGS")
+	audio_settings_button.custom_minimum_size.y = 42
+	audio_settings_button.focus_mode = Control.FOCUS_ALL
+	audio_settings_button.pressed.connect(_open_audio_settings)
+	stack.add_child(audio_settings_button)
 	resume_button = Button.new()
 	resume_button.text = "RESUME TRIAL  [P / ESC]"
 	resume_button.custom_minimum_size.y = 46
@@ -84,6 +95,15 @@ func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
+	if is_instance_valid(_audio_settings_panel):
+		if key.keycode == KEY_ESCAPE or key.physical_keycode == KEY_ESCAPE:
+			_close_audio_settings()
+			get_viewport().set_input_as_handled()
+			return
+		var direct := key.keycode == KEY_P or key.physical_keycode == KEY_P
+		if direct or event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+		return
 	var direct := key.keycode == KEY_P or key.physical_keycode == KEY_P
 	var cancel := event.is_action_pressed("ui_cancel")
 	if not direct and not cancel:
@@ -100,6 +120,21 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	_pause()
+
+# 暂停期间打开独立设置层，Esc 只关闭设置并保留暂停状态。
+func _open_audio_settings() -> void:
+	if not _owns_pause or is_instance_valid(_audio_settings_panel):
+		return
+	_audio_settings_panel = AudioSettingsPanel.new()
+	_audio_settings_panel.storage_path = audio_settings_path
+	_audio_settings_panel.closed.connect(_close_audio_settings)
+	add_child(_audio_settings_panel)
+
+func _close_audio_settings() -> void:
+	if is_instance_valid(_audio_settings_panel):
+		_audio_settings_panel.queue_free()
+		_audio_settings_panel = null
+		audio_settings_button.grab_focus()
 
 # 房间切换已确认时，不允许在延迟切换前新建暂停状态。
 func disable_for_transition() -> void:
