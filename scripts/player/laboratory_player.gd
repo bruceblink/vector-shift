@@ -13,6 +13,8 @@ const VECTOR_COLOR := Color("65DACE")
 const SHELL := Color("A9B7BB")
 const FRAME := Color("344650")
 const CORE := Color("101922")
+const PLATE := Color("73858B")
+const WARM_MARK := Color("D6AD77")
 
 var evade_time := 0.0
 var health := 100.0
@@ -95,25 +97,67 @@ func _draw() -> void:
 	var gait := sin(_walk_phase) * minf(absf(velocity.x) / SPEED, 1.0) if is_on_floor() else 0.35
 	var shell := BODY_COLOR.lerp(Color("F1C1AC"), minf(_hit_flash * 3.0, 0.45))
 	draw_circle(Vector2(0, -5), 23.0, Color(tint, 0.06))
-	# 支撑关节的摆动仅用于动画；地面接触仍由 CharacterBody2D 负责。
+	_draw_legs(gait, shell)
+	_draw_backpack(tint)
+	_draw_chassis(shell, tint)
+	_draw_sensor(shell, tint)
+	_draw_evade_trails(tint)
+
+# 腿部摆动只改变绘制位置，地面接触仍由 CharacterBody2D 负责。
+func _draw_legs(gait: float, shell: Color) -> void:
 	for side in [-1.0, 1.0]:
-		var joint := Vector2(side * 10.0, 8.0)
-		var foot := Vector2(side * 12.0 + gait * side * 7.0, 21.0 - absf(gait) * 3.0)
-		draw_line(joint, foot, FRAME, 8.0, true)
-		draw_line(joint, foot, SHELL, 3.0, true)
-		draw_rect(Rect2(foot - Vector2(6, 3), Vector2(12, 6)), shell)
-	var hull := PackedVector2Array([Vector2(-14,-20),Vector2(9,-20),Vector2(17,-11),Vector2(17,5),Vector2(8,13),Vector2(-12,13),Vector2(-19,4),Vector2(-19,-9)])
+		var hip := Vector2(side * 8.0, 9.0)
+		var knee := Vector2(side * 11.0 + gait * side * 4.0, 16.0)
+		var foot := Vector2(side * 12.0 + gait * side * 7.0, 22.0 - absf(gait) * 2.0)
+		draw_line(hip, knee, FRAME, 8.0, true)
+		draw_line(hip, knee, SHELL, 3.0, true)
+		draw_circle(knee, 3.0, PLATE)
+		draw_line(knee, foot, FRAME, 7.0, true)
+		draw_line(knee, foot, SHELL, 2.5, true)
+		draw_rect(Rect2(foot - Vector2(7, 3), Vector2(14, 6)), shell)
+		draw_line(foot + Vector2(-5, 2), foot + Vector2(5, 2), CORE, 1.5)
+
+# 背部模块随现有朝向移动到机体后方，只绘制外观。
+func _draw_backpack(tint: Color) -> void:
+	var back := -_facing
+	draw_rect(Rect2(Vector2(back * 19.0 - 5.0, -12.0), Vector2(10.0, 22.0)), FRAME)
+	draw_rect(Rect2(Vector2(back * 19.0 - 3.0, -9.0), Vector2(6.0, 16.0)), PLATE)
+	draw_line(Vector2(back * 19.0 - 2.0, -5.0), Vector2(back * 19.0 + 2.0, -5.0), tint, 2.0)
+	draw_line(Vector2(back * 19.0 - 2.0, 1.0), Vector2(back * 19.0 + 2.0, 1.0), WARM_MARK, 2.0)
+
+# 胸甲和工具臂只读取现有朝向，保持左右转向时轮廓连贯。
+func _draw_chassis(shell: Color, tint: Color) -> void:
+	var hull := PackedVector2Array([Vector2(-12,-18),Vector2(8,-18),Vector2(15,-10),Vector2(15,5),Vector2(8,12),Vector2(-11,12),Vector2(-16,4),Vector2(-16,-9)])
 	draw_colored_polygon(hull, shell)
 	var outline := hull.duplicate()
 	outline.append(hull[0])
 	draw_polyline(outline, CORE, 2.0, true)
-	draw_rect(Rect2(-13, -14, 25, 11), FRAME)
-	draw_line(Vector2(-9, -8), Vector2(7, -8), tint, 3.0, true)
-	draw_circle(Vector2(_facing * 10.0, -8), 3.0, tint)
-	draw_rect(Rect2(-10, 0, 18, 8), CORE)
-	draw_arc(Vector2(-1, 4), 4.0, 0.0, TAU, 16, tint, 2.0, true)
-	draw_line(Vector2(-3, -20), Vector2(-7, -30), SHELL, 2.0)
-	draw_circle(Vector2(-7, -30), 3.0, tint)
+	draw_line(Vector2(-12, -11), Vector2(-15, -4), PLATE, 2.0)
+	draw_line(Vector2(11, -11), Vector2(14, -4), PLATE, 2.0)
+	draw_rect(Rect2(-8, -5, 16, 14), CORE)
+	draw_rect(Rect2(-6, -3, 12, 10), FRAME)
+	draw_circle(Vector2.ZERO, 4.0, tint)
+	draw_line(Vector2(-5, 7), Vector2(5, 7), WARM_MARK, 1.5)
+	var tool_elbow := Vector2(_facing * 19.0, 3.0)
+	var tool_hand := tool_elbow + Vector2(_facing * 5.0, 0.0)
+	draw_line(Vector2(_facing * 12.0, -5.0), tool_elbow, FRAME, 7.0, true)
+	draw_circle(tool_elbow, 3.0, WARM_MARK)
+	draw_rect(Rect2(tool_hand - Vector2(4.0, 2.0), Vector2(8.0, 4.0)), SHELL)
+	draw_line(tool_hand + Vector2(_facing * 4.0, 0.0), tool_hand + Vector2(_facing * 9.0, 0.0), tint, 2.0)
+
+# 头部传感器和天线按同一朝向显示。
+func _draw_sensor(shell: Color, tint: Color) -> void:
+	draw_rect(Rect2(-12, -25, 24, 13), FRAME)
+	draw_rect(Rect2(-9, -22, 18, 6), CORE)
+	draw_line(Vector2(-7, -19), Vector2(7, -19), tint, 2.0, true)
+	draw_circle(Vector2(_facing * 8.0, -19), 2.5, tint)
+	draw_rect(Rect2(-7, -13, 14, 3), shell)
+	var antenna_base := Vector2(-_facing * 6.0, -25.0)
+	draw_line(antenna_base, antenna_base + Vector2(-_facing * 4.0, -5.0), PLATE, 2.0)
+	draw_circle(antenna_base + Vector2(-_facing * 4.0, -5.0), 2.0, WARM_MARK)
+
+# 闪避轨迹只表示既有闪避状态，不改变速度或碰撞。
+func _draw_evade_trails(tint: Color) -> void:
 	if evade_time > 0.0:
 		for i in range(3):
 			var x := -_facing * (23.0 + i * 12.0)

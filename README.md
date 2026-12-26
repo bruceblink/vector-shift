@@ -112,6 +112,7 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - [x] P5 制动校准舱、制动后主动再加速联锁（[已通过远端 CI](https://github.com/bruceblink/vector-shift/actions/runs/49556566818)）
 - [x] P5 双强化构筑预览与中英文候选卡片（[已通过远端 CI](https://github.com/bruceblink/vector-shift/actions/runs/49557574971)）
 - [x] P5 龙门守卫长独立追发瞄准及六种构筑反制（本地验收）
+- [x] P5 玩家维护机器人原创几何绘制第一段（Godot 4.7.2 Quick 39/39，Windows 实际窗口渲染检查）
 - [x] P5 本机装配站通关历史与最佳用时（[实现提交](https://github.com/bruceblink/vector-shift/commit/465f4c31ee84996ef840900be3779bf33a2a5ad1)）
 - [x] P5 通关里程碑与跨轮次模块解锁（本地验收）
 - [x] 简体中文与英文切换、语言偏好本地保存（[实现提交](https://github.com/bruceblink/vector-shift/commit/e1e7e29)）
