@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#1c2b34"/>
+      <stop offset=".46" stop-color="#314148"/>
+      <stop offset="1" stop-color="#16232c"/>
+    </linearGradient>
+    <linearGradient id="frame" x2="0" y2="1">
+      <stop stop-color="#53636a"/>
+      <stop offset=".18" stop-color="#3c4d55"/>
+      <stop offset=".75" stop-color="#2e3e47"/>
+      <stop offset="1" stop-color="#202d37"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#45585f" stop-opacity=".46"/>
+      <stop offset=".5" stop-color="#25383e" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#131e28" stop-opacity=".68"/>
+    </linearGradient>
+    <linearGradient id="floor-shade" x2="0" y2="1">
+      <stop stop-color="#131d25" stop-opacity="0"/>
+      <stop offset="1" stop-color="#131d25"/>
+    </linearGradient>
+    <pattern id="vent" width="10" height="7" patternUnits="userSpaceOnUse">
+      <path fill="#1c2830" d="M0 0h10v4H0z"/>
+      <path fill="#44535a" d="M0 4h10v1H0z"/>
+    </pattern>
+    <g id="sensor-stack">
+      <path fill="#1b2931" d="M0 12 12 0h54l12 12v151l-12 13H12L0 164Z"/>
+      <path fill="url(#frame)" d="M5 15 14 5h50l9 10v145l-10 11H15L5 160Z"/>
+      <path fill="#1d2a33" d="M14 27h50v128H14z"/>
+      <path fill="#49595e" d="M21 35h36v21H21zm0 42h36v21H21zm0 42h36v21H21z"/>
+      <path fill="#24383e" d="M24 38h30v15H24zm0 42h30v15H24zm0 42h30v15H24z"/>
+      <path fill="#4e6568" d="M28 44h13v2H28zm0 42h13v2H28zm0 42h13v2H28z"/>
+      <path class="c-rust" d="M45 43h5v4h-5zm0 42h5v4h-5zm0 42h5v4h-5z"/>
+    </g>
+  </defs>
+
+  <rect width="1280" height="520" fill="url(#wall)"/>
+  <path class="c-seam" d="M0 28h1280v36H0zm0 141h1280v3H0zm0 190h1280v4H0z"/>
+  <path fill="#45545b" d="M0 31h1280v2H0zm0 33h1280v2H0z"/>
+  <path class="c-recess" d="M71 270h217l26 24v118l-24 25H71l-25-24V296zm942-1h195l25 26v117l-24 24h-195l-25-24V294Z"/>
+  <path fill="url(#frame)" d="M75 276h210l23 21v112l-20 22H74l-22-21V300zm940-1h190l22 23v111l-20 21h-190l-22-21V298Z"/>
+  <path fill="#27373e" d="M73 326h215v82H73zm942 0h192v82h-192z"/>
+  <path fill="url(#vent)" d="M88 340h185v47H88zm944 0h159v47h-159z"/>
+  <path class="c-edge" d="M88 335h185v2H88zm944 0h159v2h-159z"/>
+
+  <!-- 观察窗在桁架下方，窗底压暗，以衬托减速场与开关的读数。 -->
+  <g transform="translate(0 90)">
+    <path class="c-recess" d="M344 98h606l37 37v173l-36 37H344l-43-37V137Z"/>
+    <path fill="url(#frame)" d="M349 104h598l34 34v167l-34 34H347l-40-34V140Z"/>
+    <path fill="#627179" opacity=".68" d="M349 104h598l34 34v5l-36-34H351l-44 36v-5Z"/>
+    <path fill="#141f27" d="M372 126h551l31 26v129l-33 30H371l-34-30V154Z"/>
+    <path fill="#24353c" d="M378 133h541l28 24v121l-29 26H375l-31-26V157Z"/>
+    <path fill="#1b2931" d="M350 252h591v22H350zm96-98h185v5H446zm212 0h183v5H658Z"/>
+    <path fill="#283e43" d="M466 178h359v61H466z"/>
+    <path fill="#344b50" d="M491 189h179v38H491zm234-2h78v42h-78z"/>
+    <ellipse cx="645" cy="207" rx="48" ry="49" fill="#15232b"/>
+    <ellipse cx="645" cy="207" rx="41" ry="42" fill="#465c63"/>
+    <ellipse cx="645" cy="207" rx="34" ry="35" fill="#273b42"/>
+    <ellipse cx="645" cy="207" rx="21" ry="22" fill="#374d54"/>
+    <path fill="#596e71" d="M642 174h6v10h-6zm0 56h6v10h-6zm-30-26h10v6h-10zm56 0h10v6h-10Z"/>
+    <use href="#sensor-stack" x="371" y="148"/>
+    <use href="#sensor-stack" x="843" y="148"/>
+    <path fill="url(#glass)" d="M378 133h541l28 24v121l-29 26H375l-31-26V157Z"/>
+    <path fill="#819091" opacity=".11" d="M344 158l34-25h71l-78 69h-27zm162-25h21l-83 74h-21zM810 133h34l-61 54h-34Z"/>
+    <path class="c-recess" d="M475 133h10v171h-10zm342 0h10v171h-10Z"/>
+    <path class="c-edge" d="M475 136h2v162h-2zm342 0h2v162h-2Z"/>
+    <path class="c-rust" d="M341 322h90v5h-90zm516 0h90v5h-90Z"/>
+  </g>
+  <rect y="352" width="1280" height="168" fill="url(#floor-shade)"/>
+</svg>

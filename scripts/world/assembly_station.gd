@@ -22,6 +22,11 @@ const WALL_TEXTURES = [
 	preload("res://assets/assembly_station/station-wall.png"),
 	preload("res://assets/assembly_station/station-gantry-control-wall.png"),
 ]
+const DISPATCH_WALL_TEXTURES = {
+	DispatchRoute.RELAY: preload("res://assets/assembly_station/station-relay-wall.png"),
+	DispatchRoute.REBOUND: preload("res://assets/assembly_station/station-rebound-wall.png"),
+	DispatchRoute.CALIBRATION: preload("res://assets/assembly_station/station-calibration-wall.png"),
+}
 const GANTRY_TEXTURE = preload("res://assets/assembly_station/station-gantry.png")
 const DECK_TEXTURE = preload("res://assets/assembly_station/station-deck.png")
 const TRACK_TEXTURE = preload("res://assets/assembly_station/station-track.png")
@@ -30,6 +35,7 @@ const CABINET_TEXTURE = preload("res://assets/assembly_station/station-cabinet.p
 const STEEL := Color("3e5059")
 const RUST := Color("996748")
 const LAMP := Color("e8b775")
+const CARGO_LABEL_FIRST_ROW_Y := 68.0
 
 var receiving_bay := false
 var relay_bay := false
@@ -74,8 +80,10 @@ static func freight_layout(seed_value: int, encounter: int) -> Dictionary:
 # 在入树前放置载荷、接收器和守卫，整房重试时重新生成同一分支。
 static func configure(room: Node2D, index: int, branch: int, encounter: int, layout: Dictionary) -> void:
 	room.location_name = "ABANDONED ASSEMBLY STATION"
-	# 按已校验的工段索引选背景。第二工段的各条路线共用装运墙面。
+	# 第二工段按路线选墙面。货运线的各类遭遇保留同一座闸门。
 	room.wall_texture = WALL_TEXTURES[index]
+	if index == 1:
+		room.wall_texture = DISPATCH_WALL_TEXTURES.get(branch, room.wall_texture)
 	room.deck_texture = DECK_TEXTURE
 	var use_relay := index == 1 and branch == DispatchRoute.RELAY
 	var use_patrol := index == 1 and branch == DispatchRoute.FREIGHT and has_patrol(encounter)
@@ -161,7 +169,7 @@ static func _configure_relay_bay(room: Node2D) -> void:
 	a.label_text = "RELAY A"
 	b.label_text = "RELAY B"
 	# 两行标签避开开关端盖和阈值文字，配重接触时也可分别辨认。
-	a.label_baseline_y = 68.0
+	a.label_baseline_y = CARGO_LABEL_FIRST_ROW_Y
 	b.label_baseline_y = 81.0
 	guard.enemy_label = "SERVICE GUARD"
 	guard.max_health = 14.0
@@ -184,6 +192,8 @@ static func _configure_rebound_bay(room: Node2D, layout: Dictionary) -> void:
 	room.get_node("MassA").free()
 	var puck := ELASTIC_PUCK.instantiate() as RigidBody2D
 	puck.position = Vector2(layout.puck_x, ReboundLayout.GROUND_Y)
+	# 圆盘经过回流开关时，质量标签显示在动量读数下方。
+	puck.label_baseline_y = CARGO_LABEL_FIRST_ROW_Y
 	room.add_child(puck)
 	var rail := REBOUND_RAIL.instantiate() as StaticBody2D
 	rail.position = Vector2(layout.rail_x, 542)
@@ -208,6 +218,8 @@ static func _configure_calibration_bay(room: Node2D, layout: Dictionary) -> void
 	var cargo := room.get_node("MassA") as RigidBody2D
 	cargo.position = Vector2(layout.cargo_x, FreightLayout.GROUND_Y)
 	cargo.label_text = "CALIBRATION MASS"
+	# 货物经过校准开关或靠近守卫时，质量标签使用独立一行。
+	cargo.label_baseline_y = CARGO_LABEL_FIRST_ROW_Y
 	var guard := room.get_node("EnemyA") as RigidBody2D
 	guard.position = Vector2(layout.guard_x, FreightLayout.GROUND_Y)
 	guard.gravity_scale = 0.0

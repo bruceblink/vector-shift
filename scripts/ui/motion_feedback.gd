@@ -47,16 +47,17 @@ func _on_braked(body: RigidBody2D, before: Vector2, after: Vector2) -> void:
 	if before.length() <= 0.0:
 		return
 	var decrease := 100.0 * (1.0 - after.length() / before.length())
-	_add_effect(body.global_position, Color("8CA9BA"), tr("BRAKE  -%.0f%%") % decrease, after.normalized())
+	# 减速后立即再冲击时，两条提示会出现在同一物体附近。将减速文字抬高。
+	_add_effect(body.global_position, Color("8CA9BA"), tr("BRAKE  -%.0f%%") % decrease, after.normalized(), 22.0)
 
 func _on_switch_activated(body: RigidBody2D, _momentum: float) -> void:
 	# 开关自身显示实测动量，这里只在触发刚体处绘制短时圆环。
 	_add_effect(body.global_position, VECTOR, "", Vector2.ZERO)
 
-func _add_effect(point: Vector2, tint: Color, text: String, direction: Vector2) -> void:
+func _add_effect(point: Vector2, tint: Color, text: String, direction: Vector2, label_rise: float = 0.0) -> void:
 	if _effects.size() >= MAX_EFFECTS:
 		_effects.pop_front()
-	_effects.append({"point": to_local(point), "color": tint, "text": text, "direction": direction, "age": 0.0})
+	_effects.append({"point": to_local(point), "color": tint, "text": text, "direction": direction, "age": 0.0, "label_rise": label_rise})
 
 func _physics_process(_delta: float) -> void:
 	_sample_frame += 1
@@ -118,7 +119,7 @@ func _draw_effect(effect: Dictionary) -> void:
 		return
 	var font := ThemeDB.fallback_font
 	var label := tr(effect.text)
-	var label_position := point + Vector2(-22, -40 - age * 25.0)
+	var label_position := point + Vector2(-22, -40 - age * 25.0 - float(effect.label_rise))
 	if effect.text == TRANSFER_LABEL:
 		# 在碰撞点正上方显示传递，降低文字上浮幅度，避开更高的开关状态和冲击提示。
 		label_position = point - Vector2(font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x * 0.5, 30.0 + age * 12.0)

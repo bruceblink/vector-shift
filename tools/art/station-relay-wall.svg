@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#1b2832"/>
+      <stop offset=".39" stop-color="#2d3c45"/>
+      <stop offset="1" stop-color="#16212a"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#4a575e"/>
+      <stop offset=".14" stop-color="#35454f"/>
+      <stop offset=".82" stop-color="#293842"/>
+      <stop offset="1" stop-color="#1e2a33"/>
+    </linearGradient>
+    <linearGradient id="floor-shade" x2="0" y2="1">
+      <stop stop-color="#131d25" stop-opacity="0"/>
+      <stop offset="1" stop-color="#131d25"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".41" cy=".34" r=".55">
+      <stop stop-color="#78887d" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#78887d" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="slots" width="8" height="7" patternUnits="userSpaceOnUse">
+      <path fill="#18232b" d="M0 0h8v4H0z"/>
+      <path fill="#37444a" d="M0 4h8v1H0z"/>
+    </pattern>
+    <g id="rack">
+      <path class="c-recess" d="M0 18 20 0h137l22 22v122l-22 24H20L0 147Z"/>
+      <path fill="url(#steel)" d="M6 21 22 6h133l18 18v118l-19 20H23L6 144Z"/>
+      <path fill="#56616a" opacity=".59" d="M22 6h133l18 18H21L6 38V21Z"/>
+      <path fill="#18232a" d="M30 32h119v96H30z"/>
+      <path fill="#26343a" d="M35 37h109v86H35z"/>
+      <path fill="url(#slots)" d="M44 57h91v52H44z"/>
+      <path fill="#66554a" d="M44 48h25v3H44zm66 0h25v3h-25z"/>
+      <path class="c-edge" d="M43 116h92v2H43zm2 21h36v2H45zm53 0h35v2H98z"/>
+      <path fill="#19262e" d="M66 152h46v16H66z"/>
+      <path class="c-edge" d="M73 155h32v13H73z"/>
+      <path fill="#7b6757" opacity=".55" d="M79 156h3v12h-3zm8 0h3v12h-3zm8 0h3v12h-3z"/>
+    </g>
+  </defs>
+
+  <rect width="1280" height="520" fill="url(#wall)"/>
+  <path class="c-seam" d="M0 28h1280v34H0zm0 146h1280v4H0zm0 168h1280v3H0z"/>
+  <path fill="#3a4850" d="M0 31h1280v3H0zM0 64h1280v2H0z"/>
+  <path fill="#1a2831" d="M39 70h42v412l-24 28H18v-25l21-24zm1160 0h42v391l21 24v25h-39l-24-28Z"/>
+  <path fill="#3a4952" d="M49 71h5v390l-23 30v15h-4v-18l22-29zm1172 0h5v388l22 29v18h-4v-15l-23-30z"/>
+  <path class="c-recess" d="M94 270h218l24 21v110l-22 23H94l-21-23V291zm709-9h353l19 23v122l-23 18H819l-22-22V285Z"/>
+  <path fill="url(#steel)" d="M98 275h212l21 18v106l-20 19H97l-18-19V293zm709-9h347l16 20v118l-21 15H822l-19-18V287Z"/>
+  <path fill="#26343b" d="M102 322h195v78H102zm721-17h323v97H823z"/>
+  <path fill="url(#slots)" d="M111 342h177v45H111zm904-14h115v58h-115z"/>
+  <path fill="#47565e" d="M110 334h179v2H110zm727-15h151v2H837zm0 63h151v2H837z"/>
+
+  <!-- 成对检修柜共用一条线槽。铜排延伸到联锁面板的安装位。 -->
+  <path class="c-recess" d="M310 74h475l25 26v132l-27 32H308l-28-32V105Z"/>
+  <path fill="#28363f" d="M316 82h465l22 22v126l-25 27H314l-26-27V107Z"/>
+  <path fill="#4c5a63" d="M316 82h465l22 22v4l-24-22H318l-30 25v-4Z"/>
+  <path fill="#1c2931" d="M334 103h423l23 23v91l-24 28H333l-20-24v-98Z"/>
+  <use href="#rack" x="338" y="103"/>
+  <use href="#rack" x="566" y="103"/>
+  <path fill="none" stroke="#17232c" stroke-width="22" stroke-linejoin="round" d="M427 260v19l24 23v31m204-73v17l-24 25v30M517 185h49"/>
+  <path fill="none" stroke="#57493f" stroke-width="12" stroke-linejoin="round" d="M427 260v19l24 23v31m204-73v17l-24 25v30M517 185h49"/>
+  <path fill="none" stroke="#827060" stroke-width="2" opacity=".64" stroke-linejoin="round" d="M424 260v20l24 23v30m204-73v16l-24 25v31M517 182h49"/>
+  <path fill="#1b252e" d="M342 326h360v100l-22 16H366l-24-18Z"/>
+  <path class="c-edge" d="M342 326h360v5H342zM366 437h314v5H366z"/>
+  <path class="c-rust" d="M350 344h5v58h-5zm339 0h5v58h-5z"/>
+  <rect width="1280" height="520" fill="url(#light)"/>
+  <rect y="370" width="1280" height="150" fill="url(#floor-shade)"/>
+</svg>

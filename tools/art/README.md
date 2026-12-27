@@ -1,6 +1,8 @@
 # 游戏美术源文件
 
-装配站墙面宽 1280 px，高 520 px，从视口 y=80 延伸到地面。`station-wall.svg` 绘制装运区的货运闸门，各分支共用。`station-gantry-control-wall.svg` 绘制龙门机房的承重结构和深色机位。`station-gantry.svg` 绘制共用桁架，宽 1192 px，高 48 px。灰蓝钢材、沉暗凹槽与低饱和锈色用于背景。局内的青色、琥珀色和红色提示由 Godot 绘制。
+装配站墙面宽 1280 px，高 520 px，从视口 y=80 延伸到地面。`station-wall.svg` 绘制货运线各类遭遇共用的货运闸门。`station-gantry-control-wall.svg` 绘制龙门机房的承重结构和深色机位。`station-gantry.svg` 绘制共用桁架，宽 1192 px，高 48 px。灰蓝钢材、沉暗凹槽与低饱和锈色用于背景。局内的青色、琥珀色和红色提示由 Godot 绘制。
+
+`station-relay-wall.svg` 用成对检修柜与铜排衬托中继联锁面板。`station-rebound-wall.svg` 用高处的液压缓冲器区分弹性回流舱。`station-calibration-wall.svg` 用观察窗、测量转鼓和传感器区分制动校准舱。三张墙面的下部压暗，给配重、动量开关、减速场和反弹板留出清楚的背景。
 
 `station-receiving-wall.svg` 是收料区墙面，尺寸和位置与共用墙面相同。凹入式馈电设备以陶瓷绝缘子和铜排形成主轮廓，右侧检修门衬托现有配电柜。Godot 在墙面坐标 (637, 368) 处绘制馈电灯。只有真实动量开关已接通时，灯才亮起。
 
@@ -22,6 +24,9 @@
 
 ```text
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/station-wall.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/wall --backend resvg_py --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/station-relay-wall.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/relay-wall --backend resvg_py --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/station-rebound-wall.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/rebound-wall --backend resvg_py --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/station-calibration-wall.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/calibration-wall --backend resvg_py --strict-qc
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/station-receiving-wall.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/receiving-wall --backend resvg_py --strict-qc
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/station-gantry-control-wall.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/gantry-control-wall --backend resvg_py --strict-qc
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/station-gantry.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/gantry --backend resvg_py --strict-qc

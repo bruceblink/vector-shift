@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#1a2730"/>
+      <stop offset=".46" stop-color="#2e3a42"/>
+      <stop offset="1" stop-color="#171f27"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#4d5b63"/>
+      <stop offset=".24" stop-color="#3c4b54"/>
+      <stop offset=".64" stop-color="#2a3842"/>
+      <stop offset="1" stop-color="#202c35"/>
+    </linearGradient>
+    <linearGradient id="rod" x2="0" y2="1">
+      <stop stop-color="#3d4b54"/>
+      <stop offset=".27" stop-color="#667179"/>
+      <stop offset=".52" stop-color="#4b5b63"/>
+      <stop offset="1" stop-color="#293740"/>
+    </linearGradient>
+    <linearGradient id="floor-shade" x2="0" y2="1">
+      <stop stop-color="#131d25" stop-opacity="0"/>
+      <stop offset="1" stop-color="#131d25"/>
+    </linearGradient>
+    <pattern id="tread" width="18" height="10" patternUnits="userSpaceOnUse">
+      <path fill="#5c524c" d="M0 0h7l10 10h-7z"/>
+    </pattern>
+    <pattern id="bellows" width="17" height="64" patternUnits="userSpaceOnUse">
+      <path fill="#25323a" d="M0 0h17v64H0z"/>
+      <path fill="#141e26" d="M1 0h6v64H1z"/>
+      <path fill="#45535a" d="M7 0h3v64H7z"/>
+    </pattern>
+    <g id="brace">
+      <path class="c-recess" d="M0 34 35 0h68v51l-30 63-7 160H10L0 92Z"/>
+      <path fill="url(#steel)" d="M7 37 38 7h58v42l-29 64-7 154H17L7 91Z"/>
+      <path class="c-edge" d="M38 7h58v4H40L10 39v53H7V37z"/>
+      <path fill="#202d35" d="M19 76h44l-15 36v94H24Z"/>
+      <path fill="url(#tread)" d="M23 54h59v10H23zm3 156h21v9H26Z"/>
+      <path fill="#19262e" d="M15 252h49v11H15z"/>
+    </g>
+  </defs>
+
+  <rect width="1280" height="520" fill="url(#wall)"/>
+  <path class="c-seam" d="M0 31h1280v24H0zm0 127h1280v4H0zm0 190h1280v4H0z"/>
+  <path fill="#3a474f" d="M0 32h1280v2H0zM0 56h1280v2H0z"/>
+  <path class="c-recess" d="M78 274h267l27 25v113l-21 22H78l-23-23V299zm897 27h226l24 24v91l-21 21H979l-24-21v-92Z"/>
+  <path fill="#2b3943" d="M82 281h260l24 21v107l-18 19H81l-20-20V302zm897 25h219l22 23v85l-19 18H981l-21-19v-86Z"/>
+  <path fill="#233039" d="M82 324h259v73H82zm902 9h210v66H984Z"/>
+  <path class="c-edge" d="M100 330h226v2H100zm899 8h179v2H999z"/>
+  <path class="c-seam" d="M100 378h226v4H100zm899 0h179v4H999z"/>
+
+  <!-- 缓冲器主体在桁架下方，实机反弹板在前景轨道上。 -->
+  <g transform="translate(0 96)">
+    <path class="c-recess" d="M398 89h565l43 41v130l-41 58H401l-52-55V142Z"/>
+    <path fill="url(#steel)" d="M402 96h557l40 38v124l-38 54H405l-49-51V145Z"/>
+    <path fill="#595d59" opacity=".62" d="M402 96h557l40 38v5l-42-38H404l-48 49v-5Z"/>
+    <path fill="#1c272d" d="M423 114h510l37 30v99l-31 38H417l-36-38V150Z"/>
+    <path fill="#232e33" d="M439 126h483l31 25v83l-24 31H432l-34-31v-73Z"/>
+    <path fill="#333f44" d="M430 133h503v3H430zm-7 121h512v3H423z"/>
+    <path fill="none" stroke="#473f3b" stroke-width="8" stroke-linejoin="round" d="M458 151v-8l17-14h392l16 16v19m38 65v13l-18 15H471l-19-16v-19"/>
+    <path class="c-recess" d="M431 169h538v72H431z"/>
+    <path fill="url(#rod)" d="M433 182h511v43H433z"/>
+    <path fill="url(#bellows)" d="M526 170h119v64H526z"/>
+    <path fill="#1a252d" d="M510 167h17v70h-17zm134 0h22v70h-22Z"/>
+    <path fill="url(#steel)" d="M663 154h216l27 19v57l-27 20H663l-12-15v-66Z"/>
+    <path fill="#59666b" d="M667 158h209l23 16H667z"/>
+    <path class="c-rust" d="M678 179h176v7H678z"/>
+    <path fill="#22313a" d="M675 204h198v24H675Z"/>
+    <path class="c-edge" d="M682 207h184v3H682Z"/>
+    <use href="#brace" x="379" y="116"/>
+    <use href="#brace" transform="translate(984 116) scale(-1 1)"/>
+    <path fill="#3e3837" d="M486 326h90l-18 12h-83zM875 326h-90l18 12h83z"/>
+  </g>
+  <rect y="350" width="1280" height="170" fill="url(#floor-shade)"/>
+</svg>
