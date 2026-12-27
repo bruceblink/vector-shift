@@ -40,7 +40,7 @@ func _init() -> void:
 	f.close()
 	quit(0)
 '''
-PLAYTEST = """Vector Shift 0.1.0
+PLAYTEST = """Vector Shift - Motion Laboratory 0.1.0
 PRIVATE PLAYTEST / NOT FOR REDISTRIBUTION
 
 Linux: extract the archive, then run ./VectorShift.x86_64.
