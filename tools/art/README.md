@@ -12,6 +12,8 @@
 
 交互物件使用 `kinetic-wheel.svg`（32×32 px）、`switch-cap.svg`（36×12 px）、`rebound-rail.svg`（20×116 px）和 `braking-emitter.svg`（90×10 px）。四张图均以两倍分辨率烘焙。轮芯保留质量和弹性标记，开关与反弹板根据实际激活和反弹状态绘制信号灯，减速场端部保留半透明作用区。
 
+装备与奖励界面共用 `menu-background.svg`（1280×720 px）。`menu-impulse.svg`、`menu-range.svg`、`menu-capacity.svg`、`menu-efficiency.svg` 和 `menu-reaction.svg` 对应冲击、范围、容量、折轨效率和碰撞回收。五张功能图标的逻辑大小均为 88×80 px，以两倍分辨率烘焙。界面缩放图标，原生控件处理焦点、点击和实际装备数据。
+
 使用 [Agent Sprite Forge](https://github.com/0x0funky/agent-sprite-forge/tree/dfdb45086a2a660443215f5780d73c1b0bae401a) 提交 `dfdb45086a2a660443215f5780d73c1b0bae401a` 的 `codeart2d` 烘焙。使用 `resvg-py` 0.5.0。素材由原创 SVG 渲染。`station-palette.json` 提供共用的钢材和锈色。
 
 在仓库根目录运行下列命令。将 `<forge>` 换成该仓库的本地目录，并为每次烘焙指定新的输出目录。
@@ -34,6 +36,12 @@ python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/kin
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/switch-cap.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/switch-cap --backend resvg_py --zoom 2 --strict-qc
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/rebound-rail.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/rebound-rail --backend resvg_py --zoom 2 --strict-qc
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/braking-emitter.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/braking-emitter --backend resvg_py --zoom 2 --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/menu-background.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/menu-background --backend resvg_py --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/menu-impulse.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/menu-impulse --backend resvg_py --zoom 2 --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/menu-range.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/menu-range --backend resvg_py --zoom 2 --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/menu-capacity.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/menu-capacity --backend resvg_py --zoom 2 --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/menu-efficiency.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/menu-efficiency --backend resvg_py --zoom 2 --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/menu-reaction.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/menu-reaction --backend resvg_py --zoom 2 --strict-qc
 ```
 
-检查各输出的 `codeart-meta.json` 和 `base/` 中的 PNG。将验收后的环境、首领和交互物件素材放入 `assets/assembly_station/`，玩家素材放入 `assets/player/`，普通守卫素材放入 `assets/guards/`。
+检查各输出的 `codeart-meta.json` 和 `base/` 中的 PNG。将验收后的环境、首领和交互物件素材放入 `assets/assembly_station/`，玩家素材放入 `assets/player/`，普通守卫素材放入 `assets/guards/`，菜单素材放入 `assets/ui/`。

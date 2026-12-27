@@ -3,6 +3,13 @@ extends Control
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const Station = preload("res://scripts/world/assembly_station.gd")
 const Rewards = preload("res://scripts/equipment/station_rewards.gd")
+const MenuArt = preload("res://scripts/ui/menu_art.gd")
+const UPGRADE_ICONS := {
+	Driver.Upgrade.IMPULSE: MenuArt.IMPULSE,
+	Driver.Upgrade.RANGE: MenuArt.RANGE,
+	Driver.Upgrade.CAPACITY: MenuArt.CAPACITY,
+	Driver.Upgrade.EFFICIENCY: MenuArt.EFFICIENCY,
+}
 const TITLES := {
 	Driver.Upgrade.IMPULSE: "Impulse strength",
 	Driver.Upgrade.RANGE: "Control range",
@@ -44,6 +51,7 @@ var _abandon_armed := false
 # 在固定的 1280 × 720 逻辑视口内布局，整块选项都能点击。
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	MenuArt.add_background(self)
 	_label(self, tr("Run seed: %d") % run_seed, 38, 14, MUTED)
 	_label(self, "ABANDONED ASSEMBLY STATION", 74, 16, ACCENT)
 	var second := first_upgrade != Driver.Upgrade.NONE
@@ -170,29 +178,10 @@ func _style(background: Color, border: Color) -> StyleBoxFlat:
 	style.set_corner_radius_all(8)
 	return style
 
-# 用装配站的线条和信号灯颜色分别表示冲击、可控范围和电芯。
+# 图标只读取奖励枚举，强化数值和点击事件仍由奖励按钮处理。
 func _draw_symbol(button: Button, choice: Driver.Upgrade) -> void:
 	var center := button.size * Vector2(0.5, 0.22)
-	match choice:
-		Driver.Upgrade.IMPULSE:
-			for x in [-26, -6, 14]:
-				var tip := center + Vector2(x + 15, 0)
-				button.draw_line(tip + Vector2(-18, -20), tip, ACCENT, 5, true)
-				button.draw_line(tip, tip + Vector2(-18, 20), ACCENT, 5, true)
-		Driver.Upgrade.RANGE:
-			button.draw_circle(center, 5, ACCENT)
-			for radius in [16, 28]:
-				button.draw_arc(center, radius, -1.1, 1.1, 32, ACCENT, 3, true)
-				button.draw_arc(center, radius, PI - 1.1, PI + 1.1, 32, ACCENT, 3, true)
-		Driver.Upgrade.EFFICIENCY:
-			button.draw_arc(center, 25, -PI * 0.5, PI * 1.3, 36, ACCENT, 3, true)
-			button.draw_line(center + Vector2(-12, 4), center + Vector2(0, 16), ACCENT, 4, true)
-			button.draw_line(center + Vector2(0, 16), center + Vector2(16, -12), ACCENT, 4, true)
-		Driver.Upgrade.CAPACITY:
-			button.draw_rect(Rect2(center - Vector2(30, 16), Vector2(60, 32)), ACCENT, false, 3)
-			button.draw_rect(Rect2(center + Vector2(31, -7), Vector2(5, 14)), ACCENT)
-			for x in [-23, -6, 11]:
-				button.draw_rect(Rect2(center + Vector2(x, -10), Vector2(12, 20)), ACCENT)
+	button.draw_texture_rect(UPGRADE_ICONS[choice], Rect2(center - Vector2(44, 40), Vector2(88, 80)), false)
 
 # 与房间内的放弃操作一致，第二次点击才清除整轮进度。
 func _request_abandon() -> void:

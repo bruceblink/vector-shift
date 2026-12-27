@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="base" x2="0" y2="1">
+      <stop stop-color="#101922"/>
+      <stop offset=".45" stop-color="#22313b"/>
+      <stop offset="1" stop-color="#101922"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".7" cy=".35" r=".58">
+      <stop stop-color="#4e646e" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#101922" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path stroke="#536977" stroke-opacity=".13" fill="none" d="M0 64V0H64M32 0v4M0 32h4"/>
+    </pattern>
+    <pattern id="fiber" width="160" height="24" patternUnits="userSpaceOnUse">
+      <path class="c-inset" d="M0 3h144l16 18h-20L139 8H0z"/>
+      <path fill="#394a55" d="M5 4h132v1H5z"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#base)"/>
+  <rect width="1280" height="720" fill="url(#light)"/>
+  <rect x="28" y="28" width="1224" height="664" fill="url(#grid)"/>
+  <path d="M16 30V14h1248v16M16 690v16h1248v-16" fill="none" stroke="#3a4d59" stroke-width="2"/>
+  <path class="c-seam" d="M0 0h1280v13H0zm0 707h1280v13H0z"/>
+  <path fill="url(#fiber)" d="M0 0h1280v14H0zm0 706h1280v14H0z"/>
+  <path fill="#435862" d="M0 30h3v660H0zm1277 0h3v660h-3z"/>
+  <path fill="#54706f" d="M17 14h92v2H17zm1154 0h92v2h-92zM17 704h92v2H17zm1154 0h92v2h-92z"/>
+  <path fill="none" stroke="#384e59" stroke-opacity=".35" stroke-width="2" d="M832 112h162l45 45h218M1024 124h153l79 79M16 594h110l64-64h142"/>
+  <circle cx="1062" cy="191" r="94" fill="none" stroke="#45616a" opacity=".18" stroke-width="2"/>
+  <circle cx="1062" cy="191" r="78" fill="none" stroke="#45616a" opacity=".14" stroke-width="1"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="80" viewBox="0 0 88 80">
+  <defs><linearGradient id="steel" x2=".6" y2="1"><stop stop-color="#9badaf"/><stop offset=".6" stop-color="#607884"/><stop offset="1" stop-color="#364b57"/></linearGradient></defs>
+  <path class="c-recess" d="M22 9h44l15 15v32L66 71H22L7 56V24z"/>
+  <path fill="url(#steel)" d="M23 12h42l13 13v30L65 68H23L10 55V25z"/>
+  <path class="c-inset" d="M25 18h38l9 9v26l-9 9H25l-9-9V27z"/>
+  <path fill="none" stroke="#42636d" stroke-width="5" d="M22 48h18l14-20h12M22 34h11l21 20h12"/>
+  <path fill="none" stroke="#6be0d0" stroke-width="4" stroke-linejoin="round" d="M21 49h19l18-22M49 27h9v9"/>
+  <path fill="#b4f2e6" d="M56 48h11v4H56zm-8-5h5v4h-5z"/>
+  <circle cx="24" cy="49" r="4" fill="#83eee0"/>
+  <path fill="#a8b8b9" d="M25 13h21v2H25z"/>
+</svg>

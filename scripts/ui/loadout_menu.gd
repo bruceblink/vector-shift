@@ -8,6 +8,8 @@ const Rewards = preload("res://scripts/equipment/station_rewards.gd")
 const UpgradeMenu = preload("res://scripts/ui/station_upgrade_menu.gd")
 const AudioSettings = preload("res://scripts/ui/audio_settings.gd")
 const AudioSettingsPanel = preload("res://scripts/ui/audio_settings_panel.gd")
+const MenuArt = preload("res://scripts/ui/menu_art.gd")
+const SLOT_ICONS := [MenuArt.IMPULSE, MenuArt.RANGE, MenuArt.REACTION, MenuArt.CAPACITY]
 const ACCENT := Color("65DACE")
 const INK := Color("DEE5DF")
 const MUTED := Color("A8B6BF")
@@ -64,11 +66,7 @@ func _ready() -> void:
 	slot_selectors[0].grab_focus()
 
 func _build_interface() -> void:
-	var background := ColorRect.new()
-	background.color = Color("17212B")
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	MenuArt.add_background(self)
 	var margins := MarginContainer.new()
 	add_child(margins)
 	margins.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -222,7 +220,17 @@ func _add_label(parent: Control, value: String, font_size: int, color: Color) ->
 	return label
 
 func _add_slot(parent: VBoxContainer, slot: int) -> void:
-	_add_label(parent, Catalog.SLOT_NAMES[slot], 14, MUTED)
+	# 槽位图标与实际槽位对应，保持原生下拉框和原有键盘焦点。
+	var heading := HBoxContainer.new()
+	parent.add_child(heading)
+	var icon := TextureRect.new()
+	icon.texture = SLOT_ICONS[slot]
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(22, 18)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heading.add_child(icon)
+	_add_label(heading, Catalog.SLOT_NAMES[slot], 14, MUTED)
 	var selector := OptionButton.new()
 	selector.custom_minimum_size.y = 34
 	selector.add_item("No module")
