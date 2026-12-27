@@ -18,9 +18,12 @@ const GROUND_SPEED := 480.0
 const SHOT_SPEED := 360.0
 const RECOVERY_SECONDS := 2.5
 const MAX_ROOM_SHOTS := 3
-const CHARGER_ARMOR := Color("667980")
-const CHARGER_PLATE := Color("A9B7BB")
-const CHARGER_CORE := Color("65DACE")
+const CHARGER_TEXTURE := preload("res://assets/guards/guard-charger.png")
+const SHOOTER_TEXTURE := preload("res://assets/guards/guard-shooter.png")
+const SENTINEL_TEXTURE := preload("res://assets/guards/guard-sentinel.png")
+const GUARD_DANGER := Color("D97470")
+const GUARD_WARNING := Color("F2BF78")
+const GUARD_PANEL := Color("101922")
 
 @export var max_health := 40.0
 @export var impact_threshold := 100.0
@@ -156,66 +159,40 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var danger := Color("D97470")
-	var chassis := Color("344650")
-	var core := Color("101922")
 	var health_ratio := clampf(health / maxf(max_health, 0.001), 0.0, 1.0)
-	draw_circle(Vector2.ZERO, 26.0, Color(danger, 0.08))
-	# 地面机与悬空守卫具有不同轮廓，但复用原物理碰撞形状。
-	if is_zero_approx(gravity_scale):
-		var shell := PackedVector2Array([Vector2(-18,0),Vector2(-10,-14),Vector2(10,-14),Vector2(18,0),Vector2(10,14),Vector2(-10,14)])
-		draw_colored_polygon(shell, chassis)
-		draw_line(Vector2(-17, -4), Vector2(-23, 5), danger, 3.0, true)
-		draw_line(Vector2(17, -4), Vector2(23, 5), danger, 3.0, true)
-	elif behavior == Behavior.GROUND_CHARGER:
-		_draw_ground_charger(danger, chassis, core)
-	else:
-		draw_circle(Vector2.ZERO, 18.0, chassis)
-		for axis in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-			draw_line(axis.normalized() * 12.0, axis.normalized() * 17.0, danger, 5.0, true)
-	draw_arc(Vector2.ZERO, 16.0, -2.9, -0.2, 20, danger, 2.0, true)
-	draw_rect(Rect2(-11, -6, 22, 12), core)
-	draw_line(Vector2(-7, 0), Vector2(7, 0), danger, 3.0, true)
-	draw_circle(Vector2.ZERO, 3.0, Color("F4B5A1"))
+	var tint := GUARD_WARNING if attack_state == AttackState.WINDUP else GUARD_DANGER
+	draw_circle(Vector2.ZERO, 26.0, Color(tint, 0.08))
+	# 外壳按守卫行为选择。悬空的被动守卫仍戴圆形护壳，便于区分射击守卫。
+	match behavior:
+		Behavior.GROUND_CHARGER:
+			_draw_ground_charger(tint)
+		Behavior.AIR_SHOOTER:
+			_draw_air_shooter(tint)
+		_:
+			draw_texture_rect(SENTINEL_TEXTURE, Rect2(-20, -20, 40, 40), false)
+			draw_line(Vector2(-6, 0), Vector2(6, 0), tint, 3.0, true)
 	draw_set_transform(Vector2.ZERO, -global_rotation)
 	_draw_attack_warning()
-	draw_rect(Rect2(-23, -35, 46, 5), core)
-	draw_rect(Rect2(-22, -34, 44.0 * health_ratio, 3), danger)
+	draw_rect(Rect2(-23, -35, 46, 5), GUARD_PANEL)
+	draw_rect(Rect2(-22, -34, 44.0 * health_ratio, 3), GUARD_DANGER)
 	var width := ThemeDB.fallback_font.get_string_size(tr(enemy_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-	draw_string(ThemeDB.fallback_font, Vector2(-width * 0.5, 39), tr(enemy_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, danger)
+	draw_string(ThemeDB.fallback_font, Vector2(-width * 0.5, 39), tr(enemy_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, GUARD_DANGER)
 	draw_set_transform(Vector2.ZERO)
 
-# 冲撞装甲按攻击方向显示，所有形状只用于识别，不改变刚体碰撞。
-func _draw_ground_charger(danger: Color, chassis: Color, core: Color) -> void:
-	var facing := _ground_facing()
-	var shell := PackedVector2Array([
-		Vector2(-18, -11), Vector2(-13, -18), Vector2(11, -18),
-		Vector2(18, -12), Vector2(21, 0), Vector2(18, 12),
-		Vector2(11, 18), Vector2(-13, 18), Vector2(-18, 11),
-	])
-	draw_colored_polygon(shell, CHARGER_ARMOR)
-	var outline := shell.duplicate()
-	outline.append(shell[0])
-	draw_polyline(outline, chassis, 2.0, true)
-	for side in [-1.0, 1.0]:
-		var tread := PackedVector2Array([
-			Vector2(-13, side * 14), Vector2(-9, side * 21),
-			Vector2(10, side * 21), Vector2(14, side * 14),
-		])
-		draw_colored_polygon(tread, chassis)
-		draw_line(Vector2(-9, side * 18), Vector2(8, side * 18), CHARGER_PLATE, 2.0)
-		draw_circle(Vector2(-10, side * 15), 2.5, core)
-		draw_circle(Vector2(9, side * 15), 2.5, core)
-	var ram := PackedVector2Array([
-		Vector2(facing * 8, -12), Vector2(facing * 20, -9),
-		Vector2(facing * 25, -4), Vector2(facing * 25, 4),
-		Vector2(facing * 20, 9), Vector2(facing * 8, 12),
-	])
-	draw_colored_polygon(ram, CHARGER_PLATE)
-	draw_line(Vector2(facing * 11, -5), Vector2(facing * 21, -3), danger, 2.0)
-	draw_line(Vector2(facing * 11, 5), Vector2(facing * 21, 3), danger, 2.0)
-	draw_rect(Rect2(-7, -6, 14, 12), core)
-	draw_line(Vector2(-5, 0), Vector2(facing * 5, 0), CHARGER_CORE, 3.0, true)
+# 抵消刚体旋转，仅让外壳的撞角按房间中的冲撞方向翻转。
+func _draw_ground_charger(tint: Color) -> void:
+	draw_set_transform(Vector2.ZERO, -global_rotation, Vector2(_ground_facing(), 1.0))
+	draw_texture_rect(CHARGER_TEXTURE, Rect2(-30, -23, 60, 44), false)
+	draw_line(Vector2(-3, -1), Vector2(4, -1), tint, 3.0, true)
+	draw_set_transform(Vector2.ZERO)
+
+# 蓄力时发射口将锁定方向转换为刚体局部坐标。静止时只显示中央信号灯。
+func _draw_air_shooter(tint: Color) -> void:
+	draw_texture_rect(SHOOTER_TEXTURE, Rect2(-32, -22, 64, 44), false)
+	if attack_state == AttackState.WINDUP:
+		var aim := attack_direction.rotated(-global_rotation)
+		draw_line(aim * 5.0, aim * 15.0, tint, 3.0, true)
+	draw_circle(Vector2.ZERO, 3.5, tint)
 
 func _ground_facing() -> float:
 	if attack_state == AttackState.WINDUP:
@@ -231,7 +208,7 @@ func _ground_facing() -> float:
 func _draw_attack_warning() -> void:
 	if attack_state != AttackState.WINDUP:
 		return
-	var tint := Color("F2BF78")
+	var tint := GUARD_WARNING
 	var duration := GROUND_WINDUP if behavior == Behavior.GROUND_CHARGER else AIR_WINDUP
 	var progress := clampf(1.0 - attack_remaining / duration, 0.0, 1.0)
 	var length := GROUND_RANGE if behavior == Behavior.GROUND_CHARGER else AIR_RANGE

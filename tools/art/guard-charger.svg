@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="44" viewBox="0 0 60 44">
+  <defs>
+    <linearGradient id="steel" x2=".35" y2="1">
+      <stop stop-color="#8b9da4"/>
+      <stop offset=".55" stop-color="#5b707b"/>
+      <stop offset="1" stop-color="#354853"/>
+    </linearGradient>
+  </defs>
+  <path class="c-recess" d="M12 24h28l6 7v5l-5 5H11l-5-5v-7z"/>
+  <path fill="#495e6a" d="M12 27h27l4 5v3l-3 4H12l-4-4v-5z"/>
+  <path fill="#17242d" d="M13 31h25l3 3-3 3H13l-3-3z"/>
+  <path fill="#7a8c95" d="M12 37h3v2h-3zm6 0h3v2h-3zm6 0h3v2h-3zm6 0h3v2h-3zm6 0h3v2h-3z"/>
+  <circle cx="15" cy="34" r="2.5" fill="#82949b"/>
+  <circle cx="25" cy="34" r="2.2" fill="#627884"/>
+  <circle cx="37" cy="34" r="2.5" fill="#82949b"/>
+  <path class="c-recess" d="M14 6h21l8 8v13l-7 8H13l-5-8V14z"/>
+  <path fill="url(#steel)" d="M15 8h19l7 7v11l-6 7H14l-4-7V15z"/>
+  <path fill="#a0adb0" d="M15 9h18l4 4H16l-4 6v-4z"/>
+  <path class="c-inset" d="M14 14h10v14H14l-3-4v-6z"/>
+  <path stroke="#687f8b" d="M15 16h7m-7 3h7m-7 3h7m-7 3h7"/>
+  <path class="c-recess" d="M25 16h12l3 3v7l-4 3H24l-3-4v-5z"/>
+  <path fill="#6c828e" d="M26 18h10l2 2v5l-3 2H25l-2-2v-4z"/>
+  <path fill="#101922" d="M27 19h8l2 2v3l-2 2h-9l-2-2v-3z"/>
+  <path class="c-recess" d="M39 16h11l7 5v10l-7 5H39l-4-4v-9z"/>
+  <path fill="url(#steel)" d="M39 18h10l6 4v8l-6 4h-9l-3-3v-7z"/>
+  <path fill="#a6b0b0" d="M40 19h8l5 4h-9l-4 3h-2v-3z"/>
+  <path fill="#b98f68" d="M44 25h3l-3 6h-3zm5 0h3l-3 6h-3z"/>
+  <path class="c-edge" d="M54 24h2v5h-2zM29 10h4v2h-4z"/>
+</svg>

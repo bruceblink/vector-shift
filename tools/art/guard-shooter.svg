@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="44" viewBox="0 0 64 44">
+  <defs>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#8a9da4"/>
+      <stop offset=".52" stop-color="#546b78"/>
+      <stop offset="1" stop-color="#30434e"/>
+    </linearGradient>
+    <g id="wing">
+      <path class="c-recess" d="M5 20h17l6 7-5 9H11L3 29v-6z"/>
+      <path fill="url(#steel)" d="M6 22h16l4 5-4 7H12l-7-6v-4z"/>
+      <path class="c-inset" d="M9 24h12l2 4-2 4h-8l-5-4z"/>
+      <path stroke="#788e98" d="m11 24 4 7m0-7 4 7m0-7 3 5"/>
+      <path fill="#a3977d" d="m9 31 4 3h7v2h-8l-4-4z"/>
+    </g>
+  </defs>
+  <use href="#wing"/>
+  <use href="#wing" transform="translate(64) scale(-1 1)"/>
+  <path class="c-recess" d="M25 4h14l11 11v14l-11 11H25L14 29V15z"/>
+  <path fill="url(#steel)" d="M26 6h12l10 10v12L38 38H26L16 28V16z"/>
+  <path fill="#a2afb0" d="M26 7h12l5 5-6-3H27l-9 8v-1z"/>
+  <path class="c-inset" d="M27 10h10l7 7v10l-7 7H27l-7-7v-10z"/>
+  <circle cx="32" cy="22" r="10" fill="#101922" stroke="#8fa1a4" stroke-width="2"/>
+  <circle cx="32" cy="22" r="6" fill="#202f3b"/>
+  <path fill="#b69a76" d="M27 35h3v2h-3zm7 0h3v2h-3z"/>
+  <path fill="#101922" d="M25 10h2v2h-2zm12 0h2v2h-2z"/>
+</svg>
