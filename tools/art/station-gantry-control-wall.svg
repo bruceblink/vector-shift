@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#17232d"/>
+      <stop offset=".36" stop-color="#2d3a43"/>
+      <stop offset="1" stop-color="#141e26"/>
+    </linearGradient>
+    <linearGradient id="mount" x2="0" y2="1">
+      <stop stop-color="#3b4a53"/>
+      <stop offset=".21" stop-color="#33424b"/>
+      <stop offset=".68" stop-color="#25323b"/>
+      <stop offset="1" stop-color="#1c2830"/>
+    </linearGradient>
+    <linearGradient id="well" x2="0" y2="1">
+      <stop stop-color="#19252e"/>
+      <stop offset=".46" stop-color="#121d25"/>
+      <stop offset="1" stop-color="#1a2730"/>
+    </linearGradient>
+    <linearGradient id="pillar" x2="1" y2="0">
+      <stop stop-color="#202d36"/>
+      <stop offset=".22" stop-color="#405058"/>
+      <stop offset=".38" stop-color="#303f48"/>
+      <stop offset="1" stop-color="#17232b"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#101922" stop-opacity="0"/>
+      <stop offset="1" stop-color="#101922" stop-opacity=".86"/>
+    </linearGradient>
+    <pattern id="grille" width="12" height="9" patternUnits="userSpaceOnUse">
+      <path fill="#35434b" d="M0 0h12v2H0z"/>
+      <path fill="#19262d" d="M0 3h12v5H0z"/>
+    </pattern>
+    <g id="pylon">
+      <path class="c-recess" d="M4 0h105v322l17 67v41H-16v-41l20-67Z"/>
+      <path fill="url(#pillar)" d="M10 0h92v323l18 66v37H-10v-35l20-66Z"/>
+      <path fill="#46555c" d="M27 0h3v313L8 396v24H5v-25l22-82Z"/>
+      <path fill="#23313b" d="M46 90h46v181H46Z"/>
+      <path fill="url(#grille)" d="M52 96h34v166H52Z"/>
+      <path fill="#5a4b46" opacity=".65" d="M16 194h82v4H16zm0 8h82v2H16z"/>
+      <path class="c-seam" d="M10 301h91v8H10zm-15 103h120v5H-5Z"/>
+    </g>
+    <g id="bolt">
+      <path class="c-recess" d="M-5-3 0-6l5 3v6L0 6l-5-3Z"/>
+      <path fill="#526068" d="M-3-3 0-5l3 2v2h-6Z"/>
+    </g>
+  </defs>
+
+  <rect width="1280" height="520" fill="url(#wall)"/>
+  <path class="c-seam" d="M0 122h1280v4H0zm0 69h1280v27H0zm0 104h1280v3H0zm0 147h1280v6H0Z"/>
+  <path fill="#39484e" d="M0 125h1280v2H0zm0 90h1280v2H0zm0 293h1280v2H0Z"/>
+  <path class="c-recess" d="M0 41h1280v32H0z"/>
+  <path fill="url(#mount)" d="M0 44h1280v26H0z"/>
+  <path fill="url(#grille)" d="M50 47h269v17H50zm950 0h230v17h-230Z"/>
+  <use href="#pylon" x="25" y="59"/>
+  <use href="#pylon" x="1150" y="59"/>
+  <path class="c-recess" d="M171 157h177l27 27v235l-21 21H171Z"/>
+  <path fill="url(#mount)" d="M177 161h169l24 25v231l-18 17H177Z"/>
+  <path class="c-seam" d="M192 245h146v77H192zm0 94h146v53H192Z"/>
+  <path fill="url(#grille)" d="M201 253h128v59H201Z"/>
+  <path fill="#39494f" d="M202 344h106v3H202Z"/>
+
+  <!-- 承重结构围住首领，机位内侧保持暗色，衬托预警文字、弹体和瞄准线。 -->
+  <path class="c-recess" d="M519 107h441l129 99v214l-43 44H424l-42-45V207Z"/>
+  <path fill="url(#mount)" d="M526 114h428l128 96v208l-39 40H427l-38-41V210Z"/>
+  <path fill="#4a585e" d="M526 114h428l128 96v7l-129-99H528l-139 98v-6Z"/>
+  <path fill="#1b252e" d="M554 144h367l116 82v168l-39 44H480l-43-44V225Z"/>
+  <path fill="#46555c" opacity=".54" d="M552 147h371l112 82v5l-114-84H553l-115 84v-5Z"/>
+  <path fill="url(#well)" d="M565 161h347l104 76v152l-30 32H492l-34-34V237Z"/>
+  <path fill="#29363e" d="M485 270h17v111l-14-13zm504 0h-17v111l14-13z"/>
+  <path fill="#223039" d="M503 390h467l12 14H492Z"/>
+  <path fill="#4d433f" opacity=".65" d="M411 237h12v149l-5 7-7-7zm646 0h12v149l-6 7-6-7Z"/>
+  <path class="c-seam" d="M519 436h429v4H519zm-65 7h126v4H454zm437 0h127v4H891Z"/>
+  <use href="#bolt" x="529" y="133"/>
+  <use href="#bolt" x="949" y="133"/>
+  <use href="#bolt" x="410" y="409"/>
+  <use href="#bolt" x="1060" y="409"/>
+  <use href="#bolt" x="175" y="167"/>
+  <path fill="#34424a" d="M135 472h1010v2H135zm45 13h920v2H180Z"/>
+  <rect y="344" width="1280" height="176" fill="url(#shade)"/>
+</svg>

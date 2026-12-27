@@ -17,8 +17,11 @@ const FreightLayout = preload("res://scripts/world/freight_layout.gd")
 const BRAKING_FIELD = preload("res://scenes/world/braking_field.tscn")
 const SWITCH = preload("res://scenes/world/momentum_switch.tscn")
 const WARDEN = preload("res://scenes/enemies/gantry_warden.tscn")
-const WALL_TEXTURE = preload("res://assets/assembly_station/station-wall.png")
-const RECEIVING_WALL_TEXTURE = preload("res://assets/assembly_station/station-receiving-wall.png")
+const WALL_TEXTURES = [
+	preload("res://assets/assembly_station/station-receiving-wall.png"),
+	preload("res://assets/assembly_station/station-wall.png"),
+	preload("res://assets/assembly_station/station-gantry-control-wall.png"),
+]
 const GANTRY_TEXTURE = preload("res://assets/assembly_station/station-gantry.png")
 const DECK_TEXTURE = preload("res://assets/assembly_station/station-deck.png")
 const TRACK_TEXTURE = preload("res://assets/assembly_station/station-track.png")
@@ -71,8 +74,8 @@ static func freight_layout(seed_value: int, encounter: int) -> Dictionary:
 # 在入树前放置载荷、接收器和守卫，整房重试时重新生成同一分支。
 static func configure(room: Node2D, index: int, branch: int, encounter: int, layout: Dictionary) -> void:
 	room.location_name = "ABANDONED ASSEMBLY STATION"
-	# 收料区用馈电设备标记入口工段，背景纹理独立于供电状态。
-	room.wall_texture = RECEIVING_WALL_TEXTURE if index == 0 else WALL_TEXTURE
+	# 按已校验的工段索引选背景。第二工段的各条路线共用装运墙面。
+	room.wall_texture = WALL_TEXTURES[index]
 	room.deck_texture = DECK_TEXTURE
 	var use_relay := index == 1 and branch == DispatchRoute.RELAY
 	var use_patrol := index == 1 and branch == DispatchRoute.FREIGHT and has_patrol(encounter)

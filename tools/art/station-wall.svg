@@ -32,6 +32,14 @@
       <path fill="#101922" d="M0 0h12v3H0z"/>
       <path fill="#3a4a54" d="M0 3h12v1H0z"/>
     </pattern>
+    <pattern id="shutter" width="510" height="24" patternUnits="userSpaceOnUse">
+      <path fill="#26343d" d="M0 0h510v17H0z"/>
+      <path fill="#32404a" d="M0 1h510v2H0z"/>
+      <path fill="#1d2931" d="M0 17h510v7H0z"/>
+    </pattern>
+    <pattern id="stripe" width="19" height="8" patternUnits="userSpaceOnUse">
+      <path fill="#4e4742" d="M0 0h7l8 8H8z"/>
+    </pattern>
     <g id="wall-panel">
       <path class="c-recess" d="M0 15 16 0h267l17 17v325l-14 17H14L0 344Z"/>
       <path fill="url(#plate)" d="M5 18 20 5h259l16 15v319l-12 15H17L5 340Z"/>
@@ -62,8 +70,6 @@
   <rect width="1280" height="520" fill="url(#wall)"/>
   <path class="c-seam" d="M0 30h1280v26H0zm0 134h1280v2H0zm0 294h1280v38H0z"/>
   <use href="#wall-panel" x="43" y="82"/>
-  <use href="#wall-panel" x="343" y="82"/>
-  <use href="#wall-panel" x="643" y="82"/>
   <use href="#wall-panel" x="943" y="82"/>
   <path class="c-recess" d="M179 64H1104l18 14v36l-19 13H178l-14-13V79z"/>
   <path fill="url(#plate)" d="M180 67h922l16 13v32l-17 11H180l-13-11V80Z"/>
@@ -73,16 +79,26 @@
   <use href="#sleeve" x="625" y="78"/>
   <use href="#sleeve" x="824" y="78"/>
   <use href="#jamb" x="20" y="57"/>
-  <use href="#jamb" x="317" y="57"/>
-  <use href="#jamb" x="622" y="57"/>
-  <use href="#jamb" x="919" y="57"/>
   <use href="#jamb" x="1224" y="57"/>
-  <path class="c-recess" d="M391 309 412 288h155l21 22v117H391zM994 296l17-18h131l20 18v132H994z"/>
-  <path class="c-inset" d="M397 312l18-20h149l18 20v110H397zM1000 298l14-16h125l17 16v125h-156z"/>
-  <path class="c-seam" d="M404 315h171v104H404zm604-11h140v110h-140z"/>
-  <path fill="url(#vent)" d="M419 345h141v54H419zm606-17h107v66h-107z"/>
-  <path class="c-edge" d="M417 333h145v4H417zm605-13h113v3h-113z"/>
-  <path class="c-rust" d="M418 410h29v3h-29zm605-9h26v3h-26z"/>
+  <!-- 货运闸门的内槽低于外框亮度，让悬空守卫及制动场保留清楚的边缘。 -->
+  <path class="c-recess" d="M316 156h652v296l-19 20H333l-17-20Z"/>
+  <path fill="url(#plate)" d="M322 163h640v287l-16 16H337l-15-16Z"/>
+  <path fill="#46555d" d="M322 163h640v4H326v283h-4Z"/>
+  <path class="c-recess" d="M342 183h600v253H342Z"/>
+  <path fill="#1c2932" d="M351 193h580v231H351Z"/>
+  <path fill="url(#shutter)" d="M388 209h505v201H388Z"/>
+  <path fill="#19252c" d="M388 238h505v4H388zm0 144h505v4H388zm0 26h505v8H388Z"/>
+  <path fill="#18242b" d="M383 207h10v207h-10zm503 0h10v207h-10z"/>
+  <path fill="#3b474c" d="M393 209h493v3H393zm-32 2h3v208h-3zm558 0h3v208h-3Z"/>
+  <path fill="#17232b" d="M350 291h39v55h-39Z"/>
+  <path fill="url(#plate)" d="M354 296h31v45h-31Z"/>
+  <path fill="#4e4742" d="M360 309h17v4h-17zm0 7h17v2h-17Z"/>
+  <path fill="#39474d" d="M491 272h63v3h-63zm16 6h31v2h-31zM725 272h63v3h-63zm16 6h32v2h-32Z"/>
+  <path fill="url(#stripe)" d="M345 444h160v8H345zm437 0h158v8H782Z"/>
+  <path class="c-seam" d="M107 330h168v78H107zm907-10h168v78h-168z"/>
+  <path fill="url(#vent)" d="M119 343h144v50H119zm907-10h144v50h-144Z"/>
+  <path fill="#43505a" d="M119 338h144v3H119zm907-10h144v3h-144Z"/>
+  <path class="c-rust" d="M121 398h33v3h-33zm907-10h33v3h-33Z"/>
   <path class="c-seam" d="M101 471h1078v4H101zM101 484h1078v4H101z"/>
   <path class="c-edge" d="M101 469h1078v2H101z"/>
   <rect width="1280" height="520" fill="url(#haze)"/>
