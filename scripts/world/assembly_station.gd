@@ -22,6 +22,7 @@ const RUST := Color("996748")
 const LAMP := Color("e8b775")
 
 var relay_bay := false
+var _relay_stage_state := Vector3i(-1, -1, -1)
 
 static func is_valid_dispatch_route(branch: int) -> bool:
 	return branch in [DispatchRoute.FREIGHT, DispatchRoute.RELAY, DispatchRoute.REBOUND, DispatchRoute.CALIBRATION]
@@ -209,6 +210,25 @@ func _ready() -> void:
 	var receiver := get_parent().get_node_or_null("MomentumSwitch")
 	if receiver != null:
 		receiver.activated.connect(func(_body, _momentum): queue_redraw())
+	_update_relay_stage_state()
+
+func _process(_delta: float) -> void:
+	_update_relay_stage_state()
+
+# 阶段状态只在物理目标变化时触发绘制，避免每帧重绘背景。
+func _update_relay_stage_state() -> void:
+	if not relay_bay:
+		return
+	var objective := get_parent().get_node_or_null("CombatRoom")
+	var receiver := get_parent().get_node_or_null("MomentumSwitch")
+	var stage_state := Vector3i(
+		int(objective != null and objective.relayed),
+		int(receiver != null and receiver.is_activated),
+		int(objective != null and objective.room_is_cleared)
+	)
+	if stage_state != _relay_stage_state:
+		_relay_stage_state = stage_state
+		queue_redraw()
 
 func _draw() -> void:
 	var receiver := get_parent().get_node_or_null("MomentumSwitch")
@@ -250,9 +270,25 @@ func _draw() -> void:
 	if relay_bay:
 		legend = "RELAY INTERLOCK ONLINE" if online else "RELAY INTERLOCK OFFLINE"
 		draw_rect(Rect2(360, 392, 320, 132), Color("263740"), false, 2)
-		for x in [395, 515, 620]:
-			draw_line(Vector2(x, 420), Vector2(x, 524), STEEL, 2)
-			draw_circle(Vector2(x, 420), 8, light)
-		draw_line(Vector2(395, 420), Vector2(620, 420), light, 2)
+		var objective := get_parent().get_node_or_null("CombatRoom")
+		var contact_complete: bool = objective != null and objective.relayed
+		var switch_complete: bool = receiver != null and receiver.is_activated
+		var room_complete: bool = objective != null and objective.room_is_cleared
+		var stages := [contact_complete, switch_complete, room_complete]
+		var stage_positions := [Vector2(415, 451), Vector2(520, 451), Vector2(625, 451)]
+		for index in range(stages.size()):
+			var position: Vector2 = stage_positions[index]
+			var complete: bool = stages[index]
+			var stage_color := Color("65dace") if complete else STEEL
+			if index > 0:
+				var previous_complete: bool = stages[index - 1]
+				var connector_color := Color("65dace") if previous_complete else STEEL
+				draw_line(stage_positions[index - 1] + Vector2(13, 0), position - Vector2(13, 0), connector_color, 3)
+			draw_circle(position, 13, Color("26343a"))
+			draw_arc(position, 13, 0, TAU, 20, stage_color, 2, true)
+			if complete:
+				draw_line(position + Vector2(-5, 0), position + Vector2(-1, 5), stage_color, 2)
+				draw_line(position + Vector2(-1, 5), position + Vector2(6, -5), stage_color, 2)
+			draw_string(ThemeDB.fallback_font, position + Vector2(-4, 34), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, 8, 11, stage_color)
 		draw_string(ThemeDB.fallback_font, Vector2(374, 410), tr("RELAY SERVICE BAY"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, light)
 	draw_string(ThemeDB.fallback_font, Vector2(82, 371), tr(legend), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, light)
