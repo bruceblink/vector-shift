@@ -19,6 +19,10 @@ const SWITCH = preload("res://scenes/world/momentum_switch.tscn")
 const WARDEN = preload("res://scenes/enemies/gantry_warden.tscn")
 const WALL_TEXTURE = preload("res://assets/assembly_station/station-wall.png")
 const GANTRY_TEXTURE = preload("res://assets/assembly_station/station-gantry.png")
+const DECK_TEXTURE = preload("res://assets/assembly_station/station-deck.png")
+const TRACK_TEXTURE = preload("res://assets/assembly_station/station-track.png")
+const HOIST_TEXTURE = preload("res://assets/assembly_station/station-hoist.png")
+const CABINET_TEXTURE = preload("res://assets/assembly_station/station-cabinet.png")
 const STEEL := Color("3e5059")
 const RUST := Color("996748")
 const LAMP := Color("e8b775")
@@ -66,6 +70,7 @@ static func freight_layout(seed_value: int, encounter: int) -> Dictionary:
 static func configure(room: Node2D, index: int, branch: int, encounter: int, layout: Dictionary) -> void:
 	room.location_name = "ABANDONED ASSEMBLY STATION"
 	room.wall_texture = WALL_TEXTURE
+	room.deck_texture = DECK_TEXTURE
 	var use_relay := index == 1 and branch == DispatchRoute.RELAY
 	var use_patrol := index == 1 and branch == DispatchRoute.FREIGHT and has_patrol(encounter)
 	for unused in ["EnemyProjectile", "HazardZone", "Platform"]:
@@ -237,31 +242,20 @@ func _draw() -> void:
 	var receiver := get_parent().get_node_or_null("MomentumSwitch")
 	var online: bool = receiver == null or receiver.is_activated
 	var light := Color("65dace") if online else LAMP
-	var hook_x := 980 if receiver != null else 585
+	# 无配电柜的工段将吊钩放在右侧，避开减速场标签和首领的核心。
+	var hook_x := 980 if receiver != null else 1115
 	# 固定桁架用纹理绘制，吊车与机关状态仍由房间生成。
 	draw_texture(GANTRY_TEXTURE, Vector2(44, 290))
-	draw_rect(Rect2(hook_x - 35, 326, 70, 22), STEEL)
-	for x in [hook_x - 8, hook_x + 8]:
-		draw_line(Vector2(x, 348), Vector2(x, 422), STEEL, 2)
-	draw_arc(Vector2(hook_x + 6, 423), 14, 0, PI, 12, RUST, 4, true)
-	for x in range(58, 1230, 48):
-		draw_circle(Vector2(x, 589), 7, STEEL)
-	draw_line(Vector2(44, 596), Vector2(1236, 596), RUST, 3)
+	draw_texture_rect(HOIST_TEXTURE, Rect2(hook_x - 38, 326, 76, 116), false)
+	draw_texture_rect(TRACK_TEXTURE, Rect2(44, 580, 1192, 20), false)
 	draw_circle(Vector2(64, 365), 5, light)
 	if receiver != null:
 		# 配电柜只显示在有供电开关的房间，避免暗示其他房间存在该机关。
 		draw_line(Vector2(1097, 332), Vector2(1097, 383), STEEL, 5.0)
 		draw_line(Vector2(1103, 332), Vector2(1103, 383), RUST, 2.0)
-		draw_rect(Rect2(1068, 382, 78, 126), Color("263740"))
-		draw_rect(Rect2(1073, 387, 68, 116), STEEL, false, 2.0)
-		draw_line(Vector2(1107, 391), Vector2(1107, 499), Color("26343a"), 3.0)
-		draw_rect(Rect2(1080, 399, 18, 34), Color("26343a"))
-		draw_rect(Rect2(1115, 399, 18, 34), Color("26343a"))
+		draw_texture_rect(CABINET_TEXTURE, Rect2(1068, 382, 78, 126), false)
 		draw_circle(Vector2(1089, 408), 4.0, light)
 		draw_circle(Vector2(1124, 408), 4.0, Color("65dace") if online else RUST)
-		draw_line(Vector2(1081, 449), Vector2(1133, 449), Color("a9b7bb"), 2.0)
-		draw_line(Vector2(1081, 459), Vector2(1133, 459), Color("a9b7bb"), 2.0)
-		draw_line(Vector2(1081, 469), Vector2(1122, 469), Color("a9b7bb"), 2.0)
 		draw_circle(Vector2(1089, 489), 3.0, LAMP)
 		draw_circle(Vector2(1107, 489), 3.0, light)
 	# 分支使用独立检修联锁标识；灯只随真实开关事件变化。

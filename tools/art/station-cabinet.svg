@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="78" height="126" viewBox="0 0 78 126">
+  <defs>
+    <linearGradient id="steel" x2=".4" y2="1">
+      <stop stop-color="#596e79"/>
+      <stop offset="1" stop-color="#2a3a45"/>
+    </linearGradient>
+  </defs>
+  <path class="c-recess" d="M5 1h68l4 5v114l-4 5H5l-4-5V6z"/>
+  <path fill="url(#steel)" d="M6 3h66l3 4v112l-3 4H6l-3-4V7z"/>
+  <path fill="#7d9097" d="M7 4h64v2H7z"/>
+  <path class="c-recess" d="M9 10h60v105H9z"/>
+  <path class="c-inset" d="M11 12h56v101H11z"/>
+  <path fill="#344852" d="M12 13h54v40H12z"/>
+  <path class="c-seam" d="M13 28h18v19H13zm35 0h18v19H48z"/>
+  <path fill="#4d646f" d="M39 15h2v34h-2zM15 59h48v21H15z"/>
+  <path class="c-recess" d="M17 61h44v3H17zm0 6h44v3H17zm0 6h44v3H17z"/>
+  <path fill="#788f98" d="M18 64h42v1H18zm0 6h42v1H18zm0 6h42v1H18z"/>
+  <path class="c-rust" d="M17 88h12v2H17zm15 0h12v2H32z"/>
+  <path class="c-recess" d="M61 85h4v18h-4z"/>
+  <path fill="#8fa0a4" d="M61 89h2v9h-2z"/>
+  <circle cx="21" cy="26" r="6" class="c-recess"/>
+  <circle cx="56" cy="26" r="6" class="c-recess"/>
+  <circle cx="21" cy="107" r="5" class="c-recess"/>
+  <circle cx="39" cy="107" r="5" class="c-recess"/>
+</svg>

@@ -1,5 +1,5 @@
 extends Node2D
-## 绘制房间背景与 HUD。装配站可提供墙面纹理，地面与物理布局独立。
+## 绘制房间背景与 HUD。装配站可提供墙面与地面纹理，绘制与物理布局独立。
 const Feedback = preload("res://scripts/ui/motion_feedback.gd")
 const RoomSfx = preload("res://scripts/audio/room_sfx.gd")
 const BACKGROUND := Color("17212B")
@@ -13,6 +13,7 @@ var elapsed := 0.0
 var route_room := false
 var location_name := "MOTION LABORATORY"
 var wall_texture: Texture2D
+var deck_texture: Texture2D
 
 func _ready() -> void:
 	var feedback_layer := Feedback.new()
@@ -43,10 +44,18 @@ func _draw_architecture() -> void:
 	else:
 		_draw_laboratory_wall()
 	draw_rect(Rect2(0, 600, 1280, 120), DARK)
-	draw_rect(Rect2(0, 600, 1280, 22), Color("344650"))
-	draw_line(Vector2(0, 600), Vector2(1280, 600), Color("99A7AC"), 3.0)
-	for x in range(0, 1280, 80):
-		draw_line(Vector2(x, 615), Vector2(x + 26, 601), Color("17212B"), 3.0)
+	if deck_texture != null:
+		# 上缘位于地面碰撞边界，面板下部使用暗色以衬托物件标签。
+		draw_texture_rect(deck_texture, Rect2(0, 600, 1280, 40), false)
+		# 操作提示和战斗记录使用同一块半透明底板，避免后方风道干扰文字。
+		var instructions := Rect2(36, 92, 800, 160)
+		draw_rect(instructions, Color(DARK, 0.72))
+		draw_rect(instructions, Color(STRUCTURE, 0.42), false, 1.0)
+	else:
+		draw_rect(Rect2(0, 600, 1280, 22), Color("344650"))
+		draw_line(Vector2(0, 600), Vector2(1280, 600), Color("99A7AC"), 3.0)
+		for x in range(0, 1280, 80):
+			draw_line(Vector2(x, 615), Vector2(x + 26, 601), Color("17212B"), 3.0)
 	if route_room:
 		draw_line(Vector2(0, 80), Vector2(1280, 80), STRUCTURE, 3.0)
 		draw_line(Vector2(2, 80), Vector2(2, 600), STRUCTURE, 3.0)

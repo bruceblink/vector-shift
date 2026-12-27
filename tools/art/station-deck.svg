@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="40" viewBox="0 0 1280 40">
+  <defs>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#627781"/>
+      <stop offset=".14" stop-color="#3d515d"/>
+      <stop offset=".28" stop-color="#283944"/>
+      <stop offset="1" stop-color="#182530"/>
+    </linearGradient>
+    <pattern id="joint" width="160" height="40" patternUnits="userSpaceOnUse">
+      <path fill="#101922" d="M0 4h3v35H0z"/>
+      <path fill="#4a5c65" d="M3 4h1v35H3z"/>
+      <path fill="#3b4d57" d="M9 32h142v1H9z"/>
+      <circle cx="9" cy="8" r="1.5" fill="#a0aead"/>
+      <circle cx="151" cy="8" r="1.5" fill="#a0aead"/>
+      <path fill="#344753" d="M12 34h25v2H12zM123 34h25v2h-25z"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="40" fill="url(#steel)"/>
+  <rect width="1280" height="40" fill="url(#joint)"/>
+  <path fill="#91a0a6" d="M0 0h1280v2H0z"/>
+  <path class="c-rust" d="M0 3h1280v2H0z"/>
+  <path class="c-recess" d="M0 38h1280v2H0z"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1192" height="20" viewBox="0 0 1192 20">
+  <defs>
+    <pattern id="wheel" width="48" height="18" patternUnits="userSpaceOnUse">
+      <path class="c-inset" d="M4 17V7l4-4h24l4 4v10z"/>
+      <path fill="#34444c" d="M6 16V8l3-3h22l3 3v8z"/>
+      <circle cx="20" cy="10" r="5" class="c-recess"/>
+      <circle cx="20" cy="10" r="2" fill="#45565e"/>
+    </pattern>
+  </defs>
+  <path class="c-recess" d="M0 3h1192v17H0z"/>
+  <rect x="0" y="0" width="1192" height="18" fill="url(#wheel)"/>
+  <path fill="#44545d" d="M0 16h1192v2H0z"/>
+  <path fill="#73594b" d="M0 18h1192v2H0z"/>
+</svg>
