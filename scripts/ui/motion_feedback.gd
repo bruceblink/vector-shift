@@ -3,6 +3,7 @@ extends Node2D
 const VECTOR := Color("65DACE")
 const IMPACT := Color("D97470")
 const RELAY := Color("D6AD77")
+const TRANSFER_LABEL := "TRANSFER"
 const MAX_EFFECTS := 24
 const MAX_TRAILS := 24
 const MAX_POINTS := 12
@@ -37,7 +38,7 @@ func _on_redirect(body: RigidBody2D, _before: Vector2, current: Vector2, cost: f
 
 func _on_contact(a: RigidBody2D, b: RigidBody2D, speed: float) -> void:
 	if speed >= 80.0 and a.is_in_group("kinetic_objects") and b.is_in_group("kinetic_objects"):
-		_add_effect((a.global_position + b.global_position) * 0.5, RELAY, "TRANSFER", Vector2.ZERO)
+		_add_effect((a.global_position + b.global_position) * 0.5, RELAY, TRANSFER_LABEL, Vector2.ZERO)
 
 func _on_enemy_impact(_source: RigidBody2D, enemy: RigidBody2D, damage: float) -> void:
 	_add_effect(enemy.global_position, IMPACT, tr("-%.0f HP") % damage, Vector2.ZERO)
@@ -48,8 +49,9 @@ func _on_braked(body: RigidBody2D, before: Vector2, after: Vector2) -> void:
 	var decrease := 100.0 * (1.0 - after.length() / before.length())
 	_add_effect(body.global_position, Color("8CA9BA"), tr("BRAKE  -%.0f%%") % decrease, after.normalized())
 
-func _on_switch_activated(body: RigidBody2D, momentum: float) -> void:
-	_add_effect(body.global_position, VECTOR, tr("SWITCH  P %.0f") % momentum, Vector2.ZERO)
+func _on_switch_activated(body: RigidBody2D, _momentum: float) -> void:
+	# 开关自身显示实测动量，这里只在触发刚体处绘制短时圆环。
+	_add_effect(body.global_position, VECTOR, "", Vector2.ZERO)
 
 func _add_effect(point: Vector2, tint: Color, text: String, direction: Vector2) -> void:
 	if _effects.size() >= MAX_EFFECTS:
@@ -112,4 +114,12 @@ func _draw_effect(effect: Dictionary) -> void:
 		for offset in [-0.4, 0.0, 0.4]:
 			var axis := direction.rotated(offset)
 			draw_line(point + axis * (18.0 + age * 80.0), point + axis * (29.0 + age * 80.0), Color(tint, alpha), 2.0, true)
-	draw_string(ThemeDB.fallback_font, point + Vector2(-22, -40 - age * 25.0), tr(effect.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(tint, alpha))
+	if effect.text.is_empty():
+		return
+	var font := ThemeDB.fallback_font
+	var label := tr(effect.text)
+	var label_position := point + Vector2(-22, -40 - age * 25.0)
+	if effect.text == TRANSFER_LABEL:
+		# 在碰撞点正上方显示传递，降低文字上浮幅度，避开更高的开关状态和冲击提示。
+		label_position = point - Vector2(font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x * 0.5, 30.0 + age * 12.0)
+	draw_string(font, label_position, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(tint, alpha))

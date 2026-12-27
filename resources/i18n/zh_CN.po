@@ -510,9 +510,6 @@ msgstr "耐久 −%.0f"
 msgid "BRAKE  -%.0f%%"
 msgstr "减速 %.0f%%"
 
-msgid "SWITCH  P %.0f"
-msgstr "开关动量 %.0f"
-
 msgid "TRIAL COMPLETE  /  %d of 4  |  %.1f s  |  Retries %d"
 msgstr "试验完成  %d / 4  ·  %.1f 秒  ·  重试 %d 次"
 

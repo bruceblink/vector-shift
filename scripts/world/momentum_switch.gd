@@ -74,5 +74,6 @@ func _draw() -> void:
 	if require_brake_recovery and not is_activated:
 		message = "CALIBRATION: PASS" if recovery_observed else ("CALIBRATION: BOOST" if brake_observed else "CALIBRATION: BRAKE")
 	draw_string(ThemeDB.fallback_font, Vector2(-59, -51), tr(message), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, tint)
-	if not is_activated:
-		draw_string(ThemeDB.fallback_font, Vector2(-37, 56), "P >= %.0f" % required_momentum, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, tint)
+	# 激活后用实测动量替换阈值，读数留在端盖下方，避开短时碰撞文字。
+	var readout := "P = %.0f" % last_momentum if is_activated else "P >= %.0f" % required_momentum
+	draw_string(ThemeDB.fallback_font, Vector2(-37, 56), readout, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, tint)
