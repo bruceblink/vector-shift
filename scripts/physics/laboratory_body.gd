@@ -1,6 +1,8 @@
 extends RigidBody2D
 ## 实验物体。它保留真实刚体运动，作为后续冲击和折轨系统的观察对象。
 
+const WHEEL_TEXTURE := preload("res://assets/assembly_station/kinetic-wheel.png")
+
 @export var body_tint := Color("D6AD77")
 @export var label_text := "MASS"
 @export var elastic_shell := false
@@ -16,15 +18,14 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	# 可操控刚体用分层机械外壳表现质量；保持原有圆形碰撞体。
-	var rim := Color("101922")
 	draw_circle(Vector2.ZERO, 22.0, Color(body_tint, 0.08))
-	draw_circle(Vector2.ZERO, 16.0, rim)
-	draw_arc(Vector2.ZERO, 14.5, 0.0, TAU, 36, body_tint, 2.0, true)
+	draw_texture_rect(WHEEL_TEXTURE, Rect2(-16, -16, 32, 32), false)
+	draw_arc(Vector2.ZERO, 13.0, 0.0, TAU, 36, body_tint, 1.5, true)
 	var spokes := 6 if mass >= 2.0 else 4
 	for i in range(spokes):
 		var axis := Vector2.RIGHT.rotated(TAU * float(i) / float(spokes))
-		draw_line(axis * 8.0, axis * 13.0, body_tint, 4.0, true)
-	draw_circle(Vector2.ZERO, 7.0, Color(body_tint, 0.5))
+		draw_line(axis * 8.0, axis * 12.0, body_tint, 3.0, true)
+	draw_arc(Vector2.ZERO, 6.0, 0.0, TAU, 24, body_tint, 1.0, true)
 	draw_circle(Vector2.ZERO, 3.0, body_tint)
 	if elastic_shell:
 		# 弹性轮缘与标准/重载刚体使用不同轮廓。

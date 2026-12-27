@@ -2,6 +2,8 @@ extends Area2D
 ## 减速场：每次有效进入施加一次反向冲量，仅减少实验刚体的线速度。
 signal braked(body: RigidBody2D, before: Vector2, after: Vector2)
 
+const EMITTER_TEXTURE := preload("res://assets/assembly_station/braking-emitter.png")
+
 @export_range(0.0, 0.9) var brake_ratio := 0.45
 var _pending: Dictionary[int, bool] = {}
 var _inside: Dictionary[int, bool] = {}
@@ -48,6 +50,10 @@ func _draw() -> void:
 	var tint := Color("8CA9BA")
 	draw_rect(Rect2(-45, -75, 90, 150), Color(tint, 0.10))
 	draw_rect(Rect2(-45, -75, 90, 150), tint, false, 1.0)
+	# 边缘发射器保留区域内部的透明度，减速范围由原 Area2D 确定。
+	for y in [-75, 65]:
+		draw_texture_rect(EMITTER_TEXTURE, Rect2(-45, y, 90, 10), false)
+		draw_line(Vector2(-34, y + 5), Vector2(34, y + 5), tint, 1.5)
 	for y in [-48, 0, 48]:
 		for x in range(-36, 37, 18):
 			draw_line(Vector2(x + 5, y - 15), Vector2(x - 4, y), tint, 2.0)

@@ -8,6 +8,8 @@
 
 `guard-charger.svg` 绘制冲撞守卫的履带与撞角，逻辑大小为 60×44 px。`guard-shooter.svg` 绘制射击守卫的悬翼与炮口，逻辑大小为 64×44 px。`guard-sentinel.svg` 绘制被动守卫的圆形护壳，逻辑大小为 40×40 px。三张图均以两倍分辨率烘焙。Godot 根据守卫的真实行为选择外壳，并绘制预警、攻击方向和耐久条。
 
+交互物件使用 `kinetic-wheel.svg`（32×32 px）、`switch-cap.svg`（36×12 px）、`rebound-rail.svg`（20×116 px）和 `braking-emitter.svg`（90×10 px）。四张图均以两倍分辨率烘焙。轮芯保留质量和弹性标记，开关与反弹板根据实际激活和反弹状态绘制信号灯，减速场端部保留半透明作用区。
+
 使用 [Agent Sprite Forge](https://github.com/0x0funky/agent-sprite-forge/tree/dfdb45086a2a660443215f5780d73c1b0bae401a) 提交 `dfdb45086a2a660443215f5780d73c1b0bae401a` 的 `codeart2d` 烘焙。使用 `resvg-py` 0.5.0。素材由原创 SVG 渲染。`station-palette.json` 提供共用的钢材和锈色。
 
 在仓库根目录运行下列命令。将 `<forge>` 换成该仓库的本地目录，并为每次烘焙指定新的输出目录。
@@ -22,6 +24,10 @@ python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/pla
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/guard-charger.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/guard-charger --backend resvg_py --zoom 2 --strict-qc
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/guard-shooter.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/guard-shooter --backend resvg_py --zoom 2 --strict-qc
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/guard-sentinel.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/guard-sentinel --backend resvg_py --zoom 2 --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/kinetic-wheel.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/kinetic-wheel --backend resvg_py --zoom 2 --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/switch-cap.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/switch-cap --backend resvg_py --zoom 2 --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/rebound-rail.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/rebound-rail --backend resvg_py --zoom 2 --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/braking-emitter.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/braking-emitter --backend resvg_py --zoom 2 --strict-qc
 ```
 
-检查各输出的 `codeart-meta.json` 和 `base/` 中的 PNG。将验收后的环境和首领素材放入 `assets/assembly_station/`，玩家素材放入 `assets/player/`，普通守卫素材放入 `assets/guards/`。
+检查各输出的 `codeart-meta.json` 和 `base/` 中的 PNG。将验收后的环境、首领和交互物件素材放入 `assets/assembly_station/`，玩家素材放入 `assets/player/`，普通守卫素材放入 `assets/guards/`。

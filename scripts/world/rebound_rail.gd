@@ -4,6 +4,7 @@ signal rebound_confirmed(body: RigidBody2D, incoming: Vector2, outgoing: Vector2
 
 const HALF_SIZE := Vector2(10, 58)
 const MIN_SPEED := 80.0
+const RAIL_TEXTURE := preload("res://assets/assembly_station/rebound-rail.png")
 var _pending_id := 0
 var _incoming := Vector2.ZERO
 var _observations_left := 0
@@ -47,8 +48,7 @@ func has_rebounded(body: RigidBody2D) -> bool:
 
 func _draw() -> void:
 	var tint := Color("65DACE") if _confirmed_id != 0 else Color("D6AD77")
-	draw_rect(Rect2(-HALF_SIZE, HALF_SIZE * 2), Color("344650"))
+	# 外壳与实体碰撞矩形对齐，确认反弹后边缘灯才变色。
+	draw_texture_rect(RAIL_TEXTURE, Rect2(-HALF_SIZE, HALF_SIZE * 2), false)
 	draw_rect(Rect2(-HALF_SIZE, HALF_SIZE * 2), tint, false, 2.0)
-	for y in range(-48, 49, 16):
-		draw_line(Vector2(-6, y), Vector2(6, y - 6), tint, 2.0)
 	draw_string(ThemeDB.fallback_font, Vector2(-60, -68), tr("REBOUND RAIL"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, tint)

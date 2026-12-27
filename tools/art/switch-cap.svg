@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="12" viewBox="0 0 36 12">
+  <path class="c-recess" d="M2 0h32l2 3v6l-2 3H2L0 9V3z"/>
+  <path fill="#637a86" d="M3 1h30l2 3v4l-2 3H3L1 8V4z"/>
+  <path fill="#a0afb0" d="M3 2h30v1H3z"/>
+  <path class="c-inset" d="M5 4h26v5H5z"/>
+  <path fill="#b2b8b4" d="M3 6h2v2H3zm28 0h2v2h-2z"/>
+</svg>

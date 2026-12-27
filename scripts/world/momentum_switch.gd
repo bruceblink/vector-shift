@@ -2,6 +2,8 @@ extends Area2D
 ## 动量开关：只有本房间实验刚体以足够线动量进入感应区才能一次性激活。
 signal activated(body: RigidBody2D, momentum: float)
 
+const CAP_TEXTURE := preload("res://assets/assembly_station/switch-cap.png")
+
 @export var required_momentum := 180.0
 # 回流舱需要同一刚体已经实际反弹并向左通过；其他开关维持原规则。
 @export var require_rebound := false
@@ -64,9 +66,10 @@ func _draw() -> void:
 	var tint := Color("65DACE") if is_activated else Color("D6AD77")
 	draw_rect(Rect2(-14, -42, 28, 84), Color(tint, 0.08))
 	draw_rect(Rect2(-14, -42, 28, 84), tint, false, 1.5)
-	for y in [-38, 28]:
-		draw_rect(Rect2(-18, y, 36, 10), Color("344650"))
-		draw_line(Vector2(-10, y + 5), Vector2(10, y + 5), tint, 2.0)
+	# 端盖只占据感应区边缘，通行区域保持半透明。
+	for y in [-42, 30]:
+		draw_texture_rect(CAP_TEXTURE, Rect2(-18, y, 36, 12), false)
+		draw_line(Vector2(-10, y + 6), Vector2(10, y + 6), tint, 2.0)
 	var message := "SWITCH ONLINE" if is_activated else ("RETURN SWITCH" if require_rebound else "MOMENTUM SWITCH")
 	if require_brake_recovery and not is_activated:
 		message = "CALIBRATION: PASS" if recovery_observed else ("CALIBRATION: BOOST" if brake_observed else "CALIBRATION: BRAKE")
