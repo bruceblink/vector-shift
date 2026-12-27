@@ -1,5 +1,5 @@
 extends CharacterBody2D
-## 原型玩家。提供基础移动、跳跃和闪避入口，并绘制几何化维护机器人。
+## 维护机器人。处理移动、跳跃、闪避和损伤，按当前状态绘制机体。
 
 signal health_changed(current: float, maximum: float)
 signal player_disabled
@@ -8,13 +8,14 @@ signal jumped
 const SPEED := 280.0
 const JUMP_VELOCITY := -470.0
 const EVADE_SPEED := 620.0
-const BODY_COLOR := Color("DEE5DF")
+const CHASSIS_TEXTURE := preload("res://assets/player/player-chassis.png")
+const FOOT_TEXTURE := preload("res://assets/player/player-foot.png")
+const CHASSIS_RECT := Rect2(-36, -40, 72, 56)
 const VECTOR_COLOR := Color("65DACE")
 const SHELL := Color("A9B7BB")
 const FRAME := Color("344650")
 const CORE := Color("101922")
 const PLATE := Color("73858B")
-const WARM_MARK := Color("D6AD77")
 
 var evade_time := 0.0
 var health := 100.0
@@ -94,67 +95,35 @@ func _draw() -> void:
 	if is_disabled:
 		_draw_disabled()
 		return
-	var gait := sin(_walk_phase) * minf(absf(velocity.x) / SPEED, 1.0) if is_on_floor() else 0.35
-	var shell := BODY_COLOR.lerp(Color("F1C1AC"), minf(_hit_flash * 3.0, 0.45))
+	var on_floor := is_on_floor()
+	var pace := minf(absf(velocity.x) / SPEED, 1.0) if on_floor else 0.0
+	var shell := Color.WHITE.lerp(Color("FFAC96"), minf(_hit_flash * 3.0, 0.45))
 	draw_circle(Vector2(0, -5), 23.0, Color(tint, 0.06))
-	_draw_legs(gait, shell)
-	_draw_backpack(tint)
-	_draw_chassis(shell, tint)
-	_draw_sensor(shell, tint)
+	# 机身、脚尖和灯位沿局部 x 轴一起翻转。耐久条和闪避轨迹使用房间方向。
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(_facing, 1.0))
+	_draw_legs(pace, 5.0 if not on_floor else 0.0, shell)
+	draw_texture_rect(CHASSIS_TEXTURE, CHASSIS_RECT, false, shell)
+	draw_line(Vector2(-2, -21), Vector2(12, -21), tint, 2.0, true)
+	draw_circle(Vector2(3, 0), 3.5, tint)
+	draw_line(Vector2(-25, -5), Vector2(-20, -5), tint, 2.0, true)
+	draw_line(Vector2(28, 8), Vector2(32, 8), tint, 2.0, true)
+	draw_set_transform(Vector2.ZERO)
 	_draw_evade_trails(tint)
 
-# 腿部摆动只改变绘制位置，地面接触仍由 CharacterBody2D 负责。
-func _draw_legs(gait: float, shell: Color) -> void:
-	for side in [-1.0, 1.0]:
-		var hip := Vector2(side * 8.0, 9.0)
-		var knee := Vector2(side * 11.0 + gait * side * 4.0, 16.0)
-		var foot := Vector2(side * 12.0 + gait * side * 7.0, 22.0 - absf(gait) * 2.0)
+# 双腿交替抬脚，腾空时收腿。足部纹理的落点与实际碰撞体底部对齐。
+func _draw_legs(pace: float, tuck: float, shell: Color) -> void:
+	var swing := sin(_walk_phase) * pace
+	var lift := cos(_walk_phase) * pace
+	for side: float in [-1.0, 1.0]:
+		var hip := Vector2(side * 8.0, 10.0)
+		var foot := Vector2(side * 12.0 + swing * side * 8.0, 21.0 - maxf(lift * side, 0.0) * 5.0 - tuck)
+		var knee := hip.lerp(foot, 0.6) + Vector2(2.0, -2.0)
 		draw_line(hip, knee, FRAME, 8.0, true)
-		draw_line(hip, knee, SHELL, 3.0, true)
-		draw_circle(knee, 3.0, PLATE)
 		draw_line(knee, foot, FRAME, 7.0, true)
-		draw_line(knee, foot, SHELL, 2.5, true)
-		draw_rect(Rect2(foot - Vector2(7, 3), Vector2(14, 6)), shell)
-		draw_line(foot + Vector2(-5, 2), foot + Vector2(5, 2), CORE, 1.5)
-
-# 背部模块随现有朝向移动到机体后方，只绘制外观。
-func _draw_backpack(tint: Color) -> void:
-	var back := -_facing
-	draw_rect(Rect2(Vector2(back * 19.0 - 5.0, -12.0), Vector2(10.0, 22.0)), FRAME)
-	draw_rect(Rect2(Vector2(back * 19.0 - 3.0, -9.0), Vector2(6.0, 16.0)), PLATE)
-	draw_line(Vector2(back * 19.0 - 2.0, -5.0), Vector2(back * 19.0 + 2.0, -5.0), tint, 2.0)
-	draw_line(Vector2(back * 19.0 - 2.0, 1.0), Vector2(back * 19.0 + 2.0, 1.0), WARM_MARK, 2.0)
-
-# 胸甲和工具臂只读取现有朝向，保持左右转向时轮廓连贯。
-func _draw_chassis(shell: Color, tint: Color) -> void:
-	var hull := PackedVector2Array([Vector2(-12,-18),Vector2(8,-18),Vector2(15,-10),Vector2(15,5),Vector2(8,12),Vector2(-11,12),Vector2(-16,4),Vector2(-16,-9)])
-	draw_colored_polygon(hull, shell)
-	var outline := hull.duplicate()
-	outline.append(hull[0])
-	draw_polyline(outline, CORE, 2.0, true)
-	draw_line(Vector2(-12, -11), Vector2(-15, -4), PLATE, 2.0)
-	draw_line(Vector2(11, -11), Vector2(14, -4), PLATE, 2.0)
-	draw_rect(Rect2(-8, -5, 16, 14), CORE)
-	draw_rect(Rect2(-6, -3, 12, 10), FRAME)
-	draw_circle(Vector2.ZERO, 4.0, tint)
-	draw_line(Vector2(-5, 7), Vector2(5, 7), WARM_MARK, 1.5)
-	var tool_elbow := Vector2(_facing * 19.0, 3.0)
-	var tool_hand := tool_elbow + Vector2(_facing * 5.0, 0.0)
-	draw_line(Vector2(_facing * 12.0, -5.0), tool_elbow, FRAME, 7.0, true)
-	draw_circle(tool_elbow, 3.0, WARM_MARK)
-	draw_rect(Rect2(tool_hand - Vector2(4.0, 2.0), Vector2(8.0, 4.0)), SHELL)
-	draw_line(tool_hand + Vector2(_facing * 4.0, 0.0), tool_hand + Vector2(_facing * 9.0, 0.0), tint, 2.0)
-
-# 头部传感器和天线按同一朝向显示。
-func _draw_sensor(shell: Color, tint: Color) -> void:
-	draw_rect(Rect2(-12, -25, 24, 13), FRAME)
-	draw_rect(Rect2(-9, -22, 18, 6), CORE)
-	draw_line(Vector2(-7, -19), Vector2(7, -19), tint, 2.0, true)
-	draw_circle(Vector2(_facing * 8.0, -19), 2.5, tint)
-	draw_rect(Rect2(-7, -13, 14, 3), shell)
-	var antenna_base := Vector2(-_facing * 6.0, -25.0)
-	draw_line(antenna_base, antenna_base + Vector2(-_facing * 4.0, -5.0), PLATE, 2.0)
-	draw_circle(antenna_base + Vector2(-_facing * 4.0, -5.0), 2.0, WARM_MARK)
+		draw_line(knee, foot, SHELL if side > 0.0 else PLATE, 2.5, true)
+		draw_circle(knee, 3.0, PLATE)
+		var foot_tint := shell if side > 0.0 else shell * Color("a2afb3")
+		draw_texture_rect(FOOT_TEXTURE, Rect2(foot - Vector2(8, 6), Vector2(18, 10)), false, foot_tint)
 
 # 闪避轨迹只表示既有闪避状态，不改变速度或碰撞。
 func _draw_evade_trails(tint: Color) -> void:

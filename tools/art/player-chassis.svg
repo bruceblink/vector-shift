@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="56" viewBox="0 0 72 56">
+  <defs>
+    <linearGradient id="ceramic" x2=".4" y2="1">
+      <stop stop-color="#e6ede7"/>
+      <stop offset=".52" stop-color="#c7d2ce"/>
+      <stop offset="1" stop-color="#81969b"/>
+    </linearGradient>
+    <linearGradient id="steel" x2=".5" y2="1">
+      <stop stop-color="#8c9fa7"/>
+      <stop offset="1" stop-color="#425763"/>
+    </linearGradient>
+  </defs>
+  <path class="c-recess" d="M9 21h12l4 4v24l-4 4H9l-5-4V27z"/>
+  <path fill="url(#steel)" d="M10 23h10l3 3v22l-3 3H10l-4-3V28z"/>
+  <path class="c-inset" d="M9 28h11v17l-3 3H9z"/>
+  <path fill="#9a805e" d="M11 42h6v4h-6z"/>
+  <path fill="#b8c4c1" d="M10 24h9v2h-9z"/>
+  <path class="c-recess" d="M24 21h25l9 9v16l-8 9H24l-8-8V30z"/>
+  <path fill="url(#ceramic)" d="M25 23h23l8 8v14l-7 8H25l-7-7V31z"/>
+  <path fill="#f2f1e3" d="M25 24h20l2 2H27l-6 7v8l-2-2v-8z"/>
+  <path fill="#536b77" d="M22 41h4v4l4 4h15l5-3 2 1-4 5H25l-5-6z"/>
+  <path fill="#9a805e" d="M23 33h3l-2 5h-3zm5 0h3l-2 5h-3z"/>
+  <path class="c-recess" d="M34 31h10l5 5v8l-5 5H34l-5-5v-8z"/>
+  <path fill="url(#steel)" d="M35 33h8l4 4v6l-4 4h-8l-4-4v-6z"/>
+  <circle cx="39" cy="40" r="5.5" fill="#101922"/>
+  <path fill="#bac7c7" d="M38 32h2v2h-2zm0 14h2v2h-2z"/>
+  <path class="c-recess" d="M47 32h10l5 6v3h5l4 4v6l-4 4H55l-6-5-5-8z"/>
+  <path fill="url(#steel)" d="M48 34h8l4 5v4h7l2 3v4l-3 3H56l-5-4-5-8z"/>
+  <path fill="url(#ceramic)" d="M58 43h8l2 3v2h-8l-4-2z"/>
+  <path class="c-recess" d="M61 47h8v3h-8z"/>
+  <circle cx="54" cy="43" r="3.5" class="c-inset"/>
+  <circle cx="54" cy="43" r="1.4" fill="#a78c65"/>
+  <path class="c-recess" d="M24 15 17 4l3-2 8 11z"/>
+  <path fill="#71858d" d="m19 4 2-1 7 11-2 1z"/>
+  <path fill="#c79b66" d="M16 2h5v4h-5z"/>
+  <path class="c-recess" d="M28 8h19l9 5v9l-8 6H29l-7-6v-8z"/>
+  <path fill="url(#ceramic)" d="M29 10h18l7 4v7l-7 5H30l-6-5v-6z"/>
+  <path fill="#f2f1e3" d="M29 11h17l3 2H28l-3 3v-2z"/>
+  <path class="c-inset" d="M32 15h20v6l-5 3H32l-3-3v-4z"/>
+  <path fill="#101922" d="M34 16h18v4l-5 2H34l-3-2v-2z"/>
+  <circle cx="27" cy="20" r="1.5" fill="#617680"/>
+</svg>
