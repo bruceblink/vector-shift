@@ -20,6 +20,20 @@ def sample():
     return report, manifest
 
 
+def station_sample(upgrades=("capacity", "efficiency")):
+    report, manifest = sample()
+    report.update(kind="station", seed=0, dispatch_route="relay", freight_encounter=None,
+                  upgrades=list(upgrades), contract="fulfilled", progress_saved=True,
+                  simulation_seconds=9, retries=0)
+    report["final_driver"] = {**report["driver"], "max_energy": 140, "redirect_cost_scale": 0.096}
+    report["rooms"] = report["rooms"][:3]
+    report["rooms"][1]["retries"] = 0
+    for row, name, capacity in zip(report["rooms"], ("RECEIVING / POWER FEED", "RELAY SERVICE BAY", "GANTRY CONTROL"),
+                                   (100, 140 if upgrades[0] == "capacity" else 100, 140)):
+        row.update(name=name, capacity=capacity)
+    return report, manifest
+
+
 class ReportTests(unittest.TestCase):
     def test_valid(self):
         report, manifest = sample()
@@ -75,6 +89,54 @@ class ReportTests(unittest.TestCase):
         report["platform"] = "Linux"
         report["engine"] = "4.7.3"
         with self.assertRaisesRegex(ValueError, "engine version"):
+            verify_report(report, manifest, "linux")
+
+    def test_station_accepts_capacity_in_either_slot(self):
+        for upgrades in (("capacity", "efficiency"), ("efficiency", "capacity")):
+            with self.subTest(upgrades=upgrades):
+                report, manifest = station_sample(upgrades)
+                result = verify_report(report, manifest, "linux")
+                self.assertEqual((result["kind"], result["rooms"], result["upgrades"]),
+                                 ("station", 3, list(upgrades)))
+                self.assertTrue(result["progress_saved"])
+
+    def test_station_accepts_each_dispatch_and_reports_unsaved_progress(self):
+        cases = (
+            (0, "freight", "standard", "DISPATCH / FREIGHT LINE"),
+            (1, "freight", "brake_field", "DISPATCH / BRAKE FIELD"),
+            (2, "freight", "mixed_patrol", "DISPATCH / MIXED PATROL"),
+            (3, "freight", "mixed_brake", "DISPATCH / MIXED PATROL + BRAKE"),
+            (11, "relay", None, "RELAY SERVICE BAY"),
+            (10, "rebound", None, "ELASTIC RETURN BAY"),
+            (9, "calibration", None, "BRAKE CALIBRATION BAY"),
+        )
+        for seed, route, encounter, name in cases:
+            with self.subTest(route=route, encounter=encounter):
+                report, manifest = station_sample()
+                report.update(seed=seed, dispatch_route=route, freight_encounter=encounter, progress_saved=False)
+                report["rooms"][1]["name"] = name
+                result = verify_report(report, manifest, "linux")
+                self.assertFalse(result["progress_saved"])
+
+    def test_station_rejects_malformed_context(self):
+        for key, value in (("seed", True), ("seed", 2147483648), ("dispatch_route", "unknown"),
+                           ("freight_encounter", "standard"), ("contract", "unknown"), ("progress_saved", 1),
+                           ("kind", "unknown"), ("upgrades", ["efficiency", "efficiency"]),
+                           ("upgrades", ["capacity", "extra"])):
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                report, manifest = station_sample()
+                report[key] = value
+                verify_report(report, manifest, "linux")
+
+    def test_station_rejects_wrong_room_capacity_name_and_contract_result(self):
+        for key, value in (("name", "BRAKE CALIBRATION BAY"), ("capacity", 100), ("energy", 141), ("hull", 82)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                report, manifest = station_sample()
+                report["rooms"][1][key] = value
+                verify_report(report, manifest, "linux")
+        report, manifest = station_sample()
+        report["final_driver"]["max_energy"] = 100
+        with self.assertRaisesRegex(ValueError, "Final station capacity"):
             verify_report(report, manifest, "linux")
 
 
