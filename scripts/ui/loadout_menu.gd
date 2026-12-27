@@ -147,6 +147,8 @@ func _build_interface() -> void:
 	station_report_button.pressed.connect(_show_station_report)
 	footer.add_child(station_report_button)
 	_report_dialog = AcceptDialog.new()
+	_report_dialog.theme = MenuArt.report_theme()
+	_report_dialog.get_ok_button().add_theme_color_override("font_color", ACCENT)
 	_report_dialog.title = "Motion Laboratory / Trial report"
 	_report_dialog.exclusive = true
 	add_child(_report_dialog)
