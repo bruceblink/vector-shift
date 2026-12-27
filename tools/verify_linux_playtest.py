@@ -26,6 +26,20 @@ WIDTH, HEIGHT = 1280, 720
 SHOT_REGION = (730, 466, 991, 565)
 
 
+def has_bright_text(image):
+    """按暗色界面上的文字亮度判断，允许边缘抗锯齿。"""
+    r, g, b = image.split()
+    bright = ImageChops.darker(ImageChops.darker(r, g), b)
+    return sum(bright.histogram()[91:]) > 110
+
+
+def loadout_ready(image):
+    """确认同一帧的装备标题和实验室入口均有浅色文字。"""
+    return has_bright_text(image.crop((42, 90, 520, 132))) and has_bright_text(
+        image.crop((1020, 640, 1238, 680))
+    )
+
+
 def predict_shot(previous, current, now, lead):
     """从连续截图推算点击位置；不接受静止、反向或异常速度的候选。"""
     x0, y0, t0 = previous
@@ -88,10 +102,11 @@ class TrialWindow:
             self.xd("windowfocus", self.wid)
             deadline = time.monotonic() + 8
             while time.monotonic() < deadline:
-                if self.grab((0, 0, 16, 16)).getpixel((5, 5)) == (23, 33, 43):
+                if loadout_ready(self.grab()):
                     break
                 time.sleep(0.05)
             else:
+                self.record("loadout-timeout")
                 require(False, "Loadout menu did not finish rendering")
             time.sleep(0.15)
             return self
@@ -178,11 +193,8 @@ class TrialWindow:
         require(False, f"Expected room progress indicator {index}/4")
 
     def room_complete(self):
-        image = self.grab((976, 646, 1202, 680))
         # 清场按钮仅在实际 room_cleared 后出现；最终报告仍需验证全部四房间。
-        r, g, b = image.split()
-        bright = ImageChops.darker(ImageChops.darker(r, g), b)
-        return sum(bright.histogram()[91:]) > 110
+        return has_bright_text(self.grab((976, 646, 1202, 680)))
 
     def wait_complete(self, limit=3):
         deadline = time.monotonic() + limit
