@@ -229,21 +229,22 @@ func _draw() -> void:
 		draw_circle(Vector2(x, 589), 7, STEEL)
 	draw_line(Vector2(44, 596), Vector2(1236, 596), RUST, 3)
 	draw_circle(Vector2(64, 365), 5, light)
-	# 墙边配电柜用状态灯显示当前房间是否已接通；面板只是背景绘制。
-	draw_line(Vector2(1097, 332), Vector2(1097, 383), STEEL, 5.0)
-	draw_line(Vector2(1103, 332), Vector2(1103, 383), RUST, 2.0)
-	draw_rect(Rect2(1068, 382, 78, 126), Color("263740"))
-	draw_rect(Rect2(1073, 387, 68, 116), STEEL, false, 2.0)
-	draw_line(Vector2(1107, 391), Vector2(1107, 499), Color("26343a"), 3.0)
-	draw_rect(Rect2(1080, 399, 18, 34), Color("26343a"))
-	draw_rect(Rect2(1115, 399, 18, 34), Color("26343a"))
-	draw_circle(Vector2(1089, 408), 4.0, light)
-	draw_circle(Vector2(1124, 408), 4.0, Color("65dace") if online else RUST)
-	draw_line(Vector2(1081, 449), Vector2(1133, 449), Color("a9b7bb"), 2.0)
-	draw_line(Vector2(1081, 459), Vector2(1133, 459), Color("a9b7bb"), 2.0)
-	draw_line(Vector2(1081, 469), Vector2(1122, 469), Color("a9b7bb"), 2.0)
-	draw_circle(Vector2(1089, 489), 3.0, LAMP)
-	draw_circle(Vector2(1107, 489), 3.0, light)
+	if receiver != null:
+		# 配电柜只显示在有供电开关的房间，避免暗示其他房间存在该机关。
+		draw_line(Vector2(1097, 332), Vector2(1097, 383), STEEL, 5.0)
+		draw_line(Vector2(1103, 332), Vector2(1103, 383), RUST, 2.0)
+		draw_rect(Rect2(1068, 382, 78, 126), Color("263740"))
+		draw_rect(Rect2(1073, 387, 68, 116), STEEL, false, 2.0)
+		draw_line(Vector2(1107, 391), Vector2(1107, 499), Color("26343a"), 3.0)
+		draw_rect(Rect2(1080, 399, 18, 34), Color("26343a"))
+		draw_rect(Rect2(1115, 399, 18, 34), Color("26343a"))
+		draw_circle(Vector2(1089, 408), 4.0, light)
+		draw_circle(Vector2(1124, 408), 4.0, Color("65dace") if online else RUST)
+		draw_line(Vector2(1081, 449), Vector2(1133, 449), Color("a9b7bb"), 2.0)
+		draw_line(Vector2(1081, 459), Vector2(1133, 459), Color("a9b7bb"), 2.0)
+		draw_line(Vector2(1081, 469), Vector2(1122, 469), Color("a9b7bb"), 2.0)
+		draw_circle(Vector2(1089, 489), 3.0, LAMP)
+		draw_circle(Vector2(1107, 489), 3.0, light)
 	# 分支使用独立检修联锁标识；灯只随真实开关事件变化。
 	var legend := "FREIGHT LINE ONLINE" if online else "POWER FEED OFFLINE"
 	if relay_bay:
