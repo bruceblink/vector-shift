@@ -7,6 +7,9 @@ const WHEEL_TEXTURE := preload("res://assets/assembly_station/kinetic-wheel.png"
 @export var label_text := "MASS"
 @export var elastic_shell := false
 
+# 标签相对刚体中心的竖直基线，随刚体移动并保持水平。
+var label_baseline_y := 36.0
+
 func _ready() -> void:
 	contact_monitor = true
 	max_contacts_reported = 4
@@ -36,5 +39,5 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, -global_rotation)
 	var label := "%s  /  M %.1f" % [tr(label_text), mass]
 	var width := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-	draw_string(ThemeDB.fallback_font, Vector2(-width * 0.5, 36), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, body_tint)
+	draw_string(ThemeDB.fallback_font, Vector2(-width * 0.5, label_baseline_y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, body_tint)
 	draw_set_transform(Vector2.ZERO)

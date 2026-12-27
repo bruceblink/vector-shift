@@ -160,6 +160,9 @@ static func _configure_relay_bay(room: Node2D) -> void:
 	guard.position = Vector2(620, 575)
 	a.label_text = "RELAY A"
 	b.label_text = "RELAY B"
+	# 两行标签避开开关端盖和阈值文字，配重接触时也可分别辨认。
+	a.label_baseline_y = 68.0
+	b.label_baseline_y = 81.0
 	guard.enemy_label = "SERVICE GUARD"
 	guard.max_health = 14.0
 	for body in [a, b, guard]:
