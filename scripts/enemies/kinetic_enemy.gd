@@ -18,6 +18,9 @@ const GROUND_SPEED := 480.0
 const SHOT_SPEED := 360.0
 const RECOVERY_SECONDS := 2.5
 const MAX_ROOM_SHOTS := 3
+const CHARGER_ARMOR := Color("667980")
+const CHARGER_PLATE := Color("A9B7BB")
+const CHARGER_CORE := Color("65DACE")
 
 @export var max_health := 40.0
 @export var impact_threshold := 100.0
@@ -164,6 +167,8 @@ func _draw() -> void:
 		draw_colored_polygon(shell, chassis)
 		draw_line(Vector2(-17, -4), Vector2(-23, 5), danger, 3.0, true)
 		draw_line(Vector2(17, -4), Vector2(23, 5), danger, 3.0, true)
+	elif behavior == Behavior.GROUND_CHARGER:
+		_draw_ground_charger(danger, chassis, core)
 	else:
 		draw_circle(Vector2.ZERO, 18.0, chassis)
 		for axis in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
@@ -179,6 +184,47 @@ func _draw() -> void:
 	var width := ThemeDB.fallback_font.get_string_size(tr(enemy_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 	draw_string(ThemeDB.fallback_font, Vector2(-width * 0.5, 39), tr(enemy_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, danger)
 	draw_set_transform(Vector2.ZERO)
+
+# 冲撞装甲按攻击方向显示，所有形状只用于识别，不改变刚体碰撞。
+func _draw_ground_charger(danger: Color, chassis: Color, core: Color) -> void:
+	var facing := _ground_facing()
+	var shell := PackedVector2Array([
+		Vector2(-18, -11), Vector2(-13, -18), Vector2(11, -18),
+		Vector2(18, -12), Vector2(21, 0), Vector2(18, 12),
+		Vector2(11, 18), Vector2(-13, 18), Vector2(-18, 11),
+	])
+	draw_colored_polygon(shell, CHARGER_ARMOR)
+	var outline := shell.duplicate()
+	outline.append(shell[0])
+	draw_polyline(outline, chassis, 2.0, true)
+	for side in [-1.0, 1.0]:
+		var tread := PackedVector2Array([
+			Vector2(-13, side * 14), Vector2(-9, side * 21),
+			Vector2(10, side * 21), Vector2(14, side * 14),
+		])
+		draw_colored_polygon(tread, chassis)
+		draw_line(Vector2(-9, side * 18), Vector2(8, side * 18), CHARGER_PLATE, 2.0)
+		draw_circle(Vector2(-10, side * 15), 2.5, core)
+		draw_circle(Vector2(9, side * 15), 2.5, core)
+	var ram := PackedVector2Array([
+		Vector2(facing * 8, -12), Vector2(facing * 20, -9),
+		Vector2(facing * 25, -4), Vector2(facing * 25, 4),
+		Vector2(facing * 20, 9), Vector2(facing * 8, 12),
+	])
+	draw_colored_polygon(ram, CHARGER_PLATE)
+	draw_line(Vector2(facing * 11, -5), Vector2(facing * 21, -3), danger, 2.0)
+	draw_line(Vector2(facing * 11, 5), Vector2(facing * 21, 3), danger, 2.0)
+	draw_rect(Rect2(-7, -6, 14, 12), core)
+	draw_line(Vector2(-5, 0), Vector2(facing * 5, 0), CHARGER_CORE, 3.0, true)
+
+func _ground_facing() -> float:
+	if attack_state == AttackState.WINDUP:
+		return -1.0 if attack_direction.x < 0.0 else 1.0
+	if absf(linear_velocity.x) > 30.0:
+		return signf(linear_velocity.x)
+	if is_instance_valid(_player) and absf(_player.global_position.x - global_position.x) > 1.0:
+		return signf(_player.global_position.x - global_position.x)
+	return 1.0
 
 
 # 预警使用固定攻击方向和进度条，不预测实际碰撞轨迹。
