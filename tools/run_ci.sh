@@ -67,6 +67,7 @@ cases=(
   "full_loadout_matrix_smoke.gd|180|fixed|en|both"
   "playtest_session_smoke.gd|100|real|en|full-only"
   "station_progress_smoke.gd|30|real|en|both"
+  "station_suspension_smoke.gd|90|fixed|en|both"
   "station_unlocks_smoke.gd|30|fixed|en|both"
   "assembly_station_smoke.gd|45|fixed|en|both"
   "station_branch_smoke.gd|90|fixed|en|both"

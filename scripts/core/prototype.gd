@@ -10,6 +10,7 @@ const UpgradeMenu = preload("res://scripts/ui/station_upgrade_menu.gd")
 const Rewards = preload("res://scripts/equipment/station_rewards.gd")
 const Report = preload("res://scripts/core/playtest_report.gd")
 const Progress = preload("res://scripts/core/station_progress.gd")
+const Suspension = preload("res://scripts/core/station_suspension.gd")
 const Unlocks = preload("res://scripts/equipment/station_unlocks.gd")
 const Catalog = preload("res://scripts/equipment/equipment_catalog.gd")
 const MIN_WINDOW_SIZE := Vector2i(1920, 1080)
@@ -54,6 +55,7 @@ var station_seed_override := -1
 var _reward_offer: Array[Driver.Upgrade] = []
 # 默认写入玩家本机数据目录；隔离测试在实例加入场景前指定独立文件。
 var station_progress_path := Progress.PATH
+var station_suspension_path := Suspension.PATH
 
 func _ready() -> void:
 	# 保证试玩窗口始终满足 1080P 最低尺寸，逻辑视口仍由 project.godot 负责缩放。
@@ -89,8 +91,11 @@ func _show_menu() -> void:
 	menu.initial_indices.assign(_selection)
 	menu.start_requested.connect(_request_start)
 	menu.station_requested.connect(_request_start.bind(true))
+	menu.station_continue_requested.connect(_continue_station.bind(menu))
+	menu.station_discard_requested.connect(_discard_suspension.bind(menu))
 	add_child(menu)
 	menu.set_station_progress(Progress.load_record(station_progress_path))
+	menu.set_station_suspension(Suspension.load_checkpoint(station_suspension_path))
 
 func _request_start(driver: Driver, indices: Array[int], station: bool = false) -> void:
 	if _transition_pending or not is_instance_valid(menu) or is_instance_valid(active_room) or driver == null or not driver.is_valid_loadout():
@@ -98,6 +103,11 @@ func _request_start(driver: Driver, indices: Array[int], station: bool = false) 
 	# 装配站入口重新读取种子和已保存记录；禁止旧菜单或信号绕过约束。
 	var requested_seed := Rewards.RANDOM_SEED
 	if station:
+		var suspended := Suspension.load_checkpoint(station_suspension_path)
+		if not suspended.ok or not suspended.checkpoint.is_empty():
+			menu.reject_station_start(Progress.load_record(station_progress_path))
+			menu.set_station_suspension(suspended)
+			return
 		requested_seed = menu.selected_station_seed()
 		if requested_seed == Rewards.INVALID_SEED:
 			menu.reject_station_start(Progress.load_record(station_progress_path))
@@ -264,7 +274,7 @@ func _request_abort() -> void:
 	abort_button.disabled = true
 	_abort_route.call_deferred()
 
-func _abort_route() -> void:
+func _abort_route(suspended: bool = false) -> void:
 	_close_upgrade_menu()
 	_dispose_room()
 	completed_rooms = 0
@@ -277,7 +287,8 @@ func _abort_route() -> void:
 	room_index = -1
 	_run_driver = null
 	_show_menu()
-	menu.set_abandoned_message()
+	if not suspended:
+		menu.set_abandoned_message()
 	_transition_pending = false
 
 func _show_return() -> void:
@@ -325,6 +336,9 @@ func _open_upgrade_menu() -> void:
 	# 在销毁房间前读取真实清场与存活状态；额外候选不能仅凭菜单状态生成。
 	var contract_earned: bool = room_index == 1 and _risk_contract and _risk_eligible and is_instance_valid(active_room) and active_room.get_node("CombatRoom").room_is_cleared and not active_room.get_node("Player").is_disabled
 	_dispose_room()
+	_show_station_reward(contract_earned)
+
+func _show_station_reward(contract_earned: bool) -> void:
 	upgrade_menu = UpgradeMenu.new()
 	upgrade_menu.driver = _run_driver
 	upgrade_menu.first_upgrade = _upgrade
@@ -337,8 +351,83 @@ func _open_upgrade_menu() -> void:
 	upgrade_menu.freight_encounter = _freight_encounter
 	upgrade_menu.upgrade_selected.connect(_select_upgrade.bind(upgrade_menu))
 	upgrade_menu.abandon_requested.connect(_abandon_upgrade.bind(upgrade_menu))
+	upgrade_menu.suspend_requested.connect(_suspend_station.bind(upgrade_menu))
 	add_child(upgrade_menu)
 	_transition_pending = false
+
+# 仅在奖励界面暂存，文件写入成功后才释放本轮内存状态。
+func _suspend_station(source: UpgradeMenu) -> void:
+	if _transition_pending or not _station_run or not is_instance_valid(upgrade_menu) or source != upgrade_menu:
+		return
+	var modules: Array[String] = []
+	for module in _run_driver.modules:
+		modules.append(String(module.module_id))
+	var checkpoint := {
+		"schema": Suspension.SCHEMA, "module_ids": modules, "seed": _reward_seed,
+		"route": String(Station.DispatchRoute.keys()[_dispatch_route]).to_lower(),
+		"first_upgrade": String(Driver.Upgrade.keys()[_upgrade]).to_lower(),
+		"contract_selected": _risk_contract, "contract_earned": room_index == 1 and _risk_contract and _risk_eligible,
+		"trial_ticks": _trial_ticks, "wall_ms": Time.get_ticks_msec() - _trial_wall_start,
+		"paused_ms": _paused_wall_msec, "rooms": _room_results,
+	}
+	var result := Suspension.save_checkpoint(checkpoint, station_suspension_path)
+	if result != OK:
+		print("装配站暂存写入失败，工段 ", completed_rooms, "，错误 ", error_string(result))
+		source.show_suspension_error()
+		return
+	print("装配站试验已暂存，工段 ", completed_rooms)
+	_transition_pending = true
+	_abort_route.call_deferred(true)
+
+# 恢复前核验当前装配权限。成功移除暂存后，从已保存的工段边界恢复计时与奖励。
+func _continue_station(source: Menu) -> void:
+	if _transition_pending or not is_instance_valid(menu) or menu != source:
+		return
+	var loaded := Suspension.load_checkpoint(station_suspension_path)
+	if not loaded.ok or loaded.checkpoint.is_empty():
+		menu.set_station_suspension(loaded)
+		return
+	var checkpoint: Dictionary = loaded.checkpoint
+	if not Unlocks.allows(checkpoint.selection, Progress.load_record(station_progress_path)):
+		menu.show_suspension_error("Saved loadout is locked.")
+		return
+	if Suspension.consume_checkpoint(station_suspension_path) != OK:
+		menu.show_suspension_error("Could not remove the saved run.")
+		return
+	_transition_pending = true
+	_resume_station.call_deferred(checkpoint)
+
+func _resume_station(checkpoint: Dictionary) -> void:
+	remove_child(menu)
+	menu.queue_free()
+	menu = null
+	_station_run = true
+	_selection.assign(checkpoint.selection)
+	_run_driver = Catalog.build(_selection)
+	_reward_seed = checkpoint.seed
+	_freight_encounter = Station.encounter_for_seed(_reward_seed)
+	_dispatch_route = checkpoint.route
+	_upgrade = checkpoint.first_upgrade
+	_risk_contract = checkpoint.contract_selected
+	_risk_eligible = checkpoint.contract_earned
+	_room_results.assign(checkpoint.rooms)
+	completed_rooms = _room_results.size()
+	room_index = completed_rooms - 1
+	_trial_ticks = checkpoint.trial_ticks
+	_trial_wall_start = Time.get_ticks_msec() - checkpoint.wall_ms
+	_paused_wall_msec = checkpoint.paused_ms
+	_pause_started_msec = -1
+	retry_count = checkpoint.retry_count
+	print("装配站试验已恢复，工段 ", completed_rooms)
+	_show_station_reward(checkpoint.contract_earned)
+
+func _discard_suspension(source: Menu) -> void:
+	if _transition_pending or not is_instance_valid(menu) or menu != source:
+		return
+	if Suspension.consume_checkpoint(station_suspension_path) != OK:
+		menu.show_suspension_error("Could not remove the saved run.")
+		return
+	menu.set_station_suspension(Suspension.load_checkpoint(station_suspension_path))
 
 # 校验来源、工段和已选强化，重复信号不能再次领取或越过房间。
 func _select_upgrade(choice: Driver.Upgrade, source: UpgradeMenu) -> void:

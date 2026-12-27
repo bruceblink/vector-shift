@@ -15,12 +15,18 @@ const PANEL := Color("202E39")
 
 signal start_requested(driver: Driver, indices: Array[int])
 signal station_requested(driver: Driver, indices: Array[int])
+signal station_continue_requested
+signal station_discard_requested
 
 var initial_indices: Array[int] = [0, 0, 0, 0]
 var slot_selectors: Array[OptionButton] = []
 var slot_descriptions: Array[Label] = []
 var start_button: Button
 var station_button: Button
+var station_continue_button: Button
+var station_discard_button: Button
+var _station_has_suspension := false
+var _discard_suspension_armed := false
 var language_button: Button
 var audio_settings_button: Button
 var _audio_settings_panel: AudioSettingsPanel
@@ -118,6 +124,18 @@ func _build_interface() -> void:
 	page.add_child(footer)
 	_run_note = _add_label(footer, "", 15, MUTED)
 	_run_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	station_continue_button = Button.new()
+	station_continue_button.text = "Continue station run"
+	station_continue_button.custom_minimum_size = Vector2(158, 42)
+	station_continue_button.pressed.connect(station_continue_requested.emit)
+	station_continue_button.hide()
+	footer.add_child(station_continue_button)
+	station_discard_button = Button.new()
+	station_discard_button.text = "Discard saved run"
+	station_discard_button.custom_minimum_size = Vector2(150, 42)
+	station_discard_button.pressed.connect(_request_discard_suspension)
+	station_discard_button.hide()
+	footer.add_child(station_discard_button)
 	report_button = Button.new()
 	report_button.text = "View trial report"
 	report_button.custom_minimum_size = Vector2(152, 42)
@@ -252,6 +270,29 @@ func reject_station_start(result: Dictionary) -> void:
 	_submitted = false
 	set_station_progress(result)
 
+# 暂存只占用装配站入口，实验室和普通装备选择仍可使用。
+func set_station_suspension(result: Dictionary) -> void:
+	var readable: bool = result.ok and not result.checkpoint.is_empty()
+	_station_has_suspension = readable or not result.ok
+	_discard_suspension_armed = false
+	station_continue_button.visible = readable
+	station_discard_button.visible = _station_has_suspension
+	station_discard_button.text = "Discard saved run"
+	_run_note.text = ""
+	if _station_has_suspension:
+		_run_note.text = "Station run saved." if readable else "Saved station run could not be read."
+	_refresh_preview()
+
+func _request_discard_suspension() -> void:
+	if _discard_suspension_armed:
+		station_discard_requested.emit()
+		return
+	_discard_suspension_armed = true
+	station_discard_button.text = "Confirm discard"
+
+func show_suspension_error(message: String) -> void:
+	_run_note.text = message
+
 func _refresh_station_progress() -> void:
 	if _station_progress.is_empty():
 		return
@@ -293,7 +334,7 @@ func _refresh_preview() -> void:
 	var clears := Unlocks.completed_runs(_station_progress)
 	var station_allowed := required >= 0 and clears >= required
 	var seed_valid := selected_station_seed() != Rewards.INVALID_SEED
-	station_button.disabled = start_button.disabled or not station_allowed or not seed_valid
+	station_button.disabled = start_button.disabled or not station_allowed or not seed_valid or _station_has_suspension
 	_seed_label.text = tr("Station seed" if seed_valid else "Invalid seed")
 	_seed_label.add_theme_color_override("font_color", MUTED if seed_valid else Color("FFB084"))
 	seed_input.tooltip_text = tr("Blank for random, or enter 0–2147483647 (up to 10 digits).")

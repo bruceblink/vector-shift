@@ -21,6 +21,7 @@ const MUTED := Color("A8B6BF")
 
 signal upgrade_selected(choice: Driver.Upgrade)
 signal abandon_requested
+signal suspend_requested
 
 var driver: Driver
 var first_upgrade := Driver.Upgrade.NONE
@@ -32,6 +33,8 @@ var build_previews: Dictionary[Driver.Upgrade, Label] = {}
 var installed_previews: Dictionary[Driver.Upgrade, Label] = {}
 var buttons: Dictionary[Driver.Upgrade, Button] = {}
 var abandon_button: Button
+var suspend_button: Button
+var _suspension_error: Label
 var route_selector: OptionButton
 var risk_toggle: CheckButton
 var contract_selected := false
@@ -68,11 +71,21 @@ func _ready() -> void:
 		(buttons.values()[0] as Button).grab_focus()
 	abandon_button = Button.new()
 	abandon_button.text = "ABANDON TRIAL"
-	abandon_button.position = Vector2(528, 608)
+	abandon_button.position = Vector2(648, 608)
 	abandon_button.size = Vector2(224, 44)
 	abandon_button.focus_mode = Control.FOCUS_NONE
 	abandon_button.pressed.connect(_request_abandon)
 	add_child(abandon_button)
+	suspend_button = Button.new()
+	suspend_button.text = "Save run and return"
+	suspend_button.position = Vector2(408, 608)
+	suspend_button.size = Vector2(224, 44)
+	suspend_button.pressed.connect(suspend_requested.emit)
+	add_child(suspend_button)
+	_suspension_error = _label(self, "", 664, 15, Color("FFB084"))
+
+func show_suspension_error() -> void:
+	_suspension_error.text = "Could not save the run. You can keep playing."
 
 # 路线在领取第一项强化前选择；第二奖励菜单不提供路线切换。
 func _add_route_selector() -> void:

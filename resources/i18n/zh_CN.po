@@ -797,3 +797,30 @@ msgstr "开关"
 
 msgid "CLEAR"
 msgstr "清场"
+
+msgid "Save run and return"
+msgstr "暂存本轮并返回"
+
+msgid "Could not save the run. You can keep playing."
+msgstr "暂存失败。你仍可继续本轮。"
+
+msgid "Continue station run"
+msgstr "继续装配站试验"
+
+msgid "Discard saved run"
+msgstr "丢弃本轮暂存"
+
+msgid "Confirm discard"
+msgstr "确认丢弃"
+
+msgid "Station run saved."
+msgstr "装配站试验已暂存。"
+
+msgid "Saved station run could not be read."
+msgstr "无法读取装配站暂存。"
+
+msgid "Saved loadout is locked."
+msgstr "暂存所用模块尚未解锁。"
+
+msgid "Could not remove the saved run."
+msgstr "无法移除装配站暂存。"
