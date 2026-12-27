@@ -40,7 +40,7 @@ func _init() -> void:
 	f.close()
 	quit(0)
 '''
-PLAYTEST = """Vector Shift - Motion Laboratory 0.1.0
+PLAYTEST = """Vector Shift 0.1.0
 PRIVATE PLAYTEST / NOT FOR REDISTRIBUTION
 
 Linux: extract the archive, then run ./VectorShift.x86_64.
@@ -54,7 +54,7 @@ A/D Move | Space Jump | Shift Evade
 LMB Impulse | Hold RMB, aim, release Redirect
 P Pause/resume | Esc Cancel lock, otherwise pause/resume
 Enter Abandoned Assembly Station to restore power, choose a route and an upgrade,
-clear the freight line, relay service bay or elastic return bay,
+clear the freight line, relay service bay, elastic return bay or brake calibration bay,
 choose a different offered upgrade,
 and defeat the Gantry Warden. Four upgrades form a seeded random pool;
 the first offer has three choices and the second normally has two choices
@@ -70,9 +70,17 @@ bounded freight positions. Room retries reproduce the same layout.
 In Elastic return bay, launch the puck right against the solid rail.
 A verified physical rebound, leftward switch entry and guard defeat are
 required to clear the bay; a direct hit alone does not open the switch.
+In Brake calibration bay, slow the specified cargo in the brake field,
+apply another rightward impulse, pass the momentum switch and defeat the guard.
+At either reward screen, use Save run and return to save a local checkpoint.
+Continue station run restores that reward screen, seed and offered upgrades.
+In Gantry Control, redirect or impulse the orbs back into the Warden.
+At half hull, it aims a follow-up shot independently and alternates with
+a floor pulse. Jump over the floor pulse or redirect it into the core.
 Confirmed station clears save local progress and unlock more modules.
 The laboratory always permits every module.
 For the laboratory trial, complete its four rooms, then open View trial report.
+After a station clear, open View station report in the loadout menu.
 Save JSON locally to preserve the build ID and trial results.
 No automatic data collection or transmission.
 Record the loadout, retries, duration, and any blocking issues.
