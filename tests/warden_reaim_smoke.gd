@@ -21,9 +21,12 @@ func _run() -> void:
 			if not await _check_pair(first, second):
 				return
 			checked += 1
+	for response in ["jump", "stand", "redirect"]:
+		if not await _check_floor_pulse(response):
+			return
 	if not _check(checked == (1 if rendered else 6) and get_nodes_in_group("guard_projectiles").is_empty(), "构筑覆盖及战斗清理"):
 		return
-	print("WARDEN RE-AIM ", checked, " builds; locked warnings, moved target, actual launch velocities and two physical returns passed")
+	print("WARDEN ", checked, " builds; independent aim, actual launches, floor pulse alternation, hit, jump and redirect passed")
 	quit(0)
 
 func _check_pair(first: Driver.Upgrade, second: Driver.Upgrade) -> bool:
@@ -117,3 +120,88 @@ func _launch_matches(warning: Dictionary, shot: Dictionary, seconds: float) -> b
 	var target: Vector2 = warning.target
 	var velocity: Vector2 = shot.velocity
 	return direction.is_equal_approx(target) and is_equal_approx(float(warning.duration), seconds) and absi(elapsed - expected_frames) <= 1 and velocity.is_equal_approx(direction * 260.0) and is_equal_approx(float(shot.mass), 0.4)
+
+# 用折轨进入半血，再确认双发后切入贴地脉冲。三次独立运行覆盖躲避、受击和回击。
+func _check_floor_pulse(response: String) -> bool:
+	var game := RoomHarness.new()
+	var room := Route.create(2, Catalog.build([1, 2, 0, 1]), true)
+	game.active_room = room
+	var warden: RigidBody2D = room.get_node("GantryWarden")
+	var player: CharacterBody2D = room.get_node("Player")
+	var muzzle: Marker2D = warden.get_node("FloorMuzzle")
+	var impacts := _observe_warden_impacts(room, warden)
+	root.add_child(game)
+	game.add_child(room)
+	if not await _wait_warden_launch(warden, 1) or not await _return_warden_orb(game, warden, impacts):
+		return false
+	if not await _wait_warden_launch(warden, 3):
+		return false
+	for frame in range(220):
+		if warden.pulse_label() == "FLOOR PULSE AIM":
+			break
+		await physics_frame
+	var expected_label := "贴地脉冲预警" if TranslationServer.get_locale().begins_with("zh") else "FLOOR PULSE AIM"
+	if not _check(warden.pulse_label() == "FLOOR PULSE AIM" and warden.tr(warden.pulse_label()) == expected_label and is_equal_approx(warden.attack_remaining, 1.10) and warden.attack_direction == Vector2.LEFT and warden.attacks_launched == 3, "双发之后，贴地预警锁定玩家所在侧"):
+		return false
+	if not await _wait_warden_launch(warden, 4):
+		return false
+	var pulse := room.get_child(room.get_child_count() - 1) as RigidBody2D
+	if not _check(pulse != null and pulse.is_in_group("guard_projectiles") and is_equal_approx(pulse.global_position.y, muzzle.global_position.y) and pulse.linear_velocity.is_equal_approx(Vector2(-320, 0)), "预警后从同一高度发射真实水平刚体"):
+		return false
+	if response == "redirect":
+		if not await _redirect_floor_pulse(room, warden, pulse, impacts):
+			return false
+		await _frames(3)
+		if not _check(not is_instance_valid(warden) and room.get_node("CombatRoom").room_is_cleared and not player.is_disabled, "付费折轨回击贴地脉冲并清场"):
+			return false
+	elif not await _cross_floor_pulse(player, warden, pulse, response == "jump"):
+		return false
+	game.queue_free()
+	await _ui_frames(3)
+	return true
+
+func _cross_floor_pulse(player: CharacterBody2D, warden: RigidBody2D, pulse: RigidBody2D, jump: bool) -> bool:
+	# 等原双发离开玩家附近，再从贴地球经过前的同一位置测量伤害。
+	for frame in range(150):
+		if not is_instance_valid(pulse) or pulse.global_position.x - player.global_position.x <= 108.0:
+			break
+		await physics_frame
+	if not _check(is_instance_valid(pulse) and player.is_on_floor(), "贴地脉冲抵达仍处于可跳跃距离"):
+		return false
+	var initial_hull: float = player.health
+	if jump:
+		Input.action_press("jump")
+		await _frames(2)
+		Input.action_release("jump")
+	await _frames(35)
+	var expected_hull := initial_hull if jump else initial_hull - 18.0
+	if not _check(is_equal_approx(player.health, expected_hull), "地面等待应受击，跳过同一轨道应无伤"):
+		return false
+	for frame in range(160):
+		if warden.attack_state == warden.AttackState.WINDUP:
+			break
+		await physics_frame
+	return _check(warden.attack_state == warden.AttackState.WINDUP and warden.pulse_label() == "DOUBLE PULSE" and warden.attacks_launched == 4, "脉冲之后回到双发首发预警")
+
+# 贴地球在锁定期间继续横移。释放前读取同一帧的斜向折轨报价。
+func _redirect_floor_pulse(room: Node, warden: RigidBody2D, pulse: RigidBody2D, impacts: Array[Dictionary]) -> bool:
+	if not _check(await _find_warden_orb(room.get_node("Player")) == pulse, "贴地球进入可操控距离"):
+		return false
+	var vector: Node = room.get_node("VectorSystem")
+	var target := warden.global_position
+	_mouse(MOUSE_BUTTON_RIGHT, true, pulse.global_position)
+	await _frames(2)
+	if not _check(vector.lock_active and vector.locked_target == pulse, "贴地球可锁定"):
+		return false
+	var quote: Dictionary = vector.quote_redirect(pulse, target)
+	var energy: float = vector.control_energy
+	var pulse_id := pulse.get_instance_id()
+	_mouse(MOUSE_BUTTON_RIGHT, false, target)
+	await _frames(2)
+	if not _check(quote.reason == "READY" and vector.feedback == "REDIRECT APPLIED" and pulse.player_controlled and is_equal_approx(energy - vector.control_energy, float(quote.cost)), "贴地球实际付费向上折轨"):
+		return false
+	for frame in range(120):
+		if impacts.size() > 1:
+			break
+		await physics_frame
+	return _check(impacts.size() == 2 and impacts[1].source_id == pulse_id and is_equal_approx(impacts[1].damage, 20.0), "核心应记录贴地球回击的真实伤害")

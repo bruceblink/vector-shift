@@ -17,3 +17,6 @@ impact_scale = 0.125
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("Circle_core")
+
+[node name="FloorMuzzle" type="Marker2D" parent="."]
+position = Vector2(0, 166)

@@ -4,6 +4,8 @@ const ORB_SPEED := 260.0
 const ORB_RADIUS := 16.0
 const AIM_SECONDS := 1.20
 const FOLLOW_UP_SECONDS := 0.85
+const FLOOR_PULSE_SECONDS := 1.10
+const FLOOR_PULSE_SPEED := 320.0
 const STEEL := Color("506671")
 const DARK := Color("101922")
 const DANGER := Color("D97470")
@@ -14,6 +16,9 @@ const GANTRY_DARK := Color("26343A")
 
 var _follow_up := false
 var _aim_length := 0.0
+var _floor_pulse := false
+var _floor_pulse_next := false
+@onready var _floor_muzzle: Marker2D = $FloorMuzzle
 
 func _ready() -> void:
 	super()
@@ -33,13 +38,17 @@ func _physics_process(delta: float) -> void:
 	if _room_shot_count() >= MAX_ROOM_SHOTS:
 		return
 	_follow_up = false
-	_begin_warning(AIM_SECONDS)
+	_floor_pulse = _floor_pulse_next
+	_begin_warning(FLOOR_PULSE_SECONDS if _floor_pulse else AIM_SECONDS)
 
 # 每次发射前独立采样玩家位置；进入预警后不再自动跟踪。
 func _begin_warning(duration: float) -> void:
 	var offset := _player.global_position - global_position
 	_aim_length = offset.length()
 	attack_direction = offset.normalized()
+	if _floor_pulse:
+		# 预警锁定一侧。玩家在正下方时从左侧发射，方向始终有效。
+		attack_direction = Vector2.RIGHT if _player.global_position.x > _floor_muzzle.global_position.x else Vector2.LEFT
 	attack_state = AttackState.WINDUP
 	attack_remaining = duration
 	attack_warning.emit(attack_direction, duration)
@@ -50,19 +59,22 @@ func _launch_orb() -> void:
 	var shape := CircleShape2D.new()
 	shape.radius = ORB_RADIUS
 	orb.get_node("CollisionShape2D").shape = shape
-	orb.position = position + attack_direction * 66.0
-	orb.linear_velocity = attack_direction * ORB_SPEED
+	var muzzle := _floor_muzzle.global_position if _floor_pulse else global_position + attack_direction * 66.0
+	orb.position = get_parent().to_local(muzzle)
+	orb.linear_velocity = attack_direction * (FLOOR_PULSE_SPEED if _floor_pulse else ORB_SPEED)
 	orb.draw.connect(_draw_orb_ring.bind(orb))
 	get_parent().add_child(orb, true)
 	attacks_launched += 1
 	attack_launched.emit()
-	if health <= max_health * 0.5 and not _follow_up and _room_shot_count() < MAX_ROOM_SHOTS:
+	if health <= max_health * 0.5 and not _floor_pulse and not _follow_up and _room_shot_count() < MAX_ROOM_SHOTS:
 		_follow_up = true
 		# 追发重新瞄准，单独预警；首发弹体保持原有物理速度。
 		_begin_warning(FOLLOW_UP_SECONDS)
-	else:
-		attack_state = AttackState.RECOVERY
-		attack_remaining = RECOVERY_SECONDS
+		return
+	# 只有实际发射才推进交替顺序，受击打断的预警可以在恢复后重试。
+	_floor_pulse_next = _follow_up
+	attack_state = AttackState.RECOVERY
+	attack_remaining = RECOVERY_SECONDS
 
 # 每次碰撞最多击穿一层。高速冲击也要经历第二阶段，低速接触仍按基础阈值结算。
 func resolve_impact(relative_speed: float) -> void:
@@ -84,15 +96,16 @@ func _draw_orb_ring(orb: RigidBody2D) -> void:
 	orb.draw_circle(Vector2.ZERO, ORB_RADIUS, Color(tint, 0.22))
 	orb.draw_arc(Vector2.ZERO, ORB_RADIUS, 0.0, TAU, 32, tint, 2.0, true)
 
-# 核心外圈与碰撞半径一致。两侧机械臂只表示装甲层数，不参与碰撞。
 func pulse_label() -> String:
+	if attack_state == AttackState.WINDUP and _floor_pulse:
+		return "FLOOR PULSE AIM"
 	if attack_state == AttackState.WINDUP and _follow_up:
 		return "FOLLOW-UP AIM"
 	return "DOUBLE PULSE" if health <= max_health * 0.5 else "SINGLE PULSE"
 
 func _draw() -> void:
 	var second_phase := health <= max_health * 0.5
-	var aim_tint := FOLLOW_UP_WARNING if _follow_up else WARNING
+	var aim_tint := FOLLOW_UP_WARNING if _follow_up or _floor_pulse else WARNING
 	var tint := aim_tint if attack_state == AttackState.WINDUP else DANGER
 	# 横梁与吊架只补充固定首领的视觉结构，不参与物理碰撞。
 	draw_rect(Rect2(-118, -112, 236, 17), GANTRY_DARK)
@@ -130,7 +143,20 @@ func _draw() -> void:
 	draw_rect(Rect2(-121, -127, 242 * health / max_health, 6), DANGER)
 	draw_line(Vector2(0, -130), Vector2(0, -118), DARK, 4)
 	if attack_state == AttackState.WINDUP:
-		var duration := FOLLOW_UP_SECONDS if _follow_up else AIM_SECONDS
-		var progress := clampf(1.0 - attack_remaining / duration, 0.0, 1.0)
-		draw_arc(Vector2.ZERO, 52, -PI / 2, -PI / 2 + TAU * progress, 48, aim_tint, 3.0, true)
-		draw_dashed_line(attack_direction * 54, attack_direction * _aim_length, aim_tint, 2, 10)
+		_draw_pulse_warning(aim_tint)
+
+# 地面条带起点与炮口相同，高度与实际弹体一致。
+func _draw_pulse_warning(tint: Color) -> void:
+	var duration := FLOOR_PULSE_SECONDS if _floor_pulse else (FOLLOW_UP_SECONDS if _follow_up else AIM_SECONDS)
+	var progress := clampf(1.0 - attack_remaining / duration, 0.0, 1.0)
+	draw_arc(Vector2.ZERO, 52, -PI / 2, -PI / 2 + TAU * progress, 48, tint, 3.0, true)
+	if not _floor_pulse:
+		draw_dashed_line(attack_direction * 54, attack_direction * _aim_length, tint, 2, 10)
+		return
+	var muzzle := _floor_muzzle.position
+	var end_x := to_local(Vector2(1280.0 if attack_direction.x > 0.0 else 0.0, _floor_muzzle.global_position.y)).x
+	var track_end := Vector2(end_x, muzzle.y)
+	draw_line(Vector2(0, 50), muzzle, Color(tint, 0.5), 3.0, true)
+	draw_line(muzzle, track_end, Color(tint, 0.21), ORB_RADIUS * 2.0)
+	draw_dashed_line(muzzle, track_end, tint, 3.0, 15.0)
+	draw_line(muzzle, muzzle.lerp(track_end, progress), tint, 2.0)
