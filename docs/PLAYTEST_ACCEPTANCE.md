@@ -4,7 +4,7 @@
 
 ## 当前试玩候选
 
-使用源提交 `351b68e9b7af8b84ab5d20c04f03d5bf11e0e07a` 和文件树 `9c8cec8aa4aa760bc217c5df79ce2483935094a0` 对应的试玩包。本机构建目录为 `.export/playtest/351b68e9b7af8b84ab5d20c04f03d5bf11e0e07a/`。校验归档时使用同目录的 `SHA256SUMS.txt`，校验游戏报告时使用 `manifest.json`。已有同名归档时，以校验值确认版本。
+使用源提交 `e9fc5ac112c9ef53f2307122f93259291f28a254` 和文件树 `9da6520533429c29a84c1302874079ccc882525a` 对应的试玩包。本机构建目录为 `.export/playtest/e9fc5ac112c9ef53f2307122f93259291f28a254/`。校验归档时使用同目录的 `SHA256SUMS.txt`，校验游戏报告时使用 `manifest.json`。已有同名归档时，以校验值确认版本。
 
 | 平台 | 归档 | 校验参数 |
 |---|---|---|
@@ -12,7 +12,7 @@
 | macOS Intel / Apple Silicon | `VectorShift-0.1.0-macos-universal.zip` | `--target macos` |
 | Linux x86-64 | `VectorShift-0.1.0-linux-x86_64.tar.gz` | `--target linux` |
 
-三平台归档摘要已核验。Linux 归档通过无头启动。Windows 1920×1080 OpenGL 实窗确认启动、收料区接通电源、第一奖励暂存与重启恢复，以及货运线无伤清场后获得超载第三候选。第二奖励已暂存，重启后继续入口可见。此次 Windows 操作未验证首领通关。macOS 待目标设备运行验收。
+三平台归档摘要已核验。Linux 归档通过无头启动与 X11 实窗自动化四房间通关。Windows 1920×1080 OpenGL 实窗通过鼠标接通收料区电源、无伤清除货运线守卫并获得超载第三候选。两次奖励均已暂存，并在重启后恢复。第二次恢复后进入龙门机房，确认首领和弹体可见。Windows 首领通关、实际音频输出和 macOS 目标设备运行仍待验收。构建和报告证据见[新版私有试玩包](PLAYTEST_BUILD.md#p5-装配站美术版私有试玩包)。
 
 ## 试玩前
 

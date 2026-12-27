@@ -53,6 +53,15 @@ macOS 宿主只接受 `--platform macos`。Windows、Linux 和三平台交叉导
 
 P4 本地验收使用 Windows 和 macOS 的本机运行记录，详见 [开发计划](DEVELOPMENT_PLAN.md#p4-原型验收)。导出和架构校验、无头启动、窗口交互及人工试玩各自记录实际覆盖范围。
 
+## P5 装配站美术版私有试玩包
+
+- 使用官方 Godot `4.7.2.stable.official.ed1daf0bf` 和 WSL Ubuntu 24.04 构建三平台归档。源提交为 `e9fc5ac112c9ef53f2307122f93259291f28a254`，文件树为 `9da6520533429c29a84c1302874079ccc882525a`。每个资源包包含 166 项。三份归档均通过 `sha256sum -c SHA256SUMS.txt`。[源提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/52103603582)
+- Linux 从最终归档解包并通过无头启动。在 Xvfb 和 Mesa 软件渲染环境中，工作区版校验器以系统键鼠完成标准装配的四个实验室房间，通过游戏按钮保存报告。报告通过结构及构建身份校验，重试 0 次，模拟时间 15.43 秒，最低离场耐久 82。证据位于构建目录内的 `linux-blackbox-working/`。
+- 主线版 Linux 校验器因新版装备菜单改变了背景像素，在发出游戏输入前超时。工作区版以标题和入口文字识别就绪。它已通过当前归档和 `351b68e` 归档的完整四房间复验。失败和旧包复验证据分别位于 `linux-blackbox-baseline/` 和 `linux-blackbox-legacy-check/`。
+- 另用新版 Linux 归档中的 `VectorShift.pck` 在同版 Godot 执行固定步长专项。三次装配站通关覆盖中继契约成功、货运契约失效和通关进度写入失败。三份由游戏保存的报告均通过清单身份和结构校验，证据位于 `packed-report-check/`。
+- Windows 从最终 ZIP 解包启动，在 1920×1080 OpenGL 窗口用系统鼠标完成收料区供电、货运线无伤清场、超载奖励、两个奖励点暂存和重启恢复。恢复第二奖励后进入龙门机房并观察首领发射。证据为 `windows-native/` 中的日志。此次使用虚拟音频驱动。Windows 首领通关和实际音频输出仍待验收。
+- macOS 归档通过 Universal 架构、资源和摘要校验，目标设备运行仍待验收。真人手感、平衡和体验时长按[真人试玩清单](PLAYTEST_ACCEPTANCE.md)记录。
+
 ## 本地验收记录（2026-12-11）
 
 - 构建源提交：`50d2ad0d178d3177a3b68632e63d69ad5a924347`。
