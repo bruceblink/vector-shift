@@ -6,13 +6,14 @@ const AIM_SECONDS := 1.20
 const FOLLOW_UP_SECONDS := 0.85
 const FLOOR_PULSE_SECONDS := 1.10
 const FLOOR_PULSE_SPEED := 320.0
+const CHASSIS_TEXTURE := preload("res://assets/assembly_station/warden-chassis.png")
+const POD_TEXTURE := preload("res://assets/assembly_station/warden-pod.png")
+const CHASSIS_ORIGIN := Vector2(128, 114)
 const STEEL := Color("506671")
 const DARK := Color("101922")
 const DANGER := Color("D97470")
 const WARNING := Color("F2BF78")
 const FOLLOW_UP_WARNING := Color("F7A56B")
-const GANTRY := Color("71838A")
-const GANTRY_DARK := Color("26343A")
 
 var _follow_up := false
 var _aim_length := 0.0
@@ -107,30 +108,7 @@ func _draw() -> void:
 	var second_phase := health <= max_health * 0.5
 	var aim_tint := FOLLOW_UP_WARNING if _follow_up or _floor_pulse else WARNING
 	var tint := aim_tint if attack_state == AttackState.WINDUP else DANGER
-	# 横梁与吊架只补充固定首领的视觉结构，不参与物理碰撞。
-	draw_rect(Rect2(-118, -112, 236, 17), GANTRY_DARK)
-	draw_rect(Rect2(-112, -109, 224, 7), GANTRY)
-	draw_line(Vector2(-91, -103), Vector2(-91, -76), GANTRY, 9.0, true)
-	draw_line(Vector2(91, -103), Vector2(91, -76), GANTRY, 9.0, true)
-	for side in [-1.0, 1.0]:
-		var mount := Vector2(side * 91.0, -88.0)
-		draw_circle(mount, 5.0, WARNING)
-		draw_line(mount + Vector2(0, 7), mount + Vector2(0, 15), GANTRY_DARK, 3.0)
-	draw_rect(Rect2(-64, -87, 128, 18), DARK)
-	for side in [-1, 1]:
-		var axis := Vector2(side, 0)
-		draw_line(axis * 42 + Vector2.UP * 72, axis * 42, STEEL, 11.0)
-		var joint := axis * (79 if second_phase else 59)
-		draw_line(axis * 42 + Vector2.UP * 73, joint + Vector2(0, -24), GANTRY_DARK, 15.0, true)
-		draw_line(axis * 36, joint, DARK, 24.0)
-		draw_rect(Rect2(joint + Vector2(-15, -33), Vector2(30, 66)), GANTRY_DARK)
-		draw_rect(Rect2(joint - Vector2(10, 29), Vector2(20, 58)), STEEL)
-		for y in [-16, 0, 16]:
-			draw_line(joint + Vector2(-6, y), joint + Vector2(6, y), tint, 4.0)
-		draw_circle(joint, 4.0, WARNING if second_phase else GANTRY)
-	draw_circle(Vector2.ZERO, 46.0, DARK)
-	draw_arc(Vector2.ZERO, 47.0, PI * 0.08, PI * 0.92, 30, GANTRY, 3.0, true)
-	draw_arc(Vector2.ZERO, 43.0, 0, TAU, 64, STEEL, 5.0, true)
+	_draw_housing(second_phase, tint)
 	for i in range(8):
 		var angle := i * TAU / 8
 		draw_arc(Vector2.ZERO, 34.0, angle, angle + 0.55, 8, tint, 5.0, true)
@@ -144,6 +122,24 @@ func _draw() -> void:
 	draw_line(Vector2(0, -130), Vector2(0, -118), DARK, 4)
 	if attack_state == AttackState.WINDUP:
 		_draw_pulse_warning(aim_tint)
+
+# 半血后液压舱外移并露出活塞。贴图以核心为原点，只随战斗状态更新显示。
+func _draw_housing(second_phase: bool, tint: Color) -> void:
+	var pod_offset := 79.0 if second_phase else 59.0
+	for side in [-1.0, 1.0]:
+		var axis := Vector2(side, 0)
+		var joint := axis * pod_offset
+		var strut := axis * 42 + Vector2.UP * 70
+		var strut_end := joint + Vector2.UP * 26
+		draw_line(strut, strut_end, DARK, 15.0, true)
+		draw_line(strut, strut_end, STEEL, 9.0, true)
+		draw_line(axis * 39, joint, DARK, 22.0, true)
+		draw_line(axis * 42, joint, STEEL, 12.0, true)
+		draw_line(axis * 43 + Vector2.UP * 3, joint + Vector2.UP * 3, Color("83969d"), 3.0, true)
+		draw_texture(POD_TEXTURE, joint - POD_TEXTURE.get_size() / 2.0)
+		for y in [-16, 0, 16]:
+			draw_line(joint + Vector2(-5, y), joint + Vector2(5, y), tint, 4.0)
+	draw_texture(CHASSIS_TEXTURE, -CHASSIS_ORIGIN)
 
 # 地面条带起点与炮口相同，高度与实际弹体一致。
 func _draw_pulse_warning(tint: Color) -> void:

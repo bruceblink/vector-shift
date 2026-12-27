@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="168" viewBox="0 0 256 168">
+  <defs>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#80949c"/>
+      <stop offset=".28" stop-color="#5b707b"/>
+      <stop offset=".72" stop-color="#344753"/>
+      <stop offset="1" stop-color="#22313c"/>
+    </linearGradient>
+    <linearGradient id="plate" x2=".8" y2="1">
+      <stop stop-color="#82959a"/>
+      <stop offset=".45" stop-color="#536873"/>
+      <stop offset="1" stop-color="#2b3c47"/>
+    </linearGradient>
+    <g id="bolt">
+      <circle r="4" fill="#1b2831"/>
+      <path fill="#84969b" d="M-2.4-1.2-.1-2.6 2.4-1.3v2.6L.1 2.6l-2.5-1.3z"/>
+      <path stroke="#3c4d58" d="m-1.6 1.6 3.2-3.2"/>
+    </g>
+    <g id="clamp">
+      <path class="c-recess" d="M25 3h26v17l-5 7v13l-4 5H29l-5-5V25l-4-5V8z"/>
+      <path fill="url(#plate)" d="M25 5h23v13l-5 7v13l-3 4H30l-3-3V24l-4-5V9z"/>
+      <path class="c-inset" d="M29 18h12v7H29zm2 11h8v9h-8z"/>
+      <path fill="#9da7a4" d="M27 6h19v2H27z"/>
+      <use href="#bolt" x="35" y="33"/>
+    </g>
+    <g id="rib">
+      <path class="c-recess" d="M80 27h20l8 10-10 35-9 3-11-10V40z"/>
+      <path fill="url(#steel)" d="M83 30h16l6 7-10 32-6 3-8-8V42z"/>
+      <path fill="#83979e" d="M84 34h12l-2 3h-9v19h-2V42z"/>
+      <path class="c-recess" d="M89 44h8l-4 14h-4z"/>
+    </g>
+  </defs>
+  <path class="c-recess" d="m12 9 10-7h212l10 7v13l-8 7H20l-8-7z"/>
+  <path fill="url(#steel)" d="m15 10 8-5h210l8 5v10l-6 6H21l-6-6z"/>
+  <path fill="#889ba2" d="M52 7h152v2H52z"/>
+  <path class="c-inset" d="M48 14h160v8H48z"/>
+  <path class="c-edge" d="M52 16h152v3H52z"/>
+  <path class="c-rust" d="M57 23h21v2H57zm121 0h21v2h-21z"/>
+  <use href="#clamp"/>
+  <use href="#clamp" transform="translate(256) scale(-1 1)"/>
+  <use href="#rib"/>
+  <use href="#rib" transform="translate(256) scale(-1 1)"/>
+  <path class="c-recess" d="M106 21h44l9 7v22l-9 11h-44L96 50V29z"/>
+  <path fill="url(#plate)" d="M107 24h42l7 6v19l-8 9h-40l-9-9V31z"/>
+  <path class="c-recess" d="M113 31h30l5 5v9l-5 5h-30l-5-5v-9z"/>
+  <path fill="#9b8065" d="M117 37h4l-4 8h-4zm9 0h4l-4 8h-4zm9 0h4l-4 8h-4z"/>
+  <use href="#bolt" x="104" y="49"/>
+  <use href="#bolt" x="152" y="49"/>
+  <path class="c-recess" d="M113 61h30l27 19 10 22v24l-11 27-25 12h-32l-25-12-11-27v-24l10-22z"/>
+  <path fill="url(#plate)" d="M114 64h28l26 18 9 21v22l-11 25-23 12h-30l-23-12-11-25v-22l9-21z"/>
+  <path fill="#91a0a1" d="M91 84l24-17h26l17 12-17-8h-25L96 85l-12 24 2-9z"/>
+  <path class="c-edge" d="m174 127-10 21-22 11h-28l-22-11-10-21 15 17 18 8h26l18-8z"/>
+  <circle cx="128" cy="114" r="44" class="c-recess"/>
+  <circle cx="128" cy="114" r="39" fill="#172530" stroke="#536874" stroke-width="2"/>
+  <circle cx="128" cy="114" r="29" fill="#101922" stroke="#263943" stroke-width="2"/>
+  <path fill="#7e939a" d="M124 74h8v3h-8zm0 77h8v3h-8zm-36-41h3v8h-3zm77 0h3v8h-3z"/>
+  <use href="#bolt" x="97" y="83"/>
+  <use href="#bolt" x="159" y="83"/>
+  <use href="#bolt" x="97" y="145"/>
+  <use href="#bolt" x="159" y="145"/>
+</svg>
