@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#151e26"/>
+      <stop offset=".32" stop-color="#26343e"/>
+      <stop offset=".68" stop-color="#1f2b34"/>
+      <stop offset="1" stop-color="#141e27"/>
+    </linearGradient>
+    <linearGradient id="plate" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#354652"/>
+      <stop offset=".16" stop-color="#2c3b46"/>
+      <stop offset=".68" stop-color="#26343f"/>
+      <stop offset="1" stop-color="#202c35"/>
+    </linearGradient>
+    <linearGradient id="post" x2="1" y2="0" gradientUnits="objectBoundingBox">
+      <stop stop-color="#1b252e"/>
+      <stop offset=".27" stop-color="#42525d"/>
+      <stop offset=".4" stop-color="#303f49"/>
+      <stop offset=".77" stop-color="#273640"/>
+      <stop offset="1" stop-color="#17222b"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#101922" stop-opacity="0"/>
+      <stop offset=".64" stop-color="#101922" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#101922" stop-opacity=".72"/>
+    </linearGradient>
+    <radialGradient id="haze" cx=".5" cy=".28" r=".66">
+      <stop stop-color="#5a7683" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#5a7683" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="vent" width="12" height="5" patternUnits="userSpaceOnUse">
+      <path fill="#101922" d="M0 0h12v3H0z"/>
+      <path fill="#3a4a54" d="M0 3h12v1H0z"/>
+    </pattern>
+    <g id="wall-panel">
+      <path class="c-recess" d="M0 15 16 0h267l17 17v325l-14 17H14L0 344Z"/>
+      <path fill="url(#plate)" d="M5 18 20 5h259l16 15v319l-12 15H17L5 340Z"/>
+      <path class="c-edge" d="M21 5h258l16 15v6L276 8H22L5 24v-6z"/>
+      <path class="c-seam" d="M7 135h286v2H7zm0 149h286v2H7z"/>
+      <path class="c-recess" d="M34 155h232v111H34z"/>
+      <path class="c-inset" d="M38 160h224v101H38z"/>
+      <path class="c-seam" d="M45 164h210v92H45z"/>
+      <path class="c-inset" d="M46 166h207v88H46z"/>
+      <path class="c-edge" d="M48 245h203v2H48z"/>
+      <path class="c-edge" d="M19 18h6v4h-6zm256 0h6v4h-6zM19 336h6v4h-6zm256 0h6v4h-6z"/>
+    </g>
+    <g id="jamb">
+      <path class="c-recess" d="M0 0h38v382l14 22v45H-14v-45l14-23Z"/>
+      <path fill="url(#post)" d="M3 0h32v383l14 24v39h-60v-39l14-24Z"/>
+      <path class="c-edge" d="M9 0h2v389l-14 21v30h-2v-31l14-21z"/>
+      <path class="c-seam" d="M26 0h4v382l14 24v33h-6v-32l-12-23z"/>
+      <path class="c-rust" d="M3 124h32v3H3zm0 242h32v3H3z"/>
+      <path class="c-inset" d="M-7 419h51v9H-7z"/>
+    </g>
+    <g id="sleeve">
+      <path class="c-recess" d="M0 0h57v34H0z"/>
+      <path fill="url(#post)" d="M2 2h53v30H2z"/>
+      <path class="c-edge" d="M7 2h4v30H7zm39 0h4v30h-4z"/>
+      <path class="c-rust" d="M13 5h31v3H13z"/>
+    </g>
+  </defs>
+  <rect width="1280" height="520" fill="url(#wall)"/>
+  <path class="c-seam" d="M0 30h1280v26H0zm0 134h1280v2H0zm0 294h1280v38H0z"/>
+  <use href="#wall-panel" x="43" y="82"/>
+  <use href="#wall-panel" x="343" y="82"/>
+  <use href="#wall-panel" x="643" y="82"/>
+  <use href="#wall-panel" x="943" y="82"/>
+  <path class="c-recess" d="M179 64H1104l18 14v36l-19 13H178l-14-13V79z"/>
+  <path fill="url(#plate)" d="M180 67h922l16 13v32l-17 11H180l-13-11V80Z"/>
+  <path class="c-edge" d="M180 67h922l16 13v4l-17-14H180l-13 13v-3Z"/>
+  <path fill="url(#vent)" d="M217 81h198v24H217zm238 0h178v24H455zm220 0h157v24H675zm199 0h181v24H874z"/>
+  <use href="#sleeve" x="411" y="78"/>
+  <use href="#sleeve" x="625" y="78"/>
+  <use href="#sleeve" x="824" y="78"/>
+  <use href="#jamb" x="20" y="57"/>
+  <use href="#jamb" x="317" y="57"/>
+  <use href="#jamb" x="622" y="57"/>
+  <use href="#jamb" x="919" y="57"/>
+  <use href="#jamb" x="1224" y="57"/>
+  <path class="c-recess" d="M391 309 412 288h155l21 22v117H391zM994 296l17-18h131l20 18v132H994z"/>
+  <path class="c-inset" d="M397 312l18-20h149l18 20v110H397zM1000 298l14-16h125l17 16v125h-156z"/>
+  <path class="c-seam" d="M404 315h171v104H404zm604-11h140v110h-140z"/>
+  <path fill="url(#vent)" d="M419 345h141v54H419zm606-17h107v66h-107z"/>
+  <path class="c-edge" d="M417 333h145v4H417zm605-13h113v3h-113z"/>
+  <path class="c-rust" d="M418 410h29v3h-29zm605-9h26v3h-26z"/>
+  <path class="c-seam" d="M101 471h1078v4H101zM101 484h1078v4H101z"/>
+  <path class="c-edge" d="M101 469h1078v2H101z"/>
+  <rect width="1280" height="520" fill="url(#haze)"/>
+  <rect width="1280" height="520" fill="url(#shade)"/>
+</svg>

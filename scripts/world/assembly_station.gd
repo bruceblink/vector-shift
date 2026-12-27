@@ -17,6 +17,8 @@ const FreightLayout = preload("res://scripts/world/freight_layout.gd")
 const BRAKING_FIELD = preload("res://scenes/world/braking_field.tscn")
 const SWITCH = preload("res://scenes/world/momentum_switch.tscn")
 const WARDEN = preload("res://scenes/enemies/gantry_warden.tscn")
+const WALL_TEXTURE = preload("res://assets/assembly_station/station-wall.png")
+const GANTRY_TEXTURE = preload("res://assets/assembly_station/station-gantry.png")
 const STEEL := Color("3e5059")
 const RUST := Color("996748")
 const LAMP := Color("e8b775")
@@ -63,6 +65,7 @@ static func freight_layout(seed_value: int, encounter: int) -> Dictionary:
 # 在入树前放置载荷、接收器和守卫，整房重试时重新生成同一分支。
 static func configure(room: Node2D, index: int, branch: int, encounter: int, layout: Dictionary) -> void:
 	room.location_name = "ABANDONED ASSEMBLY STATION"
+	room.wall_texture = WALL_TEXTURE
 	var use_relay := index == 1 and branch == DispatchRoute.RELAY
 	var use_patrol := index == 1 and branch == DispatchRoute.FREIGHT and has_patrol(encounter)
 	for unused in ["EnemyProjectile", "HazardZone", "Platform"]:
@@ -235,12 +238,8 @@ func _draw() -> void:
 	var online: bool = receiver == null or receiver.is_activated
 	var light := Color("65dace") if online else LAMP
 	var hook_x := 980 if receiver != null else 585
-	# 桁架、吊车和装货轨道仅作背景，玩家可穿过。
-	draw_rect(Rect2(44, 297, 1192, 34), Color("263740"))
-	for x in range(48, 1190, 56):
-		draw_line(Vector2(x, 329), Vector2(x + 28, 299), STEEL, 3)
-		draw_line(Vector2(x + 28, 299), Vector2(x + 56, 329), STEEL, 3)
-	draw_line(Vector2(44, 332), Vector2(1236, 332), RUST, 4)
+	# 固定桁架用纹理绘制，吊车与机关状态仍由房间生成。
+	draw_texture(GANTRY_TEXTURE, Vector2(44, 290))
 	draw_rect(Rect2(hook_x - 35, 326, 70, 22), STEEL)
 	for x in [hook_x - 8, hook_x + 8]:
 		draw_line(Vector2(x, 348), Vector2(x, 422), STEEL, 2)
@@ -269,7 +268,10 @@ func _draw() -> void:
 	var legend := "FREIGHT LINE ONLINE" if online else "POWER FEED OFFLINE"
 	if relay_bay:
 		legend = "RELAY INTERLOCK ONLINE" if online else "RELAY INTERLOCK OFFLINE"
-		draw_rect(Rect2(360, 392, 320, 132), Color("263740"), false, 2)
+		# 实心底板将阶段标签与后方格栅分开。
+		var panel := Rect2(360, 392, 320, 116)
+		draw_rect(panel, Color("16212a"))
+		draw_rect(panel, STEEL, false, 2)
 		var stage_positions := [Vector2(415, 451), Vector2(520, 451), Vector2(625, 451)]
 		var stage_labels := [tr("CONTACT"), tr("SWITCH"), tr("CLEAR")]
 		for index in range(stage_positions.size()):

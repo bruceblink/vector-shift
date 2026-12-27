@@ -1,5 +1,5 @@
 extends Node2D
-## 实验室背景与原生 HUD 布局。全部图形由原创几何绘制，不改变物理碰撞形状。
+## 绘制房间背景与 HUD。装配站可提供墙面纹理，地面与物理布局独立。
 const Feedback = preload("res://scripts/ui/motion_feedback.gd")
 const RoomSfx = preload("res://scripts/audio/room_sfx.gd")
 const BACKGROUND := Color("17212B")
@@ -12,6 +12,7 @@ const DARK := Color("101922")
 var elapsed := 0.0
 var route_room := false
 var location_name := "MOTION LABORATORY"
+var wall_texture: Texture2D
 
 func _ready() -> void:
 	var feedback_layer := Feedback.new()
@@ -37,6 +38,21 @@ func _draw() -> void:
 
 func _draw_architecture() -> void:
 	draw_rect(Rect2(0, 0, 1280, 720), BACKGROUND)
+	if wall_texture != null:
+		draw_texture(wall_texture, Vector2(0, 80))
+	else:
+		_draw_laboratory_wall()
+	draw_rect(Rect2(0, 600, 1280, 120), DARK)
+	draw_rect(Rect2(0, 600, 1280, 22), Color("344650"))
+	draw_line(Vector2(0, 600), Vector2(1280, 600), Color("99A7AC"), 3.0)
+	for x in range(0, 1280, 80):
+		draw_line(Vector2(x, 615), Vector2(x + 26, 601), Color("17212B"), 3.0)
+	if route_room:
+		draw_line(Vector2(0, 80), Vector2(1280, 80), STRUCTURE, 3.0)
+		draw_line(Vector2(2, 80), Vector2(2, 600), STRUCTURE, 3.0)
+		draw_line(Vector2(1278, 80), Vector2(1278, 600), STRUCTURE, 3.0)
+
+func _draw_laboratory_wall() -> void:
 	for band in range(12):
 		var y := 80.0 + band * 44.0
 		draw_rect(Rect2(0, y, 1280, 44), Color(STRUCTURE, 0.018 + band * 0.003))
@@ -55,15 +71,6 @@ func _draw_architecture() -> void:
 		draw_rect(Rect2(x, 288, 112, 218), Color(DARK, 0.23), false, 1.0)
 		draw_line(Vector2(x, 506), Vector2(x + 112, 506), Color(STRUCTURE, 0.20), 2.0)
 		draw_string(ThemeDB.fallback_font, Vector2(x + 6, 302), tr("BAY %02d") % (i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(STRUCTURE, 0.65))
-	draw_rect(Rect2(0, 600, 1280, 120), DARK)
-	draw_rect(Rect2(0, 600, 1280, 22), Color("344650"))
-	draw_line(Vector2(0, 600), Vector2(1280, 600), Color("99A7AC"), 3.0)
-	for x in range(0, 1280, 80):
-		draw_line(Vector2(x, 615), Vector2(x + 26, 601), Color("17212B"), 3.0)
-	if route_room:
-		draw_line(Vector2(0, 80), Vector2(1280, 80), STRUCTURE, 3.0)
-		draw_line(Vector2(2, 80), Vector2(2, 600), STRUCTURE, 3.0)
-		draw_line(Vector2(1278, 80), Vector2(1278, 600), STRUCTURE, 3.0)
 
 func _draw_platform() -> void:
 	var platform := get_node_or_null("Platform") as StaticBody2D

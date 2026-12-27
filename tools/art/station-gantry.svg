@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1192" height="48" viewBox="0 0 1192 48">
+  <defs>
+    <linearGradient id="steel" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#4a5d69"/>
+      <stop offset=".22" stop-color="#344651"/>
+      <stop offset=".63" stop-color="#263640"/>
+      <stop offset="1" stop-color="#1b2831"/>
+    </linearGradient>
+    <pattern id="brace" width="96" height="38" patternUnits="userSpaceOnUse">
+      <path class="c-recess" d="M1 5h41L20 28H1zm49 0h43v23H72zM26 31 47 8l21 23z"/>
+      <path class="c-edge" d="M1 5h4v22H1zm20 24L43 5h4L25 29zm49 0L49 5h4l22 24z"/>
+      <path class="c-inset" d="M4 26h14l2-2h4l-5 5H4zm27 2h34l2 3H28zm47-2h12v3H80z"/>
+    </pattern>
+    <g id="splice">
+      <path class="c-recess" d="M0 2h24v41l-4 4H4l-4-4z"/>
+      <path fill="url(#steel)" d="M2 4h20v38l-4 3H6l-4-3z"/>
+      <path class="c-edge" d="M4 5h16v3H4z"/>
+      <path class="c-recess" d="M7 12h3v3H7zm7 0h3v3h-3zM7 34h3v3H7zm7 0h3v3h-3z"/>
+    </g>
+  </defs>
+  <path class="c-recess" d="M0 8 8 0h1176l8 8v30l-8 7H8l-8-7z"/>
+  <path fill="url(#steel)" d="M2 9 10 2h1172l8 7v28l-8 6H10l-8-6z"/>
+  <path fill="url(#brace)" d="M11 7h1170v29H11z"/>
+  <path class="c-edge" d="M10 3h1172v2H10zm0 36h1172v2H10z"/>
+  <path class="c-rust" d="M12 42h1168v2H12z"/>
+  <use href="#splice" x="2"/>
+  <use href="#splice" x="286"/>
+  <use href="#splice" x="584"/>
+  <use href="#splice" x="882"/>
+  <use href="#splice" x="1166"/>
+</svg>
