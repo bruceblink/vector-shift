@@ -18,6 +18,7 @@ const BRAKING_FIELD = preload("res://scenes/world/braking_field.tscn")
 const SWITCH = preload("res://scenes/world/momentum_switch.tscn")
 const WARDEN = preload("res://scenes/enemies/gantry_warden.tscn")
 const WALL_TEXTURE = preload("res://assets/assembly_station/station-wall.png")
+const RECEIVING_WALL_TEXTURE = preload("res://assets/assembly_station/station-receiving-wall.png")
 const GANTRY_TEXTURE = preload("res://assets/assembly_station/station-gantry.png")
 const DECK_TEXTURE = preload("res://assets/assembly_station/station-deck.png")
 const TRACK_TEXTURE = preload("res://assets/assembly_station/station-track.png")
@@ -27,6 +28,7 @@ const STEEL := Color("3e5059")
 const RUST := Color("996748")
 const LAMP := Color("e8b775")
 
+var receiving_bay := false
 var relay_bay := false
 var _relay_stage_state := Vector3i(-1, -1, -1)
 
@@ -69,7 +71,8 @@ static func freight_layout(seed_value: int, encounter: int) -> Dictionary:
 # 在入树前放置载荷、接收器和守卫，整房重试时重新生成同一分支。
 static func configure(room: Node2D, index: int, branch: int, encounter: int, layout: Dictionary) -> void:
 	room.location_name = "ABANDONED ASSEMBLY STATION"
-	room.wall_texture = WALL_TEXTURE
+	# 收料区用馈电设备标记入口工段，背景纹理独立于供电状态。
+	room.wall_texture = RECEIVING_WALL_TEXTURE if index == 0 else WALL_TEXTURE
 	room.deck_texture = DECK_TEXTURE
 	var use_relay := index == 1 and branch == DispatchRoute.RELAY
 	var use_patrol := index == 1 and branch == DispatchRoute.FREIGHT and has_patrol(encounter)
@@ -134,6 +137,7 @@ static func configure(room: Node2D, index: int, branch: int, encounter: int, lay
 		objective.instruction = "Return the orbs. At half health, jump over or redirect floor pulses."
 		room.add_child(WARDEN.instantiate())
 	var gantry := AssemblyStation.new()
+	gantry.receiving_bay = index == 0
 	gantry.relay_bay = use_relay
 	room.add_child(gantry)
 	room.move_child(gantry, 0)
@@ -258,6 +262,9 @@ func _draw() -> void:
 		draw_circle(Vector2(1124, 408), 4.0, Color("65dace") if online else RUST)
 		draw_circle(Vector2(1089, 489), 3.0, LAMP)
 		draw_circle(Vector2(1107, 489), 3.0, light)
+	if receiving_bay and online:
+		# 和收料区墙面上的馈电设备对齐，灯只在实际通电后点亮。
+		draw_rect(Rect2(637, 448, 28, 4), Color(light, 0.72))
 	# 分支使用独立检修联锁标识；灯只随真实开关事件变化。
 	var legend := "FREIGHT LINE ONLINE" if online else "POWER FEED OFFLINE"
 	if relay_bay:

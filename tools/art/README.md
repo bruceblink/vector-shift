@@ -2,6 +2,8 @@
 
 `station-wall.svg` 和 `station-gantry.svg` 是原创环境图形。墙面宽 1280 px，高 520 px，从视口 y=80 延伸到地面。桁架宽 1192 px，高 48 px。灰蓝钢材、沉暗凹槽与低饱和锈色用于背景。局内的青色、琥珀色和红色提示由 Godot 绘制。
 
+`station-receiving-wall.svg` 是收料区墙面，尺寸和位置与共用墙面相同。凹入式馈电设备以陶瓷绝缘子和铜排形成主轮廓，右侧检修门衬托现有配电柜。Godot 在墙面坐标 (637, 368) 处绘制馈电灯。只有真实动量开关已接通时，灯才亮起。
+
 `station-deck.svg`（1280×40 px）、`station-track.svg`（1192×20 px）、`station-hoist.svg`（76×116 px）与 `station-cabinet.svg`（78×126 px）绘制地板、轨道、吊车和配电柜。按逻辑尺寸烘焙与显示。地板起点 y=600 对齐物理地面，配电柜灯由动量开关状态决定。
 
 `warden-chassis.svg` 绘制龙门守卫长的横梁、夹具和核心外壳。图形大小为 256×168 px，核心中心为 (128, 114)。`warden-pod.svg` 绘制两侧共用的液压舱，大小为 40×78 px，中心为 (20, 39)。Godot 按战斗阶段移动液压舱并绘制活塞、信号灯、瞄准和地面预警。
@@ -20,6 +22,7 @@
 
 ```text
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/station-wall.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/wall --backend resvg_py --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/station-receiving-wall.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/receiving-wall --backend resvg_py --strict-qc
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/station-gantry.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/gantry --backend resvg_py --strict-qc
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/station-deck.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/station-deck --backend resvg_py --strict-qc
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/station-track.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/station-track --backend resvg_py --strict-qc

@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520">
+  <defs>
+    <linearGradient id="concrete" x2="0" y2="1">
+      <stop stop-color="#1b2932"/>
+      <stop offset=".34" stop-color="#2d3b44"/>
+      <stop offset=".68" stop-color="#253039"/>
+      <stop offset="1" stop-color="#141e26"/>
+    </linearGradient>
+    <linearGradient id="fascia" x2="0" y2="1">
+      <stop stop-color="#3a4a52"/>
+      <stop offset=".06" stop-color="#2f3f48"/>
+      <stop offset=".63" stop-color="#27353d"/>
+      <stop offset="1" stop-color="#1b252d"/>
+    </linearGradient>
+    <linearGradient id="pillar" x2="1" y2="0">
+      <stop stop-color="#16212a"/>
+      <stop offset=".12" stop-color="#35434c"/>
+      <stop offset=".22" stop-color="#2a3942"/>
+      <stop offset=".78" stop-color="#243139"/>
+      <stop offset="1" stop-color="#17222a"/>
+    </linearGradient>
+    <linearGradient id="ceramic" x2="1" y2="0">
+      <stop stop-color="#3d4649"/>
+      <stop offset=".22" stop-color="#606465"/>
+      <stop offset=".48" stop-color="#4e5659"/>
+      <stop offset="1" stop-color="#313b40"/>
+    </linearGradient>
+    <linearGradient id="copper" x2="1" y2="0">
+      <stop stop-color="#383437"/>
+      <stop offset=".2" stop-color="#5f4f47"/>
+      <stop offset=".44" stop-color="#544640"/>
+      <stop offset="1" stop-color="#3c3738"/>
+    </linearGradient>
+    <linearGradient id="bottom-shade" x2="0" y2="1">
+      <stop stop-color="#101922" stop-opacity="0"/>
+      <stop offset="1" stop-color="#101922" stop-opacity=".8"/>
+    </linearGradient>
+    <radialGradient id="worklight" cx=".38" cy=".44" r=".49">
+      <stop stop-color="#728079" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#728079" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="louver" width="8" height="7" patternUnits="userSpaceOnUse">
+      <path fill="#2e3b43" d="M0 0h8v2H0z"/>
+      <path fill="#131d25" d="M0 3h8v3H0z"/>
+    </pattern>
+    <pattern id="tread" width="13" height="8" patternUnits="userSpaceOnUse">
+      <path fill="#47423e" d="M0 0h5l8 8H8Z"/>
+    </pattern>
+    <g id="column">
+      <path fill="#15212a" d="M0 0h59v395l18 39v86H-18v-86l18-39Z"/>
+      <path fill="url(#pillar)" d="M4 0h51v398l16 39v83h-83v-83l16-39Z"/>
+      <path fill="#3a4a52" d="M11 0h2v400L-3 439v50h-2v-51l16-39Z"/>
+      <path fill="#1c2931" d="M40 0h7v403l17 38v49h-7v-47l-17-39Z"/>
+      <path fill="#17222b" d="M-10 461h78v5h-78zm0 14h78v3h-78Z"/>
+    </g>
+    <g id="fastener">
+      <circle r="4" fill="#111b23"/>
+      <circle cy="-1" r="2.5" fill="#46535a"/>
+      <path stroke="#23313b" d="M-1.5 0h3"/>
+    </g>
+    <g id="insulator">
+      <path fill="#171f24" d="M-13 0h26v18l9 10v61l-8 8v15h-28V97l-8-8V28l9-10Z"/>
+      <path fill="url(#copper)" d="M-9 0H9v23l7 6v55l-5 9v16h-22V93l-5-9V29l7-6Z"/>
+      <path fill="url(#ceramic)" d="M-21 27h42l4 5v4l-5 4h-40l-5-4v-4Zm0 14h42l4 5v4l-5 4h-40l-5-4v-4Zm0 14h42l4 5v4l-5 4h-40l-5-4v-4Zm0 14h42l4 5v4l-5 4h-40l-5-4v-4Z"/>
+      <path fill="#8b8880" opacity=".28" d="M-17 28h20v2h-20zm0 14h20v2h-20zm0 14h20v2h-20zm0 14h20v2h-20Z"/>
+      <path fill="#2a3238" d="M-25 35h50v2h-50zm0 14h50v2h-50zm0 14h50v2h-50zm0 14h50v2h-50Z"/>
+      <path fill="#3e4a4e" d="M-17 100h34v11h-34Z"/>
+    </g>
+  </defs>
+
+  <!-- 大块钢板与支撑柱构成远墙，低对比度保留 HUD 和前景空间。 -->
+  <rect width="1280" height="520" fill="url(#concrete)"/>
+  <path fill="#1e2a32" d="M0 158h1280v4H0zm0 39h1280v2H0zm0 269h1280v10H0Z"/>
+  <path fill="#34444b" d="M0 162h1280v2H0zm0 313h1280v2H0Z"/>
+  <path fill="#16222a" d="M0 24h1280v52H0Z"/>
+  <path fill="url(#fascia)" d="M0 30h1280v38H0Z"/>
+  <path fill="#213038" d="M0 39h1280v5H0zm0 17h1280v4H0Z"/>
+  <path fill="#6c5750" opacity=".38" d="M0 47h1280v3H0Z"/>
+  <use href="#column" x="21"/>
+  <use href="#column" x="260"/>
+  <use href="#column" x="760"/>
+  <use href="#column" x="1211"/>
+  <path fill="#1b2a33" d="M100 127h126v188H100zm716-10h372v73H816Z"/>
+  <path fill="#293943" d="M105 132h116v178H105zm716-10h362v63H821Z"/>
+  <path fill="#20303a" d="M115 144h95v148h-95zm722-12h330v4H837Z"/>
+
+  <!-- 收料区的供电设备与检修门为固定背景。动态信号使用实际机关状态。 -->
+  <path fill="#131e26" d="M290 212h435l24 38v151l-30 49H312l-29-36V239Z"/>
+  <path fill="url(#fascia)" d="M302 219h417l23 34v146l-26 43H317l-28-33V242Z"/>
+  <path fill="#4b585a" d="M302 219h417l23 34v6l-25-34H304l-15 22v-5Z"/>
+  <path fill="#19252d" d="M331 252h356l27 24v109l-28 34H338l-24-26V274Z"/>
+  <path fill="#111b23" d="M339 258h344l25 22v103l-25 30H343l-23-22V277Z"/>
+  <path fill="#222f36" d="M356 270h309l21 19v82l-17 26H353l-21-22v-85Z"/>
+  <path fill="#172229" d="M342 349h332v17H342zm0 33h332v6H342Z"/>
+  <path fill="#303e45" d="M344 347h327v3H344zm0 39h327v3H344Z"/>
+  <path fill="none" stroke="#252a2e" stroke-width="20" stroke-linejoin="round" d="M383 279v-16l21-26h242m-166 42v-12l18-21h148m-69 33 18-24h51"/>
+  <path fill="none" stroke="#5c4a42" stroke-width="12" stroke-linejoin="round" d="M383 279v-16l21-26h242m-166 42v-12l18-21h148m-69 33 18-24h51"/>
+  <path fill="none" stroke="#74645b" stroke-width="2" stroke-linejoin="round" d="M379 277v-16l23-28h242m-168 44v-12l20-23h148m-72 35 20-26h52"/>
+  <use href="#insulator" x="383" y="278"/>
+  <use href="#insulator" x="480" y="278"/>
+  <use href="#insulator" x="577" y="278"/>
+  <path fill="#151f27" d="M624 257h48l17 19v93l-13 24h-52Z"/>
+  <path fill="url(#fascia)" d="M630 263h40l13 15v90l-11 19h-42Z"/>
+  <path fill="url(#louver)" d="M639 288h34v67h-34Z"/>
+  <path fill="#50463f" d="M637 368h28v4h-28Z"/>
+  <path fill="url(#tread)" d="M322 424h114v8H322zm290 0h80v8h-80Z"/>
+  <use href="#fastener" x="304" y="244"/>
+  <use href="#fastener" x="730" y="262"/>
+  <use href="#fastener" x="306" y="403"/>
+  <use href="#fastener" x="711" y="425"/>
+
+  <path fill="#17232c" d="M827 237h310l26 25v156l-28 32H827l-20-32V261Z"/>
+  <path fill="url(#fascia)" d="M831 244h302l23 22v150l-25 27H831l-17-27V264Z"/>
+  <path fill="#202d35" d="M840 266h284l15 15v117l-21 21H843l-15-18V279Z"/>
+  <path fill="#344248" d="M841 265h283v2H841zm-8 54h299v2H833zm0 36h299v2H833Z"/>
+  <path fill="#19252d" d="M833 322h299v3H833zm0 36h299v3H833Z"/>
+  <path fill="url(#louver)" d="M855 378h116v20H855Z"/>
+  <path fill="#3c474b" d="M868 287h52v5h-52Zm0 10h35v2h-35Z"/>
+  <use href="#fastener" x="829" y="268"/>
+  <use href="#fastener" x="1144" y="272"/>
+  <use href="#fastener" x="836" y="423"/>
+  <use href="#fastener" x="1139" y="423"/>
+
+  <path fill="#16212a" d="M89 451h1110v10H89Z"/>
+  <path fill="#35434b" d="M89 451h1110v2H89Z"/>
+  <rect width="1280" height="520" fill="url(#worklight)"/>
+  <rect y="345" width="1280" height="175" fill="url(#bottom-shade)"/>
+</svg>

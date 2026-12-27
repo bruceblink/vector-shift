@@ -6,6 +6,6 @@
 | Agent Sprite Forge | `dfdb450` | [0x0funky/agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge/tree/dfdb45086a2a660443215f5780d73c1b0bae401a) | MIT | 用本机 `codeart2d` 烘焙原创场景、角色、交互物件和菜单 | 仅构建时使用 |
 | resvg-py | 0.5.0 | [PyPI](https://pypi.org/project/resvg-py/0.5.0/) | MIT | Forge 栅格化工具 | 仅构建时使用 |
 
-装配站背景、桁架、首领外壳、玩家机器人、普通守卫、交互物件与装备和奖励界面素材使用本项目的原创 SVG，源文件位于 `tools/art/`。Forge 直接渲染 SVG。运行时使用烘焙 PNG。Forge 的示例素材、代码和栅格化工具不随游戏打包。新增资源需在提交前登记。
+装配站背景（含收料区馈电墙）、桁架、首领外壳、玩家机器人、普通守卫、交互物件与装备和奖励界面素材使用本项目的原创 SVG，源文件位于 `tools/art/`。Forge 直接渲染 SVG。运行时使用烘焙 PNG。Forge 的示例素材、代码和栅格化工具不随游戏打包。新增资源需在提交前登记。
 
 官方 4.7.2.stable 导出模板与编辑器版本绑定，来源为 Godot 官方 godot-builds 发布。私有试玩包附带 Godot 引擎的许可证、内置组件版权和许可证文本（由对应引擎公开 API 生成），以及 Vector Shift 专有版权声明。参见 PLAYTEST_BUILD.md。
