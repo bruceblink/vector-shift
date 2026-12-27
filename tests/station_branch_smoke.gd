@@ -4,6 +4,16 @@ const Station = preload("res://scripts/world/assembly_station.gd")
 const Route = preload("res://scripts/world/laboratory_route.gd")
 
 func _run() -> void:
+	var initial_locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("zh_CN")
+	if not _check(TranslationServer.translate("CONTACT") == "接触" and TranslationServer.translate("SWITCH") == "开关" and TranslationServer.translate("CLEAR") == "清场", "中继阶段名称必须提供简体中文翻译"):
+		TranslationServer.set_locale(initial_locale)
+		return
+	TranslationServer.set_locale("en")
+	if not _check(TranslationServer.translate("CONTACT") == "CONTACT" and TranslationServer.translate("SWITCH") == "SWITCH" and TranslationServer.translate("CLEAR") == "CLEAR", "中继阶段名称必须保留英文原文"):
+		TranslationServer.set_locale(initial_locale)
+		return
+	TranslationServer.set_locale(initial_locale)
 	var rendered := OS.get_cmdline_user_args().has("--rendered")
 	if rendered and not _check(DisplayServer.get_name() != "headless", "实际窗口专项不得使用无头显示"):
 		return

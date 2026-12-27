@@ -270,18 +270,14 @@ func _draw() -> void:
 	if relay_bay:
 		legend = "RELAY INTERLOCK ONLINE" if online else "RELAY INTERLOCK OFFLINE"
 		draw_rect(Rect2(360, 392, 320, 132), Color("263740"), false, 2)
-		var objective := get_parent().get_node_or_null("CombatRoom")
-		var contact_complete: bool = objective != null and objective.relayed
-		var switch_complete: bool = receiver != null and receiver.is_activated
-		var room_complete: bool = objective != null and objective.room_is_cleared
-		var stages := [contact_complete, switch_complete, room_complete]
 		var stage_positions := [Vector2(415, 451), Vector2(520, 451), Vector2(625, 451)]
-		for index in range(stages.size()):
+		var stage_labels := [tr("CONTACT"), tr("SWITCH"), tr("CLEAR")]
+		for index in range(stage_positions.size()):
 			var position: Vector2 = stage_positions[index]
-			var complete: bool = stages[index]
-			var stage_color := Color("65dace") if complete else STEEL
+			var complete := _relay_stage_state[index] == 1
+			var stage_color := Color("65dace") if complete else Color("a9b7bb")
 			if index > 0:
-				var previous_complete: bool = stages[index - 1]
+				var previous_complete := _relay_stage_state[index - 1] == 1
 				var connector_color := Color("65dace") if previous_complete else STEEL
 				draw_line(stage_positions[index - 1] + Vector2(13, 0), position - Vector2(13, 0), connector_color, 3)
 			draw_circle(position, 13, Color("26343a"))
@@ -289,6 +285,6 @@ func _draw() -> void:
 			if complete:
 				draw_line(position + Vector2(-5, 0), position + Vector2(-1, 5), stage_color, 2)
 				draw_line(position + Vector2(-1, 5), position + Vector2(6, -5), stage_color, 2)
-			draw_string(ThemeDB.fallback_font, position + Vector2(-4, 34), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, 8, 11, stage_color)
+			draw_string(ThemeDB.fallback_font, Vector2(position.x - 45, position.y + 36), stage_labels[index], HORIZONTAL_ALIGNMENT_CENTER, 90, 13, stage_color)
 		draw_string(ThemeDB.fallback_font, Vector2(374, 410), tr("RELAY SERVICE BAY"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, light)
 	draw_string(ThemeDB.fallback_font, Vector2(82, 371), tr(legend), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, light)

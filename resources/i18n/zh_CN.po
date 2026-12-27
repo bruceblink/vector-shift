@@ -788,3 +788,12 @@ msgstr "折轨续航"
 
 msgid "FOLLOW-UP AIM"
 msgstr "追发瞄准"
+
+msgid "CONTACT"
+msgstr "接触"
+
+msgid "SWITCH"
+msgstr "开关"
+
+msgid "CLEAR"
+msgstr "清场"
