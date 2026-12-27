@@ -59,8 +59,20 @@ P4 本地验收使用 Windows 和 macOS 的本机运行记录，详见 [开发�
 - Linux 从最终归档解包并通过无头启动。在 Xvfb 和 Mesa 软件渲染环境中，工作区版校验器以系统键鼠完成标准装配的四个实验室房间，通过游戏按钮保存报告。报告通过结构及构建身份校验，重试 0 次，模拟时间 15.43 秒，最低离场耐久 82。证据位于构建目录内的 `linux-blackbox-working/`。
 - 主线版 Linux 校验器因新版装备菜单改变了背景像素，在发出游戏输入前超时。工作区版以标题和入口文字识别就绪。它已通过当前归档和 `351b68e` 归档的完整四房间复验。失败和旧包复验证据分别位于 `linux-blackbox-baseline/` 和 `linux-blackbox-legacy-check/`。
 - 另用新版 Linux 归档中的 `VectorShift.pck` 在同版 Godot 执行固定步长专项。三次装配站通关覆盖中继契约成功、货运契约失效和通关进度写入失败。三份由游戏保存的报告均通过清单身份和结构校验，证据位于 `packed-report-check/`。
-- Windows 从最终 ZIP 解包启动，在 1920×1080 OpenGL 窗口用系统鼠标完成收料区供电、货运线无伤清场、超载奖励、两个奖励点暂存和重启恢复。恢复第二奖励后进入龙门机房并观察首领发射。证据为 `windows-native/` 中的日志。此次使用虚拟音频驱动。Windows 首领通关和实际音频输出仍待验收。
+- Windows 从最终 ZIP 解包启动，在 1920×1080 OpenGL 窗口用系统鼠标完成收料区供电、货运线无伤清场、超载奖励、两个奖励点暂存和重启恢复。恢复第二奖励后进入龙门机房并观察首领发射。证据为 `windows-native/` 中的日志。此次使用虚拟音频驱动。该包的 Windows 验收止于首领发射。
 - macOS 归档通过 Universal 架构、资源和摘要校验，目标设备运行仍待验收。真人手感、平衡和体验时长按[真人试玩清单](PLAYTEST_ACCEPTANCE.md)记录。
+
+### Windows 跨版本暂存与首领通关
+
+- 从 `6ff239c` 单独导出 Windows 私有试玩包。解包前比对 ZIP 与清单的 SHA-256。资源包共 172 项。用独立的本地数据目录启动解包后的 `VectorShift.exe`，参数为 `--audio-driver Dummy --time-scale 0.025`。证据在该提交的构建目录下的 `boss/`。
+- 将 `8c130a2` 导出包中的 `windows-station-acceptance/second-reward-checkpoint.json` 复制到隔离目录的 `user://station_suspension.json`。在 1920×1080 OpenGL 实窗点继续，核对种子 0、货运线、冲击强度和超载成功的第三张候选。选控制距离后，用鼠标左键两次击回能量球。首领从 40 点耐久降至 20 点，进入追发瞄准，再次受击后清场。点击完成并返回装配，通关计数为 1。
+- 打开装配站报告，点击保存本地 JSON。用下列命令复核。三工段离场耐久均为 100，重试 0 次，超载成功，进度已保存。前两工段来自旧包暂存，报告中的构建身份对应结算时的新版包。校验器核验结构及构建身份。游戏以物理帧数除以固定帧率计时，本次慢速结果不用于评估常速手感与时长。
+
+```powershell
+$build = Resolve-Path .export/playtest/6ff239c9d69e88bf2c722f40a0b51965e9f5bdbb
+$report = Get-ChildItem "$build/boss/Godot/app_userdata/Vector Shift/station_reports/vector-shift-*.json"
+python tools/verify_playtest_report.py --report $report.FullName --manifest "$build/manifest.json" --target windows
+```
 
 ### Linux 装备菜单启动识别修正
 

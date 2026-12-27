@@ -12,7 +12,7 @@
 | macOS Intel / Apple Silicon | `VectorShift-0.1.0-macos-universal.zip` | `--target macos` |
 | Linux x86-64 | `VectorShift-0.1.0-linux-x86_64.tar.gz` | `--target linux` |
 
-三平台归档摘要已核验。Linux 归档通过无头启动与 X11 实窗自动化四房间通关。Windows 1920×1080 OpenGL 实窗通过鼠标接通收料区电源、无伤清除货运线守卫并获得超载第三候选。两次奖励均已暂存，并在重启后恢复。第二次恢复后进入龙门机房，确认首领和弹体可见。Windows 首领通关、实际音频输出和 macOS 目标设备运行仍待验收。构建和报告证据见[新版私有试玩包](PLAYTEST_BUILD.md#p5-装配站美术版私有试玩包)。
+三平台归档摘要已核验。Linux 归档通过无头启动与 X11 实窗自动化四房间通关。Windows 1920×1080 OpenGL 实窗通过鼠标接通收料区电源、无伤清除货运线守卫并获得超载第三候选。两次奖励均已暂存，并在重启后恢复。第二次恢复后进入龙门机房，确认首领和弹体可见。后续用 `6ff239c` 的 Windows 包恢复旧版第二奖励并通关。该次使用慢速模拟，评估操作节奏和时长时须以默认速度另行试玩。实际音频输出和 macOS 目标设备运行仍待验收。见[Windows 跨版本暂存与首领通关](PLAYTEST_BUILD.md#windows-跨版本暂存与首领通关)。
 
 ## 试玩前
 
