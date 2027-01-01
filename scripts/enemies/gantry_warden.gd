@@ -8,7 +8,10 @@ const FLOOR_PULSE_SECONDS := 1.10
 const FLOOR_PULSE_SPEED := 320.0
 const CHASSIS_TEXTURE := preload("res://assets/assembly_station/warden-chassis.png")
 const POD_TEXTURE := preload("res://assets/assembly_station/warden-pod.png")
+const FLOOR_EMITTER_TEXTURE := preload("res://assets/assembly_station/warden-floor-emitter.png")
+const FLOOR_PULSE_TEXTURE := preload("res://assets/assembly_station/warden-floor-pulse.png")
 const CHASSIS_ORIGIN := Vector2(128, 114)
+const FLOOR_EMITTER_SIZE := Vector2(64, 36)
 const STEEL := Color("506671")
 const DARK := Color("101922")
 const DANGER := Color("D97470")
@@ -63,7 +66,7 @@ func _launch_orb() -> void:
 	var muzzle := _floor_muzzle.global_position if _floor_pulse else global_position + attack_direction * 66.0
 	orb.position = get_parent().to_local(muzzle)
 	orb.linear_velocity = attack_direction * (FLOOR_PULSE_SPEED if _floor_pulse else ORB_SPEED)
-	orb.draw.connect(_draw_orb_ring.bind(orb))
+	orb.draw.connect(_draw_orb_ring.bind(orb, _floor_pulse))
 	get_parent().add_child(orb, true)
 	attacks_launched += 1
 	attack_launched.emit()
@@ -92,10 +95,15 @@ func _on_core_hit(source: RigidBody2D, enemy: RigidBody2D, _damage: float) -> vo
 			if child.is_in_group("guard_projectiles"):
 				child.queue_free()
 
-func _draw_orb_ring(orb: RigidBody2D) -> void:
+# 弹体保留发射时的轮廓类型，操控后只有颜色跟随当前归属。
+func _draw_orb_ring(orb: RigidBody2D, floor_pulse: bool) -> void:
 	var tint := Color("65DACE") if orb.player_controlled else WARNING
-	orb.draw_circle(Vector2.ZERO, ORB_RADIUS, Color(tint, 0.22))
-	orb.draw_arc(Vector2.ZERO, ORB_RADIUS, 0.0, TAU, 32, tint, 2.0, true)
+	if floor_pulse:
+		var extent := Vector2.ONE * ORB_RADIUS
+		orb.draw_texture_rect(FLOOR_PULSE_TEXTURE, Rect2(-extent, extent * 2), false, tint)
+	else:
+		orb.draw_circle(Vector2.ZERO, ORB_RADIUS, Color(tint, 0.22))
+		orb.draw_arc(Vector2.ZERO, ORB_RADIUS, 0.0, TAU, 32, tint, 2.0, true)
 
 func pulse_label() -> String:
 	if attack_state == AttackState.WINDUP and _floor_pulse:
@@ -122,6 +130,10 @@ func _draw() -> void:
 	draw_line(Vector2(0, -130), Vector2(0, -118), DARK, 4)
 	if attack_state == AttackState.WINDUP:
 		_draw_pulse_warning(aim_tint)
+	var muzzle := _floor_muzzle.position
+	draw_texture_rect(FLOOR_EMITTER_TEXTURE, Rect2(muzzle - FLOOR_EMITTER_SIZE / 2, FLOOR_EMITTER_SIZE), false)
+	if _floor_pulse and attack_state == AttackState.WINDUP:
+		draw_line(muzzle + Vector2(-11, 0), muzzle + Vector2(11, 0), aim_tint, 3, true)
 
 # 半血后液压舱外移并露出活塞。贴图以核心为原点，只随战斗状态更新显示。
 func _draw_housing(second_phase: bool, tint: Color) -> void:
@@ -153,6 +165,10 @@ func _draw_pulse_warning(tint: Color) -> void:
 	var end_x := to_local(Vector2(1280.0 if attack_direction.x > 0.0 else 0.0, _floor_muzzle.global_position.y)).x
 	var track_end := Vector2(end_x, muzzle.y)
 	draw_line(Vector2(0, 50), muzzle, Color(tint, 0.5), 3.0, true)
-	draw_line(muzzle, track_end, Color(tint, 0.21), ORB_RADIUS * 2.0)
-	draw_dashed_line(muzzle, track_end, tint, 3.0, 15.0)
+	draw_line(muzzle, track_end, Color(tint, 0.18), ORB_RADIUS * 2.0)
+	# 箭头随炮口的锁定方向排列，即使不辨认颜色也能读出弹道。
+	for distance in range(62, floori(muzzle.distance_to(track_end)), 84):
+		var tip := muzzle + attack_direction * distance
+		var tail := tip - attack_direction * 9
+		draw_polyline(PackedVector2Array([tail + Vector2.UP * 6, tip, tail + Vector2.DOWN * 6]), tint, 2.0, true)
 	draw_line(muzzle, muzzle.lerp(track_end, progress), tint, 2.0)

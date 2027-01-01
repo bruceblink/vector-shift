@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="36" viewBox="0 0 64 36" data-anchor="32 18">
+  <path class="c-recess" d="M10 2h44l9 9v14l-9 9H10l-9-9V11z"/>
+  <path fill="#465b67" d="M11 5h42l7 7v12l-7 7H11l-7-7V12z"/>
+  <path fill="#758b95" d="M11 5h42l4 4H13l-7 6H4v-3z"/>
+  <path class="c-inset" d="M8 17h48l4 7-7 7H11l-7-7z"/>
+  <path class="c-seam" d="M14 10h36l5 5v6l-5 5H14l-5-5v-6z"/>
+  <path fill="#0c141c" d="M18 14h28l4 4-4 4H18l-4-4z"/>
+  <path class="c-rust" d="M16 27h32l-2 2H18z"/>
+  <path fill="#9aafb4" d="M8 16h3v4H8zm45 0h3v4h-3z"/>
+  <path class="c-edge" d="M25 17h14v2H25z"/>
+</svg>

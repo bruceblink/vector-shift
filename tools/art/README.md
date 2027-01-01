@@ -12,6 +12,8 @@
 
 `warden-chassis.svg` 绘制龙门守卫长的横梁、夹具和核心外壳。图形大小为 256×168 px，核心中心为 (128, 114)。`warden-pod.svg` 绘制两侧共用的液压舱，大小为 40×78 px，中心为 (20, 39)。Godot 按战斗阶段移动液压舱并绘制活塞、信号灯、瞄准和地面预警。
 
+`warden-floor-emitter.svg` 绘制 64×36 px 的贴地发射器，中心对齐弹体生成位置。`warden-floor-pulse.svg` 绘制 32×32 px 的贴地弹体轮廓，中心对齐刚体原点。两张图均以两倍分辨率烘焙。Godot 根据实际预警点亮发射器，并根据弹体归属为轮廓着色。
+
 `player-chassis.svg` 绘制玩家维护机器人的浅色护板、工具臂、传感器和背部设备。`player-foot.svg` 绘制双腿共用的足部。机体逻辑大小为 72×56 px，原点为 (36, 40)。足部逻辑大小为 18×10 px，腿部连接点为 (8, 6)。两张图均以两倍分辨率烘焙。Godot 根据当前朝向、速度、腾空和受击状态绘制和着色。
 
 `guard-charger.svg` 绘制冲撞守卫的履带与撞角，逻辑大小为 60×44 px。`guard-shooter.svg` 绘制射击守卫的悬翼与炮口，逻辑大小为 64×44 px。`guard-sentinel.svg` 绘制被动守卫的圆形护壳，逻辑大小为 40×40 px。三张图均以两倍分辨率烘焙。Godot 根据守卫的真实行为选择外壳，并绘制预警、攻击方向和耐久条。
@@ -39,6 +41,8 @@ python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/sta
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/station-cabinet.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/station-cabinet --backend resvg_py --strict-qc
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/warden-chassis.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/warden-chassis --backend resvg_py --strict-qc
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/warden-pod.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/warden-pod --backend resvg_py --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/warden-floor-emitter.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/warden-floor-emitter --backend resvg_py --zoom 2 --strict-qc
+python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/warden-floor-pulse.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/warden-floor-pulse --backend resvg_py --zoom 2 --strict-qc
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/player-chassis.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/player-chassis --backend resvg_py --zoom 2 --strict-qc
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/player-foot.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/player-foot --backend resvg_py --zoom 2 --strict-qc
 python <forge>/skills/codeart2d/scripts/svg_render.py render --svg tools/art/guard-charger.svg --palette tools/art/station-palette.json --output-dir .export/art-forge/guard-charger --backend resvg_py --zoom 2 --strict-qc
