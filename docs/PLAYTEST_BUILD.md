@@ -53,6 +53,14 @@ macOS 宿主只接受 `--platform macos`。Windows、Linux 和三平台交叉导
 
 P4 本地验收使用 Windows 和 macOS 的本机运行记录，详见 [开发计划](DEVELOPMENT_PLAN.md#p4-原型验收)。导出和架构校验、无头启动、窗口交互及人工试玩各自记录实际覆盖范围。
 
+## P5 路线记录版私有试玩包
+
+- 官方 Godot `4.7.2.stable.official.ed1daf0bf` 在 WSL Ubuntu 24.04 从 `4cdcc1d7e786e398799055e8f38dbc53a804f004` 导出三平台归档。文件树为 `52822f77e648b7b847231e600d6a447929d47344`。各资源包通过 176 项内容检查，三份归档均通过 SHA-256 校验。Python 工具测试通过 38 项。归档、清单与证据位于 `.export/playtest/4cdcc1d7e786e398799055e8f38dbc53a804f004/`。[源提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53091143375)
+- Linux 最终归档通过无头启动。在 Xvfb 和 Mesa 环境中，测试脚本用系统键鼠以默认速度完成实验室四房间、暂停和音量保存。装配站验证四条路线预览，完成制动校准舱的减速、再冲击及清场，并在第二奖励暂存。重启恢复后击败首领，旧版记录从总通关 2 次升级为总通关 3 次，校准舱通关 1 次，最佳模拟用时 8.1 秒。两份游戏报告通过构建身份和结构检查。证据见 `linux-laboratory-pause/`、`linux-station-preview-verified/` 和 `linux-calibration-boss-route-records/`。
+- Linux 导出包用键盘切换路线下拉菜单时，Godot 4.7.2 记录 `focus_entered` 和 `tree_exited` 连接错误。`07dbd06` 的历史归档有相同日志。复验确认切换后缩略图、所选路线及结算正确，进入校准舱后无新增连接错误。复验日志见 `linux-station-preview-route-records-review/`。该引擎问题仍存在于当前固定版本。[Godot 问题记录](https://github.com/godotengine/godot/issues/89657)
+- Windows 解包后直接运行 `VectorShift.exe`。用系统鼠标在英文装配菜单查看版本 1 记录，并核对查看前后的文件摘要一致。恢复 `07dbd06` 试玩包的校准路线第二奖励。首领房使用 `--time-scale 0.025`，两次击回能量球后结算。版本 2 记录保留总最佳 15.3 秒，记录总通关 2 次、校准舱 1 次和未记录路线的历史通关 1 次。游戏保存的报告通过构建身份和结构检查，记录重试 0 次、最低离场耐久 100。重启后在中文路线面板复核相同数据。证据见 `windows-native-route-records/`。慢速操作只用于验收回击和结算流程。
+- macOS 归档通过 Intel 与 Apple Silicon 架构、应用信息、可执行权限及内容检查。macOS 目标设备运行、实际音频输出、Windows 常速整轮通关和真人平衡仍待验收。
+
 ## P5 资源仪表版私有试玩包
 
 - 官方 Godot `4.7.2.stable.official.ed1daf0bf` 在 WSL Ubuntu 24.04 从 `07dbd06633ec21178733a4bd4d9aeca158c48997` 导出三平台归档。文件树为 `ff2c92059100f2eb713e6b4eeef6d5588bd8cd1a`。各资源包通过 174 项内容检查，三份归档通过 SHA-256 校验。WSL 的 Python 工具测试通过 38 项。归档、清单和验收证据位于 `.export/playtest/07dbd06633ec21178733a4bd4d9aeca158c48997/`。[源提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53085478580)
