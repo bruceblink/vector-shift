@@ -43,6 +43,8 @@ var abandon_button: Button
 var suspend_button: Button
 var _suspension_error: Label
 var route_selector: OptionButton
+var route_thumbnail: TextureRect
+var route_instruction: Label
 var risk_toggle: CheckButton
 var contract_selected := false
 var contract_earned := false
@@ -52,13 +54,15 @@ var _abandon_armed := false
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	MenuArt.add_background(self)
-	_label(self, tr("Run seed: %d") % run_seed, 38, 14, MUTED)
-	_label(self, "ABANDONED ASSEMBLY STATION", 74, 16, ACCENT)
 	var second := first_upgrade != Driver.Upgrade.NONE
-	_label(self, "Choose a second driver upgrade" if second else "Choose a driver upgrade", 112, 36, INK)
-	_label(self, "Choose a different upgrade before entering Gantry." if second else "Choose a route below, then one upgrade. Rewards last until this run ends.", 176, 18, MUTED)
+	_label(self, tr("Run seed: %d") % run_seed, 38 if second else 30, 14, MUTED)
+	_label(self, "ABANDONED ASSEMBLY STATION", 74 if second else 55, 16, ACCENT)
+	_label(self, "Choose a second driver upgrade" if second else "Choose a driver upgrade", 112 if second else 82, 36, INK)
+	_label(self, "Choose a different upgrade before entering Gantry." if second else "Choose a route below, then one upgrade. Rewards last until this run ends.", 176 if second else 132, 18, MUTED)
 	if second:
 		_label(self, tr("Installed: %s") % tr(TITLES[first_upgrade]), 208, 17, ACCENT)
+	else:
+		_add_route_selector()
 	var base := driver.snapshot(first_upgrade)
 	for choice in offered_upgrades:
 		match choice:
@@ -71,12 +75,12 @@ func _ready() -> void:
 			Driver.Upgrade.EFFICIENCY:
 				_add_choice(choice, "redirect_cost_scale", base, "Spend less energy on redirects")
 	if not second:
-		_add_route_selector()
 		_add_contract_selector()
 	elif contract_selected:
 		_label(self, "Contract fulfilled: choose from all remaining upgrades." if contract_earned else "Contract failed: normal two-choice reward.", 550, 18, ACCENT if contract_earned else MUTED)
 	if not buttons.is_empty():
-		(buttons.values()[0] as Button).grab_focus()
+		var first_control: Control = buttons.values()[0] if second else route_selector
+		first_control.grab_focus()
 	abandon_button = Button.new()
 	abandon_button.text = "ABANDON TRIAL"
 	abandon_button.position = Vector2(648, 608)
@@ -95,31 +99,54 @@ func _ready() -> void:
 func show_suspension_error() -> void:
 	_suspension_error.text = "Could not save the run. You can keep playing."
 
-# 路线在领取第一项强化前选择；第二奖励菜单不提供路线切换。
+# 路线选择保留原生键盘操作，缩略图和说明只读取当前选项。
 func _add_route_selector() -> void:
+	route_thumbnail = TextureRect.new()
+	route_thumbnail.position = Vector2(76, 174)
+	route_thumbnail.size = Vector2(212, 86)
+	route_thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	route_thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	route_thumbnail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(route_thumbnail)
 	route_selector = OptionButton.new()
-	route_selector.position = Vector2(76, 540)
-	route_selector.size = Vector2(520, 42)
+	route_selector.position = Vector2(306, 174)
+	route_selector.size = Vector2(898, 42)
 	route_selector.add_item(Station.freight_route_label(freight_encounter), Station.DispatchRoute.FREIGHT)
 	route_selector.add_item("Relay service bay / Momentum transfer", Station.DispatchRoute.RELAY)
 	route_selector.add_item("Elastic return bay / Rebound", Station.DispatchRoute.REBOUND)
 	route_selector.add_item("Brake calibration bay / Re-accelerate", Station.DispatchRoute.CALIBRATION)
 	route_selector.select(0)
 	add_child(route_selector)
-	route_selector.get_popup().set_item_tooltip(0, tr(Station.freight_instruction(freight_encounter)))
-	route_selector.get_popup().set_item_tooltip(1, tr("Transfer momentum, activate the switch and defeat the guard."))
-	route_selector.get_popup().set_item_tooltip(2, tr("Bounce the puck off the rail, activate the return switch and defeat the guard."))
-	route_selector.get_popup().set_item_tooltip(3, tr("Brake the cargo, impulse it again, pass the switch and defeat the guard."))
+	route_instruction = _label(self, "", 226, 16, INK)
+	route_instruction.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	route_instruction.position = Vector2(306, 226)
+	route_instruction.size.x = 898
+	route_instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	for index in route_selector.item_count:
+		var branch := route_selector.get_item_id(index)
+		route_selector.get_popup().set_item_tooltip(index, tr(Station.dispatch_instruction(branch, freight_encounter)))
+	route_selector.item_selected.connect(_update_route_preview)
+	_update_route_preview(route_selector.selected)
+
+func _update_route_preview(index: int) -> void:
+	var branch := route_selector.get_item_id(index)
+	route_thumbnail.texture = Station.dispatch_wall_texture(branch)
+	route_instruction.text = Station.dispatch_instruction(branch, freight_encounter)
 
 # 默认不启用契约，明确展示代价和奖励；只在首项奖励前允许选择。
 func _add_contract_selector() -> void:
 	risk_toggle = CheckButton.new()
-	risk_toggle.position = Vector2(644, 540)
-	risk_toggle.size = Vector2(560, 42)
+	risk_toggle.position = Vector2(76, 540)
+	risk_toggle.size = Vector2(300, 42)
 	risk_toggle.text = "Overload contract"
 	risk_toggle.button_pressed = false
 	add_child(risk_toggle)
-	_label(self, "Contract: second bay starts at 50% energy. No damage or retry before confirming clear earns a third choice.", 584, 15, MUTED)
+	var terms := _label(self, "Contract: second bay starts at 50% energy. No damage or retry before confirming clear earns a third choice.", 554, 15, MUTED)
+	terms.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	terms.position = Vector2(400, 554)
+	terms.size.x = 804
+	terms.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	terms.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 func selected_risk_contract() -> bool:
 	return is_instance_valid(risk_toggle) and risk_toggle.button_pressed
@@ -130,8 +157,9 @@ func selected_dispatch_route() -> int:
 # 数值来自战斗使用的同一份快照计算，保留增幅模块叠加后的非整数结果。
 func _add_choice(choice: Driver.Upgrade, stat: String, base: Dictionary, hint: String) -> void:
 	var button := Button.new()
-	button.position = Vector2((76 if offered_upgrades.size() == 3 else 268) + buttons.size() * 384, 248)
-	button.size = Vector2(360, 282)
+	var second := first_upgrade != Driver.Upgrade.NONE
+	button.position = Vector2((76 if offered_upgrades.size() == 3 else 268) + buttons.size() * 384, 248 if second else 274)
+	button.size = Vector2(360, 282 if second else 256)
 	button.add_theme_stylebox_override("normal", _style(Color("202E39"), Color("405965")))
 	button.add_theme_stylebox_override("hover", _style(Color("263D46"), ACCENT))
 	button.add_theme_stylebox_override("pressed", _style(Color("101922"), ACCENT))

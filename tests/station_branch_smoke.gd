@@ -88,7 +88,9 @@ func _begin_relay(game: Node, base: Dictionary, first: Driver.Upgrade) -> bool:
 		return false
 	var menu: Node = game.upgrade_menu
 	var selector: OptionButton = menu.route_selector
-	if not _check(selector != null and selector.item_count == 4 and menu.selected_dispatch_route() == Station.DispatchRoute.FREIGHT and Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(selector.get_global_rect()), "第一奖励应显示四条路线且默认货运线"):
+	if not _check(selector != null and selector.item_count == 4 and selector.has_focus() and menu.selected_dispatch_route() == Station.DispatchRoute.FREIGHT and Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(selector.get_global_rect()), "第一奖励应显示四条路线并聚焦默认货运线"):
+		return false
+	if not _check(menu.route_thumbnail.texture.resource_path.get_file() == "station-wall.png" and menu.route_instruction.text == Station.freight_instruction(menu.freight_encounter), "初始预览显示本轮货运线"):
 		return false
 	selector.grab_focus()
 	_key(KEY_ENTER)
@@ -101,9 +103,12 @@ func _begin_relay(game: Node, base: Dictionary, first: Driver.Upgrade) -> bool:
 	await _ui_frames()
 	if not _check(menu.selected_dispatch_route() == Station.DispatchRoute.RELAY and not selector.get_popup().visible, "选择中继检修区"):
 		return false
+	var relay_preview: Texture2D = menu.route_thumbnail.texture
+	if not _check(relay_preview.resource_path.get_file() == "station-relay-wall.png" and menu.route_instruction.text == "Transfer momentum, activate the switch and defeat the guard.", "选择路线后更新墙面和目标"):
+		return false
 	if not await _check_dispatch(game, first, base):
 		return false
-	return _check(game._dispatch_route == Station.DispatchRoute.RELAY and _fresh_relay(game.active_room), "检修分支重试须恢复全部初始目标")
+	return _check(game._dispatch_route == Station.DispatchRoute.RELAY and game.active_room.wall_texture == relay_preview and _fresh_relay(game.active_room), "检修分支使用预览墙面并保留全部初始目标")
 
 func _fresh_relay(room: Node) -> bool:
 	var objective: Node = room.get_node("CombatRoom")
@@ -135,7 +140,7 @@ func _open_second_reward(game: Node, first: Driver.Upgrade) -> bool:
 	_click(game.return_button.get_global_rect().get_center())
 	await _ui_frames(4)
 	var source: Node = game.upgrade_menu
-	if not _check(not is_instance_valid(bay) and game.active_room == null and source != null and source.route_selector == null and source.buttons.size() == 2 and not source.buttons.has(first), "第二奖励不得改变已经确定的分支"):
+	if not _check(not is_instance_valid(bay) and game.active_room == null and source != null and source.route_selector == null and source.route_thumbnail == null and source.route_instruction == null and source.buttons.size() == 2 and not source.buttons.has(first), "第二奖励不显示路线预览，且不得改变已经确定的分支"):
 		return false
 	var elapsed: float = game.elapsed_trial_seconds()
 	source.upgrade_selected.emit(first)

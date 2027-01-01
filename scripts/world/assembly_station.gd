@@ -71,6 +71,18 @@ static func freight_instruction(encounter: int) -> String:
 		FreightEncounter.MIXED_BRAKE: return "Re-accelerate braked cargo, then redirect the air guard's shots."
 		_: return "Clear the loading rail. Strike the guard with the freight mass."
 
+# 首项奖励与装运房间使用同一条路线的操作说明。
+static func dispatch_instruction(branch: int, encounter: int) -> String:
+	match branch:
+		DispatchRoute.RELAY: return "Transfer momentum, activate the switch and defeat the guard."
+		DispatchRoute.REBOUND: return "Bounce the puck off the rail, activate the return switch and defeat the guard."
+		DispatchRoute.CALIBRATION: return "Brake the cargo, impulse it again, pass the switch and defeat the guard."
+		_: return freight_instruction(encounter)
+
+# 房间和奖励预览共用同一张墙面，货运线的四种遭遇保留同一座闸门。
+static func dispatch_wall_texture(branch: int) -> Texture2D:
+	return DISPATCH_WALL_TEXTURES.get(branch, WALL_TEXTURES[1])
+
 # 只为货运线第二工段生成坐标；调用方验证种子与遭遇一致。
 static func freight_layout(seed_value: int, encounter: int) -> Dictionary:
 	if not is_valid_encounter(encounter):
@@ -80,10 +92,7 @@ static func freight_layout(seed_value: int, encounter: int) -> Dictionary:
 # 在入树前放置载荷、接收器和守卫，整房重试时重新生成同一分支。
 static func configure(room: Node2D, index: int, branch: int, encounter: int, layout: Dictionary) -> void:
 	room.location_name = "ABANDONED ASSEMBLY STATION"
-	# 第二工段按路线选墙面。货运线的各类遭遇保留同一座闸门。
-	room.wall_texture = WALL_TEXTURES[index]
-	if index == 1:
-		room.wall_texture = DISPATCH_WALL_TEXTURES.get(branch, room.wall_texture)
+	room.wall_texture = dispatch_wall_texture(branch) if index == 1 else WALL_TEXTURES[index]
 	room.deck_texture = DECK_TEXTURE
 	var use_relay := index == 1 and branch == DispatchRoute.RELAY
 	var use_patrol := index == 1 and branch == DispatchRoute.FREIGHT and has_patrol(encounter)
@@ -115,7 +124,7 @@ static func configure(room: Node2D, index: int, branch: int, encounter: int, lay
 	elif index == 1 and branch == DispatchRoute.CALIBRATION:
 		_configure_calibration_bay(room, layout)
 	elif index == 1:
-		objective.instruction = freight_instruction(encounter)
+		objective.instruction = dispatch_instruction(branch, encounter)
 		# 只应用经过生成门禁的坐标；布局快照用于复验，不参与战斗结算。
 		room.set_meta("freight_layout", layout.duplicate())
 		cargo.position = Vector2(layout.cargo_x, FreightLayout.GROUND_Y)
@@ -186,7 +195,7 @@ static func _configure_rebound_bay(room: Node2D, layout: Dictionary) -> void:
 	var objective := room.get_node("CombatRoom")
 	objective.room_name = REBOUND_BAY
 	objective.require_momentum_switch = true
-	objective.instruction = "Bounce the puck off the rail, activate the return switch and defeat the guard."
+	objective.instruction = dispatch_instruction(DispatchRoute.REBOUND, FreightEncounter.STANDARD)
 	room.set_meta("rebound_layout", layout.duplicate())
 	room.get_node("Player").position = Vector2(ReboundLayout.PLAYER_X, ReboundLayout.GROUND_Y)
 	room.get_node("MassA").free()
@@ -213,7 +222,7 @@ static func _configure_calibration_bay(room: Node2D, layout: Dictionary) -> void
 	var objective := room.get_node("CombatRoom")
 	objective.room_name = CALIBRATION_BAY
 	objective.require_momentum_switch = true
-	objective.instruction = "Brake the cargo, impulse it again, pass the switch and defeat the guard."
+	objective.instruction = dispatch_instruction(DispatchRoute.CALIBRATION, FreightEncounter.STANDARD)
 	room.set_meta("calibration_layout", layout.duplicate())
 	var cargo := room.get_node("MassA") as RigidBody2D
 	cargo.position = Vector2(layout.cargo_x, FreightLayout.GROUND_Y)
