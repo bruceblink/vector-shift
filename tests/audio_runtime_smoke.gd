@@ -3,6 +3,7 @@ extends SceneTree
 
 const Library = preload("res://scripts/audio/sfx_library.gd")
 const RoomSfx = preload("res://scripts/audio/room_sfx.gd")
+const AudioRelease = preload("res://tests/audio_release.gd")
 const Route = preload("res://scripts/world/laboratory_route.gd")
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const MAX_VOICES := 6
@@ -46,34 +47,6 @@ func _ensure_room_audio(room: Node) -> Node:
 	room.add_child(audio)
 	return audio
 
-func _capture_active_audio_refs(audio: Node) -> Array[WeakRef]:
-	var references: Array[WeakRef] = []
-	for player in audio.get_children():
-		if not player.playing:
-			continue
-		if player.stream != null:
-			references.append(weakref(player.stream))
-		var playback: AudioStreamPlayback = player.get_stream_playback()
-		if playback != null:
-			references.append(weakref(playback))
-	return references
-
-func _audio_refs_released(references: Array[WeakRef]) -> bool:
-	for reference in references:
-		if is_instance_valid(reference.get_ref()):
-			return false
-	return true
-
-# 固定帧率可快于混音线程。按实际时间等待，并在对象释放时结束。
-func _wait_for_audio_release(references: Array[WeakRef]) -> bool:
-	var deadline := Time.get_ticks_msec() + 1500
-	while not _audio_refs_released(references):
-		if Time.get_ticks_msec() >= deadline:
-			return false
-		OS.delay_msec(5)
-		await process_frame
-	return true
-
 func _run() -> void:
 	if not await _check_unique_streams():
 		quit(1)
@@ -105,8 +78,8 @@ func _run() -> void:
 	audio._play(Library.Cue.ROOM_CLEAR)
 	var last_voice: AudioStreamPlayer = audio._players[(audio._next_voice - 1 + MAX_VOICES) % MAX_VOICES]
 	var last_voice_id := last_voice.get_instance_id()
-	var playback_refs := _capture_active_audio_refs(audio)
-	if not _check(playback_refs.size() >= 2, "销毁前必须捕获正在播放的音源与播放实例"):
+	var playback_refs := AudioRelease.capture(audio)
+	if not _check(last_voice.playing and playback_refs.size() >= 2, "销毁前必须捕获正在播放的音源与播放实例"):
 		quit(1)
 		return
 	laboratory.queue_free()
@@ -115,7 +88,7 @@ func _run() -> void:
 	if not _check(not is_instance_id_valid(last_voice_id), "房间销毁时必须释放全部播放器"):
 		quit(1)
 		return
-	if not _check(await _wait_for_audio_release(playback_refs), "混音器完成播放后必须释放房间音源和播放实例"):
+	if not _check(await AudioRelease.wait_for_release(self, playback_refs), "混音器完成播放后必须释放房间音源和播放实例"):
 		quit(1)
 		return
 	if not await _check_switch_event():
@@ -252,10 +225,10 @@ func _check_boss_events() -> bool:
 	if not _check(audio._last_played_ms.has(Library.Cue.ENEMY_LAUNCH), "首领真实发射必须触发攻击音效"):
 		room.queue_free()
 		return false
-	var playback_refs := _capture_active_audio_refs(audio)
+	var playback_refs := AudioRelease.capture(audio)
 	room.queue_free()
 	await process_frame
-	return _check(await _wait_for_audio_release(playback_refs), "首领房音效完成播放后必须释放音源和播放实例")
+	return _check(await AudioRelease.wait_for_release(self, playback_refs), "首领房音效完成播放后必须释放音源和播放实例")
 
 func _check_switch_event() -> bool:
 	var room := Route.create(0, Driver.new(), true)
@@ -274,7 +247,7 @@ func _check_switch_event() -> bool:
 	if not _check(switch.is_activated and audio._last_played_ms.has(Library.Cue.SWITCH) and audio._ambience.volume_db == 0.0, "真实动量开关激活必须触发机关音效并恢复设备声强"):
 		room.queue_free()
 		return false
-	var playback_refs := _capture_active_audio_refs(audio)
+	var playback_refs := AudioRelease.capture(audio)
 	room.queue_free()
 	await process_frame
-	return _check(await _wait_for_audio_release(playback_refs), "机关房音效完成播放后必须释放音源和播放实例")
+	return _check(await AudioRelease.wait_for_release(self, playback_refs), "机关房音效完成播放后必须释放音源和播放实例")

@@ -2,6 +2,7 @@ extends "res://tests/assembly_station_smoke.gd"
 ## 验证真实首领伤害、独立瞄准快照、实际发射方向与六种双强化构筑。
 const Route = preload("res://scripts/world/laboratory_route.gd")
 const Rewards = preload("res://scripts/equipment/station_rewards.gd")
+const AudioRelease = preload("res://tests/audio_release.gd")
 
 # 仅承载实际场景；继承的输入助手只读取 active_room。
 class RoomHarness extends Node:
@@ -71,9 +72,18 @@ func _check_pair(first: Driver.Upgrade, second: Driver.Upgrade) -> bool:
 	var objective: Node = room.get_node("CombatRoom")
 	if not _check(not is_instance_valid(warden) and impacts.size() == 2 and objective.room_is_cleared and not player.is_disabled and get_nodes_in_group("guard_projectiles").is_empty(), "第二次实际回击清场；余弹正确回收"):
 		return false
+	return await _dispose_warden_room(game)
+
+# 实窗房间的声部停止后，混音线程仍可能持有音源。退出前必须确认释放。
+func _dispose_warden_room(game: RoomHarness) -> bool:
+	var references: Array[WeakRef] = []
+	if DisplayServer.get_name() != "headless":
+		references = AudioRelease.capture(game.active_room.get_node("RoomSfx"))
+		if not _check(not references.is_empty(), "首领房销毁前必须捕获音频对象"):
+			return false
 	game.queue_free()
 	await _ui_frames(3)
-	return true
+	return _check(await AudioRelease.wait_for_release(self, references), "首领房销毁后音频对象未在限定时间内释放")
 
 # 首个预警期间移动玩家，证明追发重新采样；追发预警后再移动，证明没有实时跟踪。
 func _check_second_phase(warden: RigidBody2D, player: CharacterBody2D, warnings: Array[Dictionary], launches: Array[Dictionary]) -> bool:
@@ -156,9 +166,7 @@ func _check_floor_pulse(response: String) -> bool:
 			return false
 	elif not await _cross_floor_pulse(player, warden, pulse, response == "jump"):
 		return false
-	game.queue_free()
-	await _ui_frames(3)
-	return true
+	return await _dispose_warden_room(game)
 
 func _cross_floor_pulse(player: CharacterBody2D, warden: RigidBody2D, pulse: RigidBody2D, jump: bool) -> bool:
 	# 等原双发离开玩家附近，再从贴地球经过前的同一位置测量伤害。
