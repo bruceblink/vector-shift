@@ -48,7 +48,7 @@ func _ensure_room_audio(room: Node) -> Node:
 
 func _capture_active_audio_refs(audio: Node) -> Array[WeakRef]:
 	var references: Array[WeakRef] = []
-	for player in audio._players:
+	for player in audio.get_children():
 		if not player.playing:
 			continue
 		if player.stream != null:
@@ -76,6 +76,9 @@ func _wait_for_audio_release(references: Array[WeakRef]) -> bool:
 
 func _run() -> void:
 	if not await _check_unique_streams():
+		quit(1)
+		return
+	if not _check_ambience_streams():
 		quit(1)
 		return
 	var laboratory := _make_laboratory()
@@ -136,6 +139,22 @@ func _check_unique_streams() -> bool:
 		streams.append(stream.data)
 	return true
 
+func _check_ambience_streams() -> bool:
+	var samples: Array[PackedByteArray] = []
+	for style in [Library.Ambience.LABORATORY, Library.Ambience.STATION]:
+		var stream := Library.make_ambience(style)
+		var data := stream.data
+		if not _check(stream.loop_mode == AudioStreamWAV.LOOP_FORWARD and stream.loop_begin == 0 and stream.loop_end * 2 == data.size() and stream.mix_rate == Library.SAMPLE_RATE, "环境声音源必须完整循环"):
+			return false
+		var peak := 0
+		for frame in range(stream.loop_end):
+			peak = maxi(peak, absi(data.decode_s16(frame * 2)))
+		var seam := absi(data.decode_s16(0) - data.decode_s16(data.size() - 2))
+		if not _check(peak > 500 and peak < 2400 and seam < 400, "机械环境声应保持低电平，循环接缝不能突变"):
+			return false
+		samples.append(data)
+	return _check(samples[0] != samples[1], "实验室通风和装配站设备应使用不同的环境声音源")
+
 func _make_laboratory() -> Node2D:
 	var laboratory := (load("res://scenes/laboratory/motion_laboratory.tscn") as PackedScene).instantiate()
 	laboratory.get_node("Player").global_position = Vector2(250, 330)
@@ -158,6 +177,8 @@ func _check_audio_bus(audio: Node) -> bool:
 	if not _check(bus_index >= 0, "工程必须配置独立 SFX 总线"):
 		return false
 	if not _check(audio._players.size() == MAX_VOICES, "房间必须只创建固定数量的音效声部"):
+		return false
+	if not _check(audio._ambience.playing and audio._ambience.bus == "SFX" and audio._ambience.volume_db == 0.0, "环境声必须循环播放并受音效总线控制"):
 		return false
 	for player in audio._players:
 		if not _check(player.bus == "SFX", "音效播放器必须使用独立 SFX 总线"):
@@ -199,7 +220,7 @@ func _check_voice_limit(audio: Node) -> bool:
 	for cue in range(Library.Cue.size() * 3):
 		audio._last_played_ms.clear()
 		audio._play(cue % Library.Cue.size())
-	if not _check(audio.get_child_count() == MAX_VOICES, "连续事件不得扩张音效播放器池"):
+	if not _check(audio.get_child_count() == MAX_VOICES + 1 and audio._ambience.playing, "连续事件不得扩张音效播放器池或抢占环境声"):
 		return false
 	if not _check(audio._players.size() == MAX_VOICES and audio._streams.size() == Library.Cue.size(), "音源缓存和播放器池都必须有界"):
 		return false
@@ -211,10 +232,10 @@ func _check_pause(audio: Node) -> bool:
 	var voice: AudioStreamPlayer = audio._players[(audio._next_voice - 1 + MAX_VOICES) % MAX_VOICES]
 	paused = true
 	await process_frame
-	var paused_with_tree := voice.stream_paused
+	var paused_with_tree: bool = voice.stream_paused and audio._ambience.stream_paused
 	paused = false
 	await process_frame
-	return _check(paused_with_tree and not voice.stream_paused, "暂停和恢复时必须同步冻结和恢复音效")
+	return _check(paused_with_tree and not voice.stream_paused and not audio._ambience.stream_paused, "暂停和恢复时必须同步冻结和恢复事件音效与环境声")
 
 func _check_boss_events() -> bool:
 	var room := Route.create(2, Driver.new(), true)
@@ -241,13 +262,16 @@ func _check_switch_event() -> bool:
 	root.add_child(room)
 	var audio := _ensure_room_audio(room)
 	await _frames(2)
+	if not _check(audio._ambience.volume_db == RoomSfx.STANDBY_VOLUME_DB, "供电未恢复前设备环境声应保持待机音量"):
+		room.queue_free()
+		return false
 	var cargo := room.get_node("MassA") as RigidBody2D
 	_mouse(MOUSE_BUTTON_LEFT, true, cargo.global_position)
 	await _frames(2)
 	_mouse(MOUSE_BUTTON_LEFT, false, cargo.global_position)
 	await _frames(75)
 	var switch: Node = room.get_node("MomentumSwitch")
-	if not _check(switch.is_activated and audio._last_played_ms.has(Library.Cue.SWITCH), "真实动量开关激活必须触发机关音效"):
+	if not _check(switch.is_activated and audio._last_played_ms.has(Library.Cue.SWITCH) and audio._ambience.volume_db == 0.0, "真实动量开关激活必须触发机关音效并恢复设备声强"):
 		room.queue_free()
 		return false
 	var playback_refs := _capture_active_audio_refs(audio)

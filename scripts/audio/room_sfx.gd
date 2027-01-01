@@ -1,24 +1,31 @@
 extends Node2D
-## 房间局部事件音效器。只监听事件信号，不读取或修改物理状态。
+## 房间局部音效器，播放循环环境声并监听事件信号，不修改物理状态。
 
 const Library = preload("res://scripts/audio/sfx_library.gd")
 const BUS_NAME := "SFX"
 const MAX_VOICES := 6
 const IMPACT_MIN_SPEED := 210.0
+const STANDBY_VOLUME_DB := -12.0
 
 var _players: Array[AudioStreamPlayer] = []
 var _streams: Dictionary[int, AudioStreamWAV] = {}
 var _last_played_ms: Dictionary[int, int] = {}
 var _next_voice := 0
 var _last_health := 100.0
+var _ambience: AudioStreamPlayer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	_create_voice_pool()
+	if not _players.is_empty():
+		_create_ambience(get_parent())
 	_connect_room_events(get_parent())
 
 # 房间销毁时立即停止仍在播放的音流，避免声音跨越重试或换房。
 func _exit_tree() -> void:
+	if is_instance_valid(_ambience):
+		_ambience.stop()
+		_ambience.stream = null
 	for player in _players:
 		if is_instance_valid(player):
 			player.stop()
@@ -28,9 +35,13 @@ func _exit_tree() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED:
+		if is_instance_valid(_ambience):
+			_ambience.stream_paused = true
 		for player in _players:
 			player.stream_paused = true
 	elif what == NOTIFICATION_UNPAUSED:
+		if is_instance_valid(_ambience):
+			_ambience.stream_paused = false
 		for player in _players:
 			player.stream_paused = false
 
@@ -45,6 +56,18 @@ func _create_voice_pool() -> void:
 		player.bus = BUS_NAME
 		add_child(player)
 		_players.append(player)
+
+# 单独保留一个低音量循环声部，避免事件音效池抢占环境声。
+func _create_ambience(room: Node) -> void:
+	_ambience = AudioStreamPlayer.new()
+	_ambience.name = "Ambience"
+	_ambience.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_ambience.bus = BUS_NAME
+	_ambience.stream = Library.make_ambience(room.ambience)
+	if room.ambience == Library.Ambience.STATION and room.get_node("CombatRoom").room_number == 1:
+		_ambience.volume_db = STANDBY_VOLUME_DB
+	add_child(_ambience)
+	_ambience.play()
 
 # 各音源均属于当前实验室实例，房间切换时不会留下全局信号连接。
 func _connect_room_events(room: Node) -> void:
@@ -102,6 +125,9 @@ func _on_health_changed(current: float, _maximum: float) -> void:
 	_last_health = current
 
 func _on_switch_activated(_body: RigidBody2D, _momentum: float) -> void:
+	# 收料区实际通电后恢复设备声强，其他开关沿用当前环境声。
+	if is_instance_valid(_ambience) and _ambience.volume_db == STANDBY_VOLUME_DB:
+		_ambience.volume_db = 0.0
 	_play(Library.Cue.SWITCH)
 
 func _on_rebound_confirmed(_body: RigidBody2D, _incoming: Vector2, _outgoing: Vector2) -> void:

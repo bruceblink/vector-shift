@@ -2,6 +2,7 @@ extends Node2D
 ## 绘制房间背景与 HUD。实验室使用观察墙，装配站在入树前提供自己的墙面与地面。
 const Feedback = preload("res://scripts/ui/motion_feedback.gd")
 const RoomSfx = preload("res://scripts/audio/room_sfx.gd")
+const SfxLibrary = preload("res://scripts/audio/sfx_library.gd")
 const OBSERVATION_WALL = preload("res://assets/laboratory/laboratory-observation-wall.png")
 const BACKGROUND := Color("17212B")
 const STRUCTURE := Color("576773")
@@ -15,6 +16,7 @@ var route_room := false
 var location_name := "MOTION LABORATORY"
 var wall_texture: Texture2D = OBSERVATION_WALL
 var deck_texture: Texture2D
+var ambience := SfxLibrary.Ambience.LABORATORY
 
 func _ready() -> void:
 	var feedback_layer := Feedback.new()

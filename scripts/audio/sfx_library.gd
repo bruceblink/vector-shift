@@ -1,9 +1,34 @@
 extends RefCounted
-## 按游戏事件合成短 PCM 音效，不依赖外部音频资源。
+## 合成游戏事件的短 PCM 音效和房间循环环境声，不依赖外部音频资源。
 
 enum Cue { IMPULSE, REDIRECT, IMPACT, HIT, SWITCH, REBOUND, BRAKE, ENEMY_WARNING, ENEMY_LAUNCH, PLAYER_HURT, ROOM_CLEAR }
+enum Ambience { LABORATORY, STATION }
 
 const SAMPLE_RATE := 22050
+
+# 环境声使用完整周期的轻微机械振动和调幅气流，保持循环首尾连续。
+static func make_ambience(style: Ambience) -> AudioStreamWAV:
+	const DURATION := 4
+	var frame_count := DURATION * SAMPLE_RATE
+	var pcm := PackedByteArray()
+	pcm.resize(frame_count * 2)
+	var station := style == Ambience.STATION
+	var frequency := 57.0 if station else 93.0
+	for frame in range(frame_count):
+		var time := float(frame) / SAMPLE_RATE
+		var phase := TAU * time
+		var rotor := sin(phase * frequency + 0.18 * sin(phase * 0.5))
+		var harmonics := 0.42 * sin(phase * (frequency * 2.0) + 0.7) + 0.16 * sin(phase * (frequency * 3.0) + 1.3)
+		var airflow := (sin(phase * 371.25) + 0.6 * sin(phase * 463.75 + 2.1) + 0.35 * sin(phase * 827.5 + 0.9)) * (0.65 + 0.35 * sin(phase * 0.25))
+		var sample := (rotor + harmonics) * (0.031 if station else 0.018) + airflow * (0.006 if station else 0.012)
+		pcm.encode_s16(frame * 2, roundi(sample * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = SAMPLE_RATE
+	stream.data = pcm
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = frame_count
+	return stream
 
 static func make_stream(cue: int) -> AudioStreamWAV:
 	var profile := _profile(cue)

@@ -17,6 +17,7 @@ const FreightLayout = preload("res://scripts/world/freight_layout.gd")
 const BRAKING_FIELD = preload("res://scenes/world/braking_field.tscn")
 const SWITCH = preload("res://scenes/world/momentum_switch.tscn")
 const WARDEN = preload("res://scenes/enemies/gantry_warden.tscn")
+const SfxLibrary = preload("res://scripts/audio/sfx_library.gd")
 const WALL_TEXTURES = [
 	preload("res://assets/assembly_station/station-receiving-wall.png"),
 	preload("res://assets/assembly_station/station-wall.png"),
@@ -99,6 +100,7 @@ static func configure(room: Node2D, index: int, branch: int, encounter: int, lay
 	room.location_name = "ABANDONED ASSEMBLY STATION"
 	room.wall_texture = dispatch_wall_texture(branch) if index == 1 else WALL_TEXTURES[index]
 	room.deck_texture = DECK_TEXTURE
+	room.ambience = SfxLibrary.Ambience.STATION
 	var use_relay := index == 1 and branch == DispatchRoute.RELAY
 	var use_patrol := index == 1 and branch == DispatchRoute.FREIGHT and has_patrol(encounter)
 	for unused in ["EnemyProjectile", "HazardZone", "Platform"]:
