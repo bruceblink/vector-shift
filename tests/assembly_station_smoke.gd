@@ -259,6 +259,17 @@ func _finish_dispatch(game: Node, base: Dictionary, first: Driver.Upgrade, follo
 	var station_report: Dictionary = game.menu.get_station_report()
 	if not _check(station_report.kind == "station" and station_report.seed == seed_before and station_report.dispatch_route == String(AssemblyStation.DispatchRoute.keys()[route_before]).to_lower() and station_report.rooms.size() == 3 and station_report.rooms[1].name == room_name and station_report.progress_saved and game.menu.station_report_button.visible, "三条分支完成报告必须记录真实路线"):
 		return false
+	# 同一结算更新实际路线的次数和最佳用时，其他路线保持原值。
+	var route_id: String = station_report.dispatch_route
+	var previous_route: Dictionary = before.record.routes[route_id]
+	var current_route: Dictionary = after.record.routes[route_id]
+	var elapsed_ms := roundi(float(station_report.simulation_seconds) * 1000.0)
+	var expected_best := elapsed_ms if previous_route.completed_runs == 0 else mini(previous_route.best_simulation_ms, elapsed_ms)
+	if not _check(current_route.completed_runs == previous_route.completed_runs + 1 and current_route.best_simulation_ms == expected_best, "真实结算更新当前路线一次"):
+		return false
+	for other in after.record.routes:
+		if other != route_id and not _check(after.record.routes[other] == before.record.routes[other], "结算不能修改其他路线统计"):
+			return false
 	# 实际首领通关后，新菜单立即反映本轮解锁，不必重启。
 	var precision: Array[int] = [0, 1, 0, 0]
 	var reaction: Array[int] = [0, 0, 1, 0]

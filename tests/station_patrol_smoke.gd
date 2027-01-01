@@ -50,7 +50,7 @@ func _run() -> void:
 		if not _check(game._freight_encounter == Station.FreightEncounter.STANDARD and game._reward_seed == -1, "通关后重置遭遇和种子"):
 			return
 	var saved := ProgressStore.load_record(path)
-	if not _check(saved.ok and saved.record.completed_runs == seeds.size() and completion_count == seeds.size() and saved.record.last_retries == (2 if rendered else 3) and saved.record.size() == 5, "遭遇不改变通关统计格式"):
+	if not _check(saved.ok and saved.record.completed_runs == seeds.size() and completion_count == seeds.size() and saved.record.last_retries == (2 if rendered else 3) and saved.record.routes.freight.completed_runs == seeds.size(), "巡逻遭遇计入货运线并保留重试统计"):
 		return
 	_click(game.menu.start_button.get_global_rect().get_center())
 	await _frames(4)

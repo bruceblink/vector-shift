@@ -55,7 +55,7 @@ func _run() -> void:
 	game.queue_free()
 	await _ui_frames(4)
 	# 使用已校验的存档夹具检查重新启动及过期菜单状态。
-	if not _check(ProgressStore.record_completion(12000, 0, _progress_path).ok, "一轮通关记录夹具应保存"):
+	if not _check(ProgressStore.record_completion(12000, 0, "freight", _progress_path).ok, "一轮通关测试数据应保存"):
 		return
 	var restarted := MAIN.instantiate()
 	restarted.station_progress_path = _progress_path
@@ -65,7 +65,7 @@ func _run() -> void:
 		return
 	if not _check(not restarted.menu.station_button.disabled and restarted.menu._station_progress_label.text.contains("Kinetic Reclaimer"), "重新启动应按已保存通关解锁精密透镜"):
 		return
-	if not await _check_unlock_dialog(restarted.menu, 4):
+	if not await _check_unlock_dialog(restarted.menu, 4, 1):
 		return
 	var previous_locale := TranslationServer.get_locale()
 	TranslationServer.set_locale("zh_CN")
@@ -74,6 +74,13 @@ func _run() -> void:
 		return
 	TranslationServer.set_locale(previous_locale)
 	restarted.menu.set_station_progress(ProgressStore.load_record(_progress_path))
+	# 历史版本只有总通关数，面板应明确显示未记录路线的次数。
+	var legacy_file := FileAccess.open(_progress_path, FileAccess.WRITE)
+	legacy_file.store_string(JSON.stringify({"schema": 1, "completed_runs": 1, "best_simulation_ms": 12000, "last_simulation_ms": 12000, "last_retries": 0}))
+	legacy_file.close()
+	restarted.menu.set_station_progress(ProgressStore.load_record(_progress_path))
+	if not await _check_unlock_dialog(restarted.menu, 4, 0, 1):
+		return
 	# 模拟进入前记录被破坏；不能信任菜单缓存，也不能覆盖该文件。
 	var file := FileAccess.open(_progress_path, FileAccess.WRITE)
 	file.store_string("{broken")
@@ -123,22 +130,47 @@ func _menu_fits(menu: Control) -> bool:
 	return true
 
 # 通过实际菜单按钮打开只读成长面板，检查翻译、属性、权限和文件保持不变。
-func _check_unlock_dialog(menu: Control, available: int) -> bool:
+func _check_unlock_dialog(menu: Control, available: int, recorded_routes: int = 0, legacy_clears: int = 0) -> bool:
 	var existed := FileAccess.file_exists(_progress_path)
 	var before := FileAccess.get_file_as_string(_progress_path) if existed else ""
 	_click(menu.unlocks_button.get_global_rect().get_center())
 	await _ui_frames(4)
-	var dialog: AcceptDialog = menu._unlocks_dialog
+	var dialog = menu._unlocks_dialog
 	var bounds := Rect2(Vector2.ZERO, root.get_visible_rect().size)
 	if not _check(dialog.visible and bounds.encloses(Rect2(Vector2(dialog.position), Vector2(dialog.size))) and _menu_fits(menu), "成长面板和装配入口必须在视口内"):
 		return false
-	var body := dialog.dialog_text
+	var body: String = dialog.dialog_text
 	if not _check(body.count(tr("Available in station")) == available and not body.contains(tr("Just unlocked: %s").get_slice("%", 0)), "面板准确显示已解锁模块，首次启动和重启不显示本轮解锁"):
 		return false
 	for module in Catalog.MODULES:
 		if not _check(body.contains(tr(module.display_name)) and body.contains(Catalog.describe(module)), "面板显示目录中的全部模块与实际属性"):
 			return false
-	var point := dialog.get_ok_button().get_global_rect().get_center()
+	var switch_point: Vector2 = dialog._switch_button.get_global_rect().get_center()
+	if dialog.is_embedded():
+		_click(Vector2(dialog.position) + switch_point)
+	else:
+		dialog._switch_button.pressed.emit()
+	await _ui_frames(4)
+	var route_text: String = dialog.dialog_text
+	if menu._station_progress.ok:
+		if not _check(route_text.contains(tr("Routes completed: %d / %d") % [recorded_routes, 4]) and route_text.count(tr("No recorded clear")) == 4 - recorded_routes and route_text.contains(tr("Earlier clears without route records: %d") % legacy_clears) == (legacy_clears > 0), "路线面板必须区分实际记录和未知历史路线"):
+			return false
+		if recorded_routes == 1 and not _check(route_text.contains(tr("Recorded clears %d  |  Best %.1f s") % [1, 12.0]), "已知货运路线应显示准确次数和最佳用时"):
+			return false
+	elif not _check(route_text == tr("Station record unavailable or not saved."), "无效记录不能展示虚构路线数据"):
+		return false
+	if not _check(bounds.encloses(Rect2(Vector2(dialog.position), Vector2(dialog.size))), "路线面板必须位于视口内"):
+		return false
+	# 测试切回模块视图，两个视图应共享同一打开窗口。
+	switch_point = dialog._switch_button.get_global_rect().get_center()
+	if dialog.is_embedded():
+		_click(Vector2(dialog.position) + switch_point)
+	else:
+		dialog._switch_button.pressed.emit()
+	await _ui_frames(4)
+	if not _check(dialog.dialog_text == body, "切换回来后模块状态应保持一致"):
+		return false
+	var point: Vector2 = dialog.get_ok_button().get_global_rect().get_center()
 	if dialog.is_embedded():
 		_click(Vector2(dialog.position) + point)
 	else:

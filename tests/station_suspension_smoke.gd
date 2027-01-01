@@ -50,7 +50,7 @@ func _run() -> void:
 	await _ui_frames(4)
 	var progress := ProgressStore.load_record(_progress_file)
 	var report: Dictionary = game.menu.get_station_report()
-	if not _check(completion_count == 1 and progress.ok and progress.record.completed_runs == 1 and not FileAccess.file_exists(_suspension_file), "恢复后通关只结算一次"):
+	if not _check(completion_count == 1 and progress.ok and progress.record.completed_runs == 1 and progress.record.routes.relay.completed_runs == 1 and not FileAccess.file_exists(_suspension_file), "恢复后通关只结算真实路线一次"):
 		return
 	var seconds := 0.0
 	for row in report.rooms:

@@ -582,6 +582,21 @@ msgstr "最近通关 %.1f 秒  ·  重试 %d 次"
 msgid "Available in station"
 msgstr "装配站已开放"
 
+msgid "Route records"
+msgstr "路线记录"
+
+msgid "Routes completed: %d / %d"
+msgstr "已完成路线：%d / %d"
+
+msgid "Recorded clears %d  |  Best %.1f s"
+msgstr "已记录通关 %d 次  ·  最佳 %.1f 秒"
+
+msgid "No recorded clear"
+msgstr "暂无路线通关记录"
+
+msgid "Earlier clears without route records: %d"
+msgstr "未记录路线的历史通关：%d 次"
+
 msgid "Unlock selected modules in the station or test them in the laboratory."
 msgstr "所选模块尚未解锁，可在实验室试用。"
 

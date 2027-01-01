@@ -44,7 +44,9 @@ python3 tools/build_playtest.py --godot /path/to/Godot --ref "$(git rev-parse HE
 
 保留失败日志、源提交、产物摘要和失败平台；不得覆盖既有版本或公开未经授权的试玩产物。修复后从新的准确候选提交重新验收。游戏报告由玩家显式保存到本机。
 
-装配站四条路线共用 `user://station_progress.json`。玩家确认完整通关时，程序按 schema 1 记录 `completed_runs`、`best_simulation_ms`、`last_simulation_ms` 和 `last_retries`。模拟用时以毫秒记录，包含房间重试，排除暂停和奖励菜单等待。模块解锁来自已保存的 `completed_runs`。通关记录不可读时，装配站开放基础模块，实验室仍可使用全部模块。
+装配站四条路线共用 `user://station_progress.json`。玩家确认完整通关时，程序按 schema 2 记录 `completed_runs`、`best_simulation_ms`、`last_simulation_ms` 和 `last_retries`。`routes` 按 `freight`、`relay`、`rebound`、`calibration` 记录各路线的次数与最佳模拟用时。模拟用时以毫秒记录，包含房间重试，排除暂停和奖励菜单等待。模块解锁来自已保存的 `completed_runs`。通关记录不可读时，装配站开放基础模块，实验室仍可使用全部模块。
+
+版本 1 的记录可直接读取。程序只在后续完整通关结算成功时写入版本 2。历史总通关次数与已知路线次数之差显示为未记录路线的历史通关。需要回退到只支持版本 1 的程序时，关闭游戏，将版本 2 的原文件完整备份到另一目录。创建版本 1 的记录文件，将 `schema` 设为 1，并复制原文件的四项总统计字段。使用旧程序核对通关次数和模块解锁。路线记录保留在备份中；重新使用新版时，若继续使用转换后的版本 1 文件，后续通关将从空路线记录开始累计。不得将备份直接覆盖更新的通关记录。
 
 玩家在奖励界面主动暂存时，程序写入 `user://station_suspension.json`，保存种子、已确认的路线和强化、超载资格及已完成工段快照。继续成功后移除暂存。房间内的刚体位置、反弹确认和开关状态随房间销毁。开发时可通过 `station_seed_override` 复现当前 Godot 4.7.2 和布局算法下的抽样与坐标。种子 0–3 保留原布局，旧版本的其他种子可能得到不同坐标。
 

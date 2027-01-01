@@ -52,7 +52,7 @@ func _run() -> void:
 				return
 	var saved := ProgressStore.load_record(path)
 	var expected := 1 if rendered else 12
-	if not _check(total == expected and completion_count == expected and saved.ok and saved.record.completed_runs == expected and saved.record.size() == 5, "随机奖励不新增存档字段，完整通关计数正确"):
+	if not _check(total == expected and completion_count == expected and saved.ok and saved.record.completed_runs == expected and saved.record.routes.relay.completed_runs == expected, "随机奖励组合全部计入实际中继路线统计"):
 		return
 	_click(game.menu.start_button.get_global_rect().get_center())
 	await _frames(4)

@@ -46,7 +46,7 @@ func _run() -> void:
 		if not _check(game._reward_seed == -1 and game._freight_encounter == Station.FreightEncounter.STANDARD, "整轮完成后清除布局种子"):
 			return
 	var saved := ProgressStore.load_record(path)
-	if not _check(saved.ok and saved.record.completed_runs == encounters.size() and saved.record.size() == 5 and completion_count == encounters.size(), "程序化布局不得增加存档字段"):
+	if not _check(saved.ok and saved.record.completed_runs == encounters.size() and saved.record.routes.freight.completed_runs == encounters.size() and completion_count == encounters.size(), "程序化布局统一计入货运线路线统计"):
 		return
 	# 结束后实验室仍使用固定旧布局，不继承程序化坐标。
 	_click(game.menu.start_button.get_global_rect().get_center())

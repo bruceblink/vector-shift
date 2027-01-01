@@ -500,7 +500,8 @@ func _finish_route() -> void:
 	# 只在玩家确认离开已完成的最后工段后结算，不保存中途重试或放弃。
 	var progress := {}
 	if _station_run:
-		progress = Progress.record_completion(roundi(elapsed_trial_seconds() * 1000.0), retry_count, station_progress_path)
+		var route_id := String(Station.DispatchRoute.keys()[_dispatch_route]).to_lower()
+		progress = Progress.record_completion(roundi(elapsed_trial_seconds() * 1000.0), retry_count, route_id, station_progress_path)
 		_add_station_report_context(report, progress)
 	_dispose_room()
 	room_index = -1

@@ -71,7 +71,7 @@ func _run() -> void:
 			return
 	var saved := ProgressStore.load_record(path)
 	var clears := 1 if rendered else 2
-	if not _check(saved.ok and saved.record.completed_runs == clears and saved.record.size() == 5 and completion_count == clears and game._dispatch_route == Station.DispatchRoute.FREIGHT, "共享通关记录且清除路线"):
+	if not _check(saved.ok and saved.record.completed_runs == clears and saved.record.routes.calibration.completed_runs == clears and completion_count == clears and game._dispatch_route == Station.DispatchRoute.FREIGHT, "校准路线应更新独立统计且清除本轮路线"):
 		return
 	_click(game.menu.start_button.get_global_rect().get_center())
 	await _frames(4)

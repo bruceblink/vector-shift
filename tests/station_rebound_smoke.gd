@@ -49,7 +49,7 @@ func _run() -> void:
 		return
 	var saved := ProgressStore.load_record(path)
 	var clears := 1 if rendered else 2
-	if not _check(saved.ok and saved.record.completed_runs == clears and saved.record.size() == 5 and completion_count == clears and game._dispatch_route == Station.DispatchRoute.FREIGHT and not game._risk_contract, "第三分支共享通关记录并在结束后重置"):
+	if not _check(saved.ok and saved.record.completed_runs == clears and saved.record.routes.rebound.completed_runs == clears and completion_count == clears and game._dispatch_route == Station.DispatchRoute.FREIGHT and not game._risk_contract, "回流舱更新独立路线统计并在结束后重置"):
 		return
 	if not rendered:
 		game.station_seed_override = 0

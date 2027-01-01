@@ -49,7 +49,7 @@ func _run() -> void:
 		if not _check(not game._risk_contract and not game._risk_eligible, "放弃后清除契约且不发放奖励"):
 			return
 	var saved := ProgressStore.load_record(path)
-	if not _check(saved.ok and saved.record.completed_runs == scenarios.size() and completion_count == scenarios.size() and saved.record.size() == 5, "契约不改变通关统计、永久解锁或存档格式"):
+	if not _check(saved.ok and saved.record.completed_runs == scenarios.size() and completion_count == scenarios.size() and saved.record.routes.freight.completed_runs == (1 if rendered else 4) and saved.record.routes.relay.completed_runs == (0 if rendered else 1), "超载结果不改变实际路线计数"):
 		return
 	_click(game.menu.start_button.get_global_rect().get_center())
 	await _frames(4)

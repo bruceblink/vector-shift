@@ -9,6 +9,7 @@ const UpgradeMenu = preload("res://scripts/ui/station_upgrade_menu.gd")
 const AudioSettings = preload("res://scripts/ui/audio_settings.gd")
 const AudioSettingsPanel = preload("res://scripts/ui/audio_settings_panel.gd")
 const MenuArt = preload("res://scripts/ui/menu_art.gd")
+const ProgressDialog = preload("res://scripts/ui/station_progress_dialog.gd")
 const SLOT_ICONS := [MenuArt.IMPULSE, MenuArt.RANGE, MenuArt.REACTION, MenuArt.CAPACITY]
 const ACCENT := Color("65DACE")
 const INK := Color("DEE5DF")
@@ -54,7 +55,7 @@ var _strategy_note: Label
 var _station_progress_label: Label
 var _station_progress: Dictionary = {}
 var unlocks_button: Button
-var _unlocks_dialog: AcceptDialog
+var _unlocks_dialog: ProgressDialog
 var _recent_unlocks: PackedStringArray = []
 var _instruction_note: Label
 var seed_input: LineEdit
@@ -281,11 +282,7 @@ func _add_stats(parent: VBoxContainer) -> void:
 	# 独立记录不挤占底部开始按钮或实验室报告入口。
 	_station_progress_label = _add_label(parent, "", 15, MUTED)
 	_station_progress_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_unlocks_dialog = AcceptDialog.new()
-	_unlocks_dialog.title = "Module progression"
-	_unlocks_dialog.theme = MenuArt.report_theme()
-	_unlocks_dialog.exclusive = true
-	_unlocks_dialog.ok_button_text = "CLOSE"
+	_unlocks_dialog = ProgressDialog.new()
 	add_child(_unlocks_dialog)
 
 func set_station_progress(result: Dictionary) -> void:
@@ -341,24 +338,7 @@ func _refresh_station_progress() -> void:
 
 # 进度面板从同一份通关记录和装备目录读取状态，不创建独立存档。
 func _show_unlocks() -> void:
-	var lines: PackedStringArray = []
-	if not _recent_unlocks.is_empty():
-		for unlocked in _recent_unlocks:
-			lines.append(tr("Just unlocked: %s") % tr(unlocked))
-	lines.append(_station_progress_label.text)
-	if _station_progress.get("ok", false) and Unlocks.completed_runs(_station_progress) > 0:
-		var record: Dictionary = _station_progress.record
-		lines.append(tr("Last clear %.1f s  |  Retries %d") % [float(record.last_simulation_ms) / 1000.0, record.last_retries])
-	var clears := Unlocks.completed_runs(_station_progress)
-	lines.append("")
-	for module in Catalog.MODULES:
-		var threshold := Unlocks.required_clears(module.module_id)
-		var available := threshold >= 0 and threshold <= clears
-		var state := tr("Available in station") if available else (tr("Laboratory only") if threshold < 0 else tr("Station unlock: %d clears") % threshold)
-		lines.append("%s  /  %s" % [tr(module.display_name), state])
-		lines.append(Catalog.describe(module))
-	_unlocks_dialog.dialog_text = "\n".join(lines)
-	_unlocks_dialog.popup_centered(Vector2i(820, 450))
+	_unlocks_dialog.open(_station_progress, _station_progress_label.text, _recent_unlocks)
 
 # 主场景重新读取并验证输入，不信任按钮禁用状态。
 func selected_station_seed() -> int:

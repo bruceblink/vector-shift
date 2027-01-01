@@ -63,7 +63,7 @@ func _run() -> void:
 			break
 	var saved := ProgressStore.load_record(path)
 	var expected_clears := 1 if rendered else 6
-	if not _check(saved.ok and saved.record.completed_runs == expected_clears and completion_count == expected_clears, "两条区域分支应共用同一通关结算"):
+	if not _check(saved.ok and saved.record.completed_runs == expected_clears and completion_count == expected_clears and saved.record.routes.relay.completed_runs == expected_clears, "中继分支通关应更新独立路线统计"):
 		return
 	# 新一轮默认货运线；旧分支与强化不得泄漏至实验室。
 	if not await _open_upgrade_menu(game, base):
