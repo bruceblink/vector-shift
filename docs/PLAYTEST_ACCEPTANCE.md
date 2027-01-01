@@ -4,7 +4,7 @@
 
 ## 当前试玩候选
 
-使用源提交 `d10b7a097becc3d066cfffe9c3abaae86867a747` 和文件树 `0dccb607e9ff21ae5c087667ca7c51f79b6e815f` 对应的试玩包。本机构建目录为 `.export/playtest/d10b7a097becc3d066cfffe9c3abaae86867a747/`。校验归档时使用同目录的 `SHA256SUMS.txt`，校验游戏报告时使用 `manifest.json`。已有同名归档时，以校验值确认版本。
+使用源提交 `e068f90ab674dd9229d2e5496b133afcc7f63aa5` 和文件树 `677a1b3c20045175220595c6237327375730e0e2` 对应的试玩包。本机构建目录为 `.export/playtest/e068f90ab674dd9229d2e5496b133afcc7f63aa5/`。校验归档时使用同目录的 `SHA256SUMS.txt`，校验游戏报告时使用 `manifest.json`。已有同名归档时，以校验值确认版本。
 
 | 平台 | 归档 | 校验参数 |
 |---|---|---|
@@ -12,7 +12,7 @@
 | macOS Intel / Apple Silicon | `VectorShift-0.1.0-macos-universal.zip` | `--target macos` |
 | Linux x86-64 | `VectorShift-0.1.0-linux-x86_64.tar.gz` | `--target linux` |
 
-三平台归档的 SHA-256 已核验。Linux 归档通过无头启动，并在 X11 窗口用系统键鼠以默认速度完成实验室四房间和装配站制动路线。装配站测试覆盖四条路线预览、第二奖励暂存、重启恢复和首领通关。Windows 归档通过实际窗口启动和装配菜单绘制检查。用同版本 Godot 加载 Windows 归档中的资源包，在 OpenGL 窗口通过脚本输入完成实验室四房间、中继超载通关和两处奖励暂存恢复。两份 Windows 报告已通过构建身份和结构检查。macOS 归档通过双架构和应用包结构检查。当前候选的 Windows 系统键鼠流程、macOS 目标设备运行、实际音频输出和真人试玩仍待验收。见[路线预览版试玩构建记录](PLAYTEST_BUILD.md#p5-路线预览版私有试玩包)。
+三平台归档的 SHA-256 已核验。Linux 最终归档用系统键鼠验证了观察墙、暂停设置、实验室四房间与装配站制动路线。Windows 最终归档用系统键鼠验证了观察墙、暂停、音量保存及恢复后的冲击，并通过同版 Godot 的资源包窗口回归完成实验室和装配站通关、暂存恢复及报告保存。macOS 完成双架构和应用包结构检查。Windows 系统键鼠完整通关、macOS 目标设备运行、实际音频输出与真人试玩仍待验收。见[观察墙与暂停修复版试玩构建记录](PLAYTEST_BUILD.md#p5-观察墙与暂停修复版私有试玩包)。
 
 ## 试玩前
 

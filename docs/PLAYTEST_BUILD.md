@@ -53,6 +53,15 @@ macOS 宿主只接受 `--platform macos`。Windows、Linux 和三平台交叉导
 
 P4 本地验收使用 Windows 和 macOS 的本机运行记录，详见 [开发计划](DEVELOPMENT_PLAN.md#p4-原型验收)。导出和架构校验、无头启动、窗口交互及人工试玩各自记录实际覆盖范围。
 
+## P5 观察墙与暂停修复版私有试玩包
+
+- 官方 Godot `4.7.2.stable.official.ed1daf0bf` 在 WSL Ubuntu 24.04 从 `e068f90ab674dd9229d2e5496b133afcc7f63aa5` 导出三平台归档。文件树为 `677a1b3c20045175220595c6237327375730e0e2`。三份归档通过 SHA-256 校验，各资源包通过 174 项内容检查。Python 工具测试通过 38 项。本机归档和记录位于 `.export/playtest/e068f90ab674dd9229d2e5496b133afcc7f63aa5/`。[源提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53082629497)
+- Linux 从最终归档解包，在 Xvfb 和 Mesa 渲染环境用系统键鼠验证观察墙、暂停、音量调整与保存。按 P 不会在音效设置打开时恢复游戏，按 Esc 关闭设置后可以继续。追加 24 次暂停与恢复后，以默认速度完成实验室四房间并通过游戏按钮保存报告。报告记录 0 次重试、最低离场耐久 100、暂停墙钟时间 3.522 秒。日志无脚本或引擎错误。证据见 `linux-laboratory-pause/`。
+- 同一 Linux 归档核对四条路线预览，完成制动校准舱的真实减速和再冲击。暂存第二奖励，重启后恢复，击败首领并保存报告。报告记录 3 个工段、0 次重试、最低离场耐久 100，通关进度已保存。两份 Linux 报告均通过构建身份和结构检查。证据见 `linux-station-preview-verified/` 与 `linux-calibration-boss/`。
+- Windows 从最终 ZIP 解包启动 `VectorShift.exe`。在 1920×1080 OpenGL 窗口用 Computer Use 的系统键鼠进入实验室，核对观察墙、P 暂停、Tab 移动焦点、Enter 打开音效设置、方向键将音量从 80% 调整到 79%、Esc 返回焦点、点击继续和恢复后的实际冲击。隔离目录中的设置文件记录 `sfx_volume=0.79`，窗口正常关闭。证据见 `windows-computer-use/`。
+- Windows 使用同版本 Godot 加载解包后的 `VectorShift.pck`。包外脚本通过游戏输入事件验证中英文暂停界面、实验室四房间、中继超载通关及两处奖励暂存恢复。两份显式保存的报告均通过构建身份和结构检查。实验室报告记录 0 次重试，装配站报告记录 1 次重试及进度已保存。证据见 `windows-candidate/`。当前归档使用系统键鼠的完整通关仍待验收。
+- macOS 归档通过 Intel 与 Apple Silicon 的 Mach-O 架构、应用信息、可执行权限及资源检查。当前候选的 macOS 目标设备运行、实际音频输出与真人试玩仍待验收。Windows 与 Linux 窗口测试均使用虚拟音频驱动。
+
 ## P5 路线预览版私有试玩包
 
 - 官方 Godot `4.7.2.stable.official.ed1daf0bf` 在 WSL Ubuntu 24.04 从 `d10b7a097becc3d066cfffe9c3abaae86867a747` 导出三平台归档。文件树为 `0dccb607e9ff21ae5c087667ca7c51f79b6e815f`。每个资源包通过 172 项内容检查，三份归档通过 `sha256sum -c SHA256SUMS.txt`。Python 工具测试通过 38 项。本机归档、清单和证据均在 `.export/playtest/d10b7a097becc3d066cfffe9c3abaae86867a747/`。[源提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53077637268)
