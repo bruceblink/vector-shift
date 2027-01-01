@@ -12,7 +12,7 @@
 | macOS Intel / Apple Silicon | `VectorShift-0.1.0-macos-universal.zip` | `--target macos` |
 | Linux x86-64 | `VectorShift-0.1.0-linux-x86_64.tar.gz` | `--target linux` |
 
-三平台归档的 SHA-256 已核验。Linux 最终归档用系统键鼠验证了观察墙、暂停设置、实验室四房间与装配站制动路线。Windows 最终归档用系统键鼠验证了观察墙、暂停、音量保存及恢复后的冲击，并通过同版 Godot 的资源包窗口回归完成实验室和装配站通关、暂存恢复及报告保存。macOS 完成双架构和应用包结构检查。Windows 系统键鼠完整通关、macOS 目标设备运行、实际音频输出与真人试玩仍待验收。见[观察墙与暂停修复版试玩构建记录](PLAYTEST_BUILD.md#p5-观察墙与暂停修复版私有试玩包)。
+三平台归档的 SHA-256 已核验。Linux 最终归档用系统键鼠验证了观察墙、暂停设置、实验室四房间与装配站制动路线。Windows 最终归档用系统键鼠验证了观察墙、暂停、音量保存及恢复后的冲击，并完成装配站货运线、两次奖励暂存恢复和报告保存。同版 Godot 的 Windows 资源包窗口回归另完成实验室与装配站中继路线。macOS 完成双架构和应用包结构检查。Windows 实验室系统键鼠完整通关、macOS 目标设备运行、实际音频输出与真人试玩仍待验收。见[观察墙与暂停修复版试玩构建记录](PLAYTEST_BUILD.md#p5-观察墙与暂停修复版私有试玩包)。
 
 ## 试玩前
 
