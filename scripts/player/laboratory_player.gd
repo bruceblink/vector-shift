@@ -38,6 +38,9 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	var direction := Input.get_axis("move_left", "move_right")
+	# 同一物理步内按下并松开时，轴值已归零。只补这一帧，双向按住仍相互抵消。
+	if direction == 0.0 and not Input.is_action_pressed("move_left") and not Input.is_action_pressed("move_right"):
+		direction = float(Input.is_action_just_pressed("move_right")) - float(Input.is_action_just_pressed("move_left"))
 	if direction != 0.0 and evade_time <= 0.0:
 		velocity.x = move_toward(velocity.x, direction * SPEED, 1600.0 * delta)
 	elif evade_time <= 0.0:

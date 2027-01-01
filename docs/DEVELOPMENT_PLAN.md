@@ -289,6 +289,13 @@ P4 已按上述平台测试范围完成本地验收。P5 已加入龙门守卫�
 - 提交 `ddaebda` 的远端 Quick 通过 40 项。[远端检查记录](https://github.com/bruceblink/vector-shift/actions/runs/53097844679)
 - Windows 最终 EXE 在默认速度下通过系统键鼠完成种子 0 的货运线。首领战重试 3 次，离场耐久 10。报告、精密透镜解锁和路线记录已核对。见[贴地脉冲版试玩构建记录](PLAYTEST_BUILD.md#p5-贴地脉冲版私有试玩包)。
 
+### 实验室键盘短按
+
+- Windows 最终 EXE 的教学房出现按键无响应。使用 Godot 4.7.2 的实际窗口记录 Computer Use 按键事件。D、空格和 Shift 的逻辑键值正确，物理键值均为 Pause。移动键的按下和松开还可能发生在同一物理步内。
+- 游戏同时识别物理键和逻辑键。短按移动键时，玩家在下一物理步响应一次。双向长按仍会停止水平移动。撤销本次提交可恢复原映射和移动处理。
+- Windows 1600×900 OpenGL 实窗验证 D 短按向右移动约 0.44 px，空格触发跳跃，Shift 闪避完成 60 px 的教学移动目标。P 暂停期间按 D，Esc 恢复后角色位置保持不变。证据见 `.export/lab-input-observe/` 与 `.export/lab-input-fixed/`。
+- Windows 无头测试通过玩家输入及重启、暂停恢复和实验室四房间通关。WSL Ubuntu 24.04 用 `bash tools/run_ci.sh quick` 通过工程导入、无头启动和 40 项回归。版本检查和 38 项 Python 工具测试通过。
+
 ## CI 效率治理
 
 - 日常自动检查只针对 main 推送、目标为 main 的非草稿 PR，以及工程、运行时目录、测试、Python/Shell 工具与当前 CI 工作流；文档和无关工作流排除。新增执行依赖须更新路径规则。相同分支的过时自动检查可取消，手动 full 不取消。

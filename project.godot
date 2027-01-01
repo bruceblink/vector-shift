@@ -39,10 +39,11 @@ common/physics_ticks_per_second=60
 2d/default_gravity=980.0
 
 [input]
-move_left={"deadzone": 0.5, "events": [Object(InputEventKey,"physical_keycode":65)]}
-move_right={"deadzone": 0.5, "events": [Object(InputEventKey,"physical_keycode":68)]}
-jump={"deadzone": 0.5, "events": [Object(InputEventKey,"physical_keycode":32)]}
-evade={"deadzone": 0.5, "events": [Object(InputEventKey,"physical_keycode":4194325)]}
+; 部分输入设备只提供有效的逻辑键值。保留物理键位，同时接受对应的逻辑键。
+move_left={"deadzone": 0.5, "events": [Object(InputEventKey,"physical_keycode":65), Object(InputEventKey,"keycode":65)]}
+move_right={"deadzone": 0.5, "events": [Object(InputEventKey,"physical_keycode":68), Object(InputEventKey,"keycode":68)]}
+jump={"deadzone": 0.5, "events": [Object(InputEventKey,"physical_keycode":32), Object(InputEventKey,"keycode":32)]}
+evade={"deadzone": 0.5, "events": [Object(InputEventKey,"physical_keycode":4194325), Object(InputEventKey,"keycode":4194325)]}
 
 [layer_names]
 2d_physics/layer_1="World"
