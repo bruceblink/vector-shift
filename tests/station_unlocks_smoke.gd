@@ -12,6 +12,8 @@ func _run() -> void:
 	await _ui_frames(4)
 	if not _check(not game.menu.station_button.disabled and game.menu._station_progress_label.text.contains("Precision Lens"), "首次装配应允许基础模块并显示下次解锁"):
 		return
+	if not await _check_unlock_dialog(game.menu, 3):
+		return
 	if not await _choose(game.menu, 1, 1):
 		return
 	if not _check(game.menu.station_button.disabled and not game.menu.start_button.disabled and game.menu._instruction_note.text.contains("requires 1 clears") and game.menu.slot_selectors[1].tooltip_text.contains("Station unlock: 1"), "锁定精密透镜不得阻止实验室入口"):
@@ -30,6 +32,8 @@ func _run() -> void:
 	game.menu.set_station_progress(ProgressStore.load_record(_progress_path))
 	await _ui_frames(4)
 	if not _check(game.menu._instruction_note.text.contains("通关 3 次") and _menu_fits(game.menu), "中文锁定提示和入口必须完整显示"):
+		return
+	if not await _check_unlock_dialog(game.menu, 3):
 		return
 	TranslationServer.set_locale(initial_locale)
 	game.menu.set_station_progress(ProgressStore.load_record(_progress_path))
@@ -61,6 +65,8 @@ func _run() -> void:
 		return
 	if not _check(not restarted.menu.station_button.disabled and restarted.menu._station_progress_label.text.contains("Kinetic Reclaimer"), "重新启动应按已保存通关解锁精密透镜"):
 		return
+	if not await _check_unlock_dialog(restarted.menu, 4):
+		return
 	var previous_locale := TranslationServer.get_locale()
 	TranslationServer.set_locale("zh_CN")
 	restarted.menu.set_station_progress(ProgressStore.load_record(_progress_path))
@@ -75,6 +81,8 @@ func _run() -> void:
 	_click(restarted.menu.station_button.get_global_rect().get_center())
 	await _ui_frames(4)
 	if not _check(restarted.active_room == null and restarted.menu != null and restarted.menu.station_button.disabled and not restarted.menu.start_button.disabled and FileAccess.get_file_as_string(_progress_path) == "{broken", "入口复核失败应拒绝进入、恢复菜单并保护损坏文件"):
+		return
+	if not await _check_unlock_dialog(restarted.menu, 3):
 		return
 	restarted.menu.reset_button.pressed.emit()
 	if not _check(not restarted.menu.station_button.disabled, "损坏记录仍可使用基础模块"):
@@ -109,7 +117,31 @@ func _check_matrix() -> bool:
 # 同时验证菜单内两个入口、进度、解锁说明和四个下拉控件均未越界。
 func _menu_fits(menu: Control) -> bool:
 	var bounds := Rect2(Vector2.ZERO, root.get_visible_rect().size)
-	for control in [menu.start_button, menu.station_button, menu._station_progress_label, menu._instruction_note, menu.reset_button] + menu.slot_selectors + menu.slot_descriptions:
+	for control in [menu.start_button, menu.station_button, menu._station_progress_label, menu.unlocks_button, menu._instruction_note, menu.reset_button] + menu.slot_selectors + menu.slot_descriptions:
 		if not bounds.encloses(control.get_global_rect()):
 			return false
 	return true
+
+# 通过实际菜单按钮打开只读成长面板，检查翻译、属性、权限和文件保持不变。
+func _check_unlock_dialog(menu: Control, available: int) -> bool:
+	var existed := FileAccess.file_exists(_progress_path)
+	var before := FileAccess.get_file_as_string(_progress_path) if existed else ""
+	_click(menu.unlocks_button.get_global_rect().get_center())
+	await _ui_frames(4)
+	var dialog: AcceptDialog = menu._unlocks_dialog
+	var bounds := Rect2(Vector2.ZERO, root.get_visible_rect().size)
+	if not _check(dialog.visible and bounds.encloses(Rect2(Vector2(dialog.position), Vector2(dialog.size))) and _menu_fits(menu), "成长面板和装配入口必须在视口内"):
+		return false
+	var body := dialog.dialog_text
+	if not _check(body.count(tr("Available in station")) == available and not body.contains(tr("Just unlocked: %s").get_slice("%", 0)), "面板准确显示已解锁模块，首次启动和重启不显示本轮解锁"):
+		return false
+	for module in Catalog.MODULES:
+		if not _check(body.contains(tr(module.display_name)) and body.contains(Catalog.describe(module)), "面板显示目录中的全部模块与实际属性"):
+			return false
+	var point := dialog.get_ok_button().get_global_rect().get_center()
+	if dialog.is_embedded():
+		_click(Vector2(dialog.position) + point)
+	else:
+		dialog.get_ok_button().pressed.emit()
+	await _ui_frames(4)
+	return _check(not dialog.visible and FileAccess.file_exists(_progress_path) == existed and (not existed or FileAccess.get_file_as_string(_progress_path) == before), "关闭成长面板且不修改通关记录")

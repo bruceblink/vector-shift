@@ -81,6 +81,8 @@ func _check_completed_report(game: Node, seed_value: int, first: Driver.Upgrade,
 		return false
 	if not _check(report.kind == "station" and report.schema == 1 and report.seed == seed_value and report.dispatch_route == ("relay" if relay else "freight") and report.freight_encounter == (null if relay else "mixed_brake") and report.contract == contract and report.progress_saved == (scenario != Trial.NORMAL), "报告记录真实路线、遭遇、契约及保存结果"):
 		return false
+	if not report.progress_saved and not _check(menu._recent_unlocks.is_empty(), "保存失败不得显示新模块解锁"):
+		return false
 	var expected_driver := Catalog.build(selection).snapshot(first, choice)
 	if not _check(report.selection == selection and report.module_ids == ["drive_amplifier", "mass_coupler", "expanded_cell"] and report.driver == base and report.final_driver == expected_driver and report.upgrades == [String(Driver.Upgrade.keys()[first]).to_lower(), String(Driver.Upgrade.keys()[choice]).to_lower()], "报告记录原装配及两项强化顺序"):
 		return false

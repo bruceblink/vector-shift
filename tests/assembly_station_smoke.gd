@@ -266,6 +266,10 @@ func _finish_dispatch(game: Node, base: Dictionary, first: Driver.Upgrade, follo
 	var unlocks = preload("res://scripts/equipment/station_unlocks.gd")
 	if not _check(game.menu._station_progress.record.completed_runs == after.record.completed_runs and unlocks.allows(precision, game.menu._station_progress) and unlocks.allows(reaction, game.menu._station_progress) == (after.record.completed_runs >= 2) and unlocks.allows(reserve, game.menu._station_progress) == (after.record.completed_runs >= 3), "实际通关只能按已保存里程碑解锁"):
 		return false
+	var newly_unlocked := ["Precision Lens", "Kinetic Reclaimer", "Reserve Cell"]
+	var clears: int = after.record.completed_runs
+	if not _check(game.menu._recent_unlocks == PackedStringArray([newly_unlocked[clears - 1]]) if clears <= 3 else game.menu._recent_unlocks.is_empty(), "真实结算只在跨过里程碑时标记新模块"):
+		return false
 	if not _check(not is_instance_valid(final_room) and game.active_room == null and game.menu != null and game.menu._run_note.text.contains("STATION ONLINE") and get_nodes_in_group("guard_projectiles").is_empty(), "第三工段完成后应清理房间并返回装配菜单"):
 		return false
 	return _check(game._upgrade == Driver.Upgrade.NONE and game._followup_upgrade == Driver.Upgrade.NONE and game.menu.preview_stats == base and game.menu.get_playtest_report().is_empty() and not game.menu.report_button.visible, "通关应恢复原装配、清除双强化并隐藏实验室报告")

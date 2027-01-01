@@ -507,8 +507,7 @@ func _finish_route() -> void:
 	_run_driver = null
 	_show_menu()
 	if _station_run:
-		menu.set_station_complete()
-		menu.set_station_progress(progress)
+		menu.set_station_complete(progress)
 		menu.set_station_report(report)
 	else:
 		menu.set_completion_message(completed_rooms, elapsed_trial_seconds(), retry_count)

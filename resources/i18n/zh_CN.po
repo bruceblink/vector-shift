@@ -567,6 +567,21 @@ msgstr "装配站模块已全部解锁。"
 msgid "Next unlock: %s (%d clears)"
 msgstr "下次解锁：%s（通关 %d 次）"
 
+msgid "Module progression"
+msgstr "模块成长"
+
+msgid "New module unlocked"
+msgstr "新模块已解锁"
+
+msgid "Just unlocked: %s"
+msgstr "本轮解锁：%s"
+
+msgid "Last clear %.1f s  |  Retries %d"
+msgstr "最近通关 %.1f 秒  ·  重试 %d 次"
+
+msgid "Available in station"
+msgstr "装配站已开放"
+
 msgid "Unlock selected modules in the station or test them in the laboratory."
 msgstr "所选模块尚未解锁，可在实验室试用。"
 

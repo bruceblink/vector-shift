@@ -53,6 +53,9 @@ var _save_ok := false
 var _strategy_note: Label
 var _station_progress_label: Label
 var _station_progress: Dictionary = {}
+var unlocks_button: Button
+var _unlocks_dialog: AcceptDialog
+var _recent_unlocks: PackedStringArray = []
 var _instruction_note: Label
 var seed_input: LineEdit
 var _seed_label: Label
@@ -115,7 +118,16 @@ func _build_interface() -> void:
 	_add_label(slots, "01  /  EQUIPMENT", 17, ACCENT)
 	for slot in range(Catalog.SLOT_NAMES.size()):
 		_add_slot(slots, slot)
-	_add_label(details, "02  /  DRIVER TELEMETRY", 17, ACCENT)
+	var telemetry_heading := HBoxContainer.new()
+	details.add_child(telemetry_heading)
+	var telemetry_title := _add_label(telemetry_heading, "02  /  DRIVER TELEMETRY", 17, ACCENT)
+	telemetry_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	unlocks_button = Button.new()
+	unlocks_button.text = "Module progression"
+	unlocks_button.flat = true
+	unlocks_button.add_theme_font_size_override("font_size", 14)
+	unlocks_button.pressed.connect(_show_unlocks)
+	telemetry_heading.add_child(unlocks_button)
 	_add_stats(details)
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 12)
@@ -269,6 +281,12 @@ func _add_stats(parent: VBoxContainer) -> void:
 	# 独立记录不挤占底部开始按钮或实验室报告入口。
 	_station_progress_label = _add_label(parent, "", 15, MUTED)
 	_station_progress_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_unlocks_dialog = AcceptDialog.new()
+	_unlocks_dialog.title = "Module progression"
+	_unlocks_dialog.theme = MenuArt.report_theme()
+	_unlocks_dialog.exclusive = true
+	_unlocks_dialog.ok_button_text = "CLOSE"
+	add_child(_unlocks_dialog)
 
 func set_station_progress(result: Dictionary) -> void:
 	_station_progress = result.duplicate(true)
@@ -307,6 +325,10 @@ func _refresh_station_progress() -> void:
 	if _station_progress.is_empty():
 		return
 	if not _station_progress.get("ok", false):
+		_recent_unlocks.clear()
+	unlocks_button.text = "Module progression" if _recent_unlocks.is_empty() else "New module unlocked"
+	unlocks_button.add_theme_color_override("font_color", MUTED if _recent_unlocks.is_empty() else ACCENT)
+	if not _station_progress.get("ok", false):
 		_station_progress_label.text = tr("Station record unavailable or not saved.")
 		return
 	var record: Dictionary = _station_progress.record
@@ -316,6 +338,27 @@ func _refresh_station_progress() -> void:
 		_station_progress_label.text = tr("Station record: %d clears | Best %.1f s") % [record.completed_runs, float(record.best_simulation_ms) / 1000.0]
 	var next := Unlocks.next_unlock(_station_progress)
 	_station_progress_label.text += "\n" + (tr("All station modules unlocked.") if next.is_empty() else tr("Next unlock: %s (%d clears)") % [tr(next.name), next.required])
+
+# 进度面板从同一份通关记录和装备目录读取状态，不创建独立存档。
+func _show_unlocks() -> void:
+	var lines: PackedStringArray = []
+	if not _recent_unlocks.is_empty():
+		for unlocked in _recent_unlocks:
+			lines.append(tr("Just unlocked: %s") % tr(unlocked))
+	lines.append(_station_progress_label.text)
+	if _station_progress.get("ok", false) and Unlocks.completed_runs(_station_progress) > 0:
+		var record: Dictionary = _station_progress.record
+		lines.append(tr("Last clear %.1f s  |  Retries %d") % [float(record.last_simulation_ms) / 1000.0, record.last_retries])
+	var clears := Unlocks.completed_runs(_station_progress)
+	lines.append("")
+	for module in Catalog.MODULES:
+		var threshold := Unlocks.required_clears(module.module_id)
+		var available := threshold >= 0 and threshold <= clears
+		var state := tr("Available in station") if available else (tr("Laboratory only") if threshold < 0 else tr("Station unlock: %d clears") % threshold)
+		lines.append("%s  /  %s" % [tr(module.display_name), state])
+		lines.append(Catalog.describe(module))
+	_unlocks_dialog.dialog_text = "\n".join(lines)
+	_unlocks_dialog.popup_centered(Vector2i(820, 450))
 
 # 主场景重新读取并验证输入，不信任按钮禁用状态。
 func selected_station_seed() -> int:
@@ -437,9 +480,16 @@ func set_abandoned_message() -> void:
 	_run_note.text = "TRIAL ABANDONED  /  Start a new trial."
 
 # 装配站独立结算，不生成实验室四房间报告。
-func set_station_complete() -> void:
+func set_station_complete(progress: Dictionary) -> void:
 	_run_note.text = "STATION ONLINE  /  Gantry Warden disabled."
 	_run_note.add_theme_color_override("font_color", ACCENT)
+	# 每次成功结算只增加一次通关数，因此等于新次数的条件是本轮刚解锁的模块。
+	if progress.get("ok", false):
+		var clears := Unlocks.completed_runs(progress)
+		for module in Catalog.MODULES:
+			if Unlocks.required_clears(module.module_id) == clears:
+				_recent_unlocks.append(module.display_name)
+	set_station_progress(progress)
 
 
 # 仅展示本次已完成试验的独立数值快照，重新装配不改变报告。
