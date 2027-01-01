@@ -53,6 +53,15 @@ macOS 宿主只接受 `--platform macos`。Windows、Linux 和三平台交叉导
 
 P4 本地验收使用 Windows 和 macOS 的本机运行记录，详见 [开发计划](DEVELOPMENT_PLAN.md#p4-原型验收)。导出和架构校验、无头启动、窗口交互及人工试玩各自记录实际覆盖范围。
 
+## P5 路线预览版私有试玩包
+
+- 官方 Godot `4.7.2.stable.official.ed1daf0bf` 在 WSL Ubuntu 24.04 从 `d10b7a097becc3d066cfffe9c3abaae86867a747` 导出三平台归档。文件树为 `0dccb607e9ff21ae5c087667ca7c51f79b6e815f`。每个资源包通过 172 项内容检查，三份归档通过 `sha256sum -c SHA256SUMS.txt`。Python 工具测试通过 38 项。本机归档、清单和证据均在 `.export/playtest/d10b7a097becc3d066cfffe9c3abaae86867a747/`。[源提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53077637268)
+- Linux 从最终归档解包并通过无头启动。Xvfb 和 Mesa 软件渲染环境以系统键鼠按默认速度完成标准装配的四个实验室房间。游戏保存的 `linux-blackbox/trial-report.json` 通过结构和构建身份校验。重试 0 次，物理模拟时间 12.85 秒，最低离场耐久 100。
+- 同一 Linux 归档在独立本地数据目录测试装配站。首项奖励用键盘切换四条路线，屏幕中的四张缩略图均与对应工段的墙面匹配。选择制动校准舱和控制距离强化后，利用货块制动后再次施加冲量，触发开关并清场。通过游戏按钮暂存第二奖励。证据见 `linux-station-preview-verified/`。
+- 从上述暂存开启新进程，以默认速度恢复种子 0 的制动路线，选冲击强度强化。用鼠标击回龙门机房首领的弹体并结算。游戏保存的 `linux-calibration-boss/station-report.json` 通过结构和构建身份校验。报告记录 3 个工段、重试 0 次、最低离场耐久 100，通关进度已保存。该结果用于验证流程。真人手感、平衡和体验时长按[真人试玩清单](PLAYTEST_ACCEPTANCE.md)记录。
+- Windows 从最终 ZIP 解包，在本机启动 `VectorShift.exe`。在 1920×1080 OpenGL 窗口观察到进程标题 `Vector Shift`，Godot 录帧显示主菜单，进程以状态码 0 退出。证据见 `windows-startup/`。此次使用虚拟音频驱动，验收范围为启动和菜单绘制。
+- macOS 通过 Intel 与 Apple Silicon 的 Mach-O 架构、应用信息、可执行权限、资源和归档校验。macOS 目标设备运行、当前 Windows 包的键鼠流程和实际音频输出仍待验收。
+
 ## P5 装配站美术版私有试玩包
 
 - 使用官方 Godot `4.7.2.stable.official.ed1daf0bf` 和 WSL Ubuntu 24.04 构建三平台归档。源提交为 `e9fc5ac112c9ef53f2307122f93259291f28a254`，文件树为 `9da6520533429c29a84c1302874079ccc882525a`。每个资源包包含 166 项。三份归档均通过 `sha256sum -c SHA256SUMS.txt`。[源提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/52103603582)
