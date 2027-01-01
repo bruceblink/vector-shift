@@ -157,7 +157,8 @@ func _fresh_bay(room: Node) -> bool:
 	var receiver: Node = room.get_node("MomentumSwitch")
 	var objective: Node = room.get_node("CombatRoom")
 	var puck: RigidBody2D = room.get_node("ElasticPuck")
-	return objective.room_name == Station.REBOUND_BAY and objective.require_momentum_switch and not objective.room_is_cleared and objective.active_enemy_count == 1 and receiver.require_rebound and not receiver.is_activated and not room.get_node("ReboundRail").has_rebounded(puck) and puck.linear_velocity.length() < 1.0
+	var gantry := room.get_child(0) as AssemblyStation
+	return objective.room_name == Station.REBOUND_BAY and objective.require_momentum_switch and not objective.room_is_cleared and objective.active_enemy_count == 1 and receiver.require_rebound and not receiver.is_activated and not room.get_node("ReboundRail").has_rebounded(puck) and puck.linear_velocity.length() < 1.0 and gantry._route_stage_state == Vector4i.ZERO
 
 # 用正常点击产生冲量，必须先发生真正静态碰撞和反向速度，再激活开关并清场。
 func _clear_bay(room: Node) -> bool:
@@ -189,7 +190,9 @@ func _clear_bay(room: Node) -> bool:
 		return false
 	if not _check(activations.size() == 1 and activations[0].id == puck_id and activations[0].rebound_count >= 1 and float(activations[0].momentum) >= receiver.required_momentum, "开关只能在真实反弹之后激活一次"):
 		return false
-	return _check(not is_instance_valid(guard) and not impacts.is_empty() and objective.room_is_cleared and not room.get_node("Player").is_disabled, "必须由反弹刚体碰撞击败守卫并完成开关目标")
+	await _ui_frames()
+	var gantry := room.get_child(0) as AssemblyStation
+	return _check(not is_instance_valid(guard) and not impacts.is_empty() and objective.room_is_cleared and not room.get_node("Player").is_disabled and gantry._route_stage_state == Vector4i(1, 1, 1, 0), "反弹刚体碰撞击败守卫并完成开关目标后，面板显示全部完成")
 
 # 从刚体右侧正常施加左向冲量；直接击杀敌人也不能替代反弹。
 func _check_direct_bypass() -> bool:
@@ -217,7 +220,8 @@ func _check_direct_bypass() -> bool:
 		if objective.active_enemy_count == 0:
 			break
 		await physics_frame
-	if not _check(entries.has(puck.get_instance_id()) and objective.active_enemy_count == 0 and not receiver.is_activated and not rail.has_rebounded(puck) and not objective.room_is_cleared, "未经反弹的真实接触及清敌不得触发回流开关或推进"):
+	var gantry := room.get_child(0) as AssemblyStation
+	if not _check(entries.has(puck.get_instance_id()) and objective.active_enemy_count == 0 and not receiver.is_activated and not rail.has_rebounded(puck) and not objective.room_is_cleared and gantry._route_stage_state == Vector4i.ZERO, "未经反弹的接触及清敌均不得推进回流舱进度"):
 		return false
 	room.queue_free()
 	await _ui_frames(3)

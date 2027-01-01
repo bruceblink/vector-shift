@@ -795,6 +795,15 @@ msgstr "贴地脉冲预警"
 msgid "CONTACT"
 msgstr "接触"
 
+msgid "REBOUND"
+msgstr "反弹"
+
+msgid "BRAKE"
+msgstr "减速"
+
+msgid "BOOST"
+msgstr "再冲击"
+
 msgid "SWITCH"
 msgstr "开关"
 

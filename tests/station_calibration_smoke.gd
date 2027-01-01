@@ -113,7 +113,8 @@ func _choose_calibration(source: Control) -> bool:
 func _fresh(room: Node) -> bool:
 	var receiver: Node = room.get_node("MomentumSwitch")
 	var objective: Node = room.get_node("CombatRoom")
-	return _check(objective.room_name == Station.CALIBRATION_BAY and objective.require_momentum_switch and not objective.room_is_cleared and objective.active_enemy_count == 1 and receiver.require_brake_recovery and not receiver.brake_observed and not receiver.recovery_observed and not receiver.is_activated, "新校准舱没有旧资格")
+	var gantry := room.get_child(0) as AssemblyStation
+	return _check(objective.room_name == Station.CALIBRATION_BAY and objective.require_momentum_switch and not objective.room_is_cleared and objective.active_enemy_count == 1 and receiver.require_brake_recovery and not receiver.brake_observed and not receiver.recovery_observed and not receiver.is_activated and gantry._route_stage_state == Vector4i.ZERO, "新校准舱没有旧资格，面板显示初始状态")
 
 func _observe_brake(room: Node) -> bool:
 	var cargo: RigidBody2D = room.get_node("MassA")
@@ -127,7 +128,9 @@ func _observe_brake(room: Node) -> bool:
 		if receiver.brake_observed:
 			break
 		await physics_frame
-	return _check(events.size() == 1 and is_equal_approx(events[0].after.length(), events[0].before.length() * 0.45) and not receiver.recovery_observed and not receiver.is_activated, "真实制动减速 55%，尚未获得再加速资格")
+	await _ui_frames()
+	var gantry := room.get_child(0) as AssemblyStation
+	return _check(events.size() == 1 and is_equal_approx(events[0].after.length(), events[0].before.length() * 0.45) and not receiver.recovery_observed and not receiver.is_activated and gantry._route_stage_state == Vector4i(1, 0, 0, 0), "真实制动减速 55%，面板只标记减速")
 
 func _clear_bay(room: Node) -> bool:
 	if not _fresh(room) or not await _observe_brake(room):
@@ -151,7 +154,9 @@ func _clear_bay(room: Node) -> bool:
 		await physics_frame
 	if not _check(activations.size() == 1 and activations[0].id == cargo_id and activations[0].boosted and activations[0].momentum >= 350.0, "指定货物再冲击并满足动量阈值"):
 		return false
-	return _check(not hits.is_empty() and objective.room_is_cleared and not room.get_node("Player").is_disabled, "联锁通过且真实碰撞清场")
+	await _ui_frames()
+	var gantry := room.get_child(0) as AssemblyStation
+	return _check(not hits.is_empty() and objective.room_is_cleared and not room.get_node("Player").is_disabled and gantry._route_stage_state == Vector4i.ONE, "联锁通过且真实碰撞清场，面板显示全部完成")
 
 # 制动前预先叠加冲量，即使真实经过开关并击杀守卫，也不可替代制动后的冲击。
 func _check_precharge_bypass() -> bool:
@@ -168,7 +173,8 @@ func _check_precharge_bypass() -> bool:
 	for i in range(4):
 		_click(cargo.position)
 	await _frames(120)
-	if not _check(entries.size() > 0 and entries[0] >= 350.0 and receiver.brake_observed and not receiver.recovery_observed and not receiver.is_activated and objective.active_enemy_count == 0 and not objective.room_is_cleared, "足够速度与清敌均不能绕过制动后再冲击"):
+	var gantry := room.get_child(0) as AssemblyStation
+	if not _check(entries.size() > 0 and entries[0] >= 350.0 and receiver.brake_observed and not receiver.recovery_observed and not receiver.is_activated and objective.active_enemy_count == 0 and not objective.room_is_cleared and gantry._route_stage_state == Vector4i(1, 0, 0, 0), "跳过再冲击时，足够速度与清敌均不能推进进度"):
 		print("CALIBRATION BYPASS DEBUG entries=", entries, " brake=", receiver.brake_observed, " enemies=", objective.active_enemy_count)
 		return false
 	room.queue_free()

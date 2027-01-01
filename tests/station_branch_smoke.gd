@@ -114,7 +114,7 @@ func _fresh_relay(room: Node) -> bool:
 	var objective: Node = room.get_node("CombatRoom")
 	var switch: Node = room.get_node("MomentumSwitch")
 	var gantry := room.get_child(0) as AssemblyStation
-	return objective.room_name == Station.RELAY_BAY and objective.require_relay and objective.require_momentum_switch and not objective.relayed and not objective.switch_activated and not objective.room_is_cleared and room.has_node("MassB") and not switch.is_activated and switch.activation_count == 0 and gantry._relay_stage_state == Vector3i.ZERO
+	return objective.room_name == Station.RELAY_BAY and objective.require_relay and objective.require_momentum_switch and not objective.relayed and not objective.switch_activated and not objective.room_is_cleared and room.has_node("MassB") and not switch.is_activated and switch.activation_count == 0 and gantry._route_stage_state == Vector4i.ZERO
 
 # 以真实动量传递激活开关并用第二个刚体击败守卫，再进入现有奖励流程。
 func _clear_relay(room: Node) -> bool:
@@ -129,7 +129,7 @@ func _clear_relay(room: Node) -> bool:
 	if not await _relay(room):
 		return false
 	var gantry := room.get_child(0) as AssemblyStation
-	return _check(receiver.activation_count == 1 and activations.size() == 1 and activations[0].id == b.get_instance_id() and float(activations[0].momentum) >= receiver.required_momentum and not room.get_node("Player").is_disabled and objective.active_enemy_count == 0 and gantry._relay_stage_state == Vector3i.ONE, "检修区必须由真实中继刚体激活开关并造成伤害，进度显示同步完成")
+	return _check(receiver.activation_count == 1 and activations.size() == 1 and activations[0].id == b.get_instance_id() and float(activations[0].momentum) >= receiver.required_momentum and not room.get_node("Player").is_disabled and objective.active_enemy_count == 0 and gantry._route_stage_state == Vector4i(1, 1, 1, 0), "检修区必须由真实中继刚体激活开关并造成伤害，进度显示同步完成")
 
 func _open_second_reward(game: Node, first: Driver.Upgrade) -> bool:
 	var bay: Node = game.active_room

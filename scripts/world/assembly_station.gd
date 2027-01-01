@@ -36,10 +36,15 @@ const STEEL := Color("3e5059")
 const RUST := Color("996748")
 const LAMP := Color("e8b775")
 const CARGO_LABEL_FIRST_ROW_Y := 68.0
+const ROUTE_STEPS := {
+	DispatchRoute.RELAY: ["CONTACT", "SWITCH", "CLEAR"],
+	DispatchRoute.REBOUND: ["REBOUND", "SWITCH", "CLEAR"],
+	DispatchRoute.CALIBRATION: ["BRAKE", "BOOST", "SWITCH", "CLEAR"],
+}
 
 var receiving_bay := false
-var relay_bay := false
-var _relay_stage_state := Vector3i(-1, -1, -1)
+var dispatch_route := DispatchRoute.FREIGHT
+var _route_stage_state := Vector4i.ZERO
 
 static func is_valid_dispatch_route(branch: int) -> bool:
 	return branch in [DispatchRoute.FREIGHT, DispatchRoute.RELAY, DispatchRoute.REBOUND, DispatchRoute.CALIBRATION]
@@ -158,7 +163,8 @@ static func configure(room: Node2D, index: int, branch: int, encounter: int, lay
 		room.add_child(WARDEN.instantiate())
 	var gantry := AssemblyStation.new()
 	gantry.receiving_bay = index == 0
-	gantry.relay_bay = use_relay
+	if index == 1:
+		gantry.dispatch_route = branch as DispatchRoute
 	room.add_child(gantry)
 	room.move_child(gantry, 0)
 
@@ -249,24 +255,31 @@ func _ready() -> void:
 	var receiver := get_parent().get_node_or_null("MomentumSwitch")
 	if receiver != null:
 		receiver.activated.connect(func(_body, _momentum): queue_redraw())
-	_update_relay_stage_state()
+	_update_route_stages()
 
 func _process(_delta: float) -> void:
-	_update_relay_stage_state()
+	_update_route_stages()
 
-# 阶段状态只在物理目标变化时触发绘制，避免每帧重绘背景。
-func _update_relay_stage_state() -> void:
-	if not relay_bay:
+# 只读取机关已经确认的物理状态。校准货物再次减速时，冲击资格可以撤回。
+func _update_route_stages() -> void:
+	if dispatch_route == DispatchRoute.FREIGHT:
 		return
-	var objective := get_parent().get_node_or_null("CombatRoom")
-	var receiver := get_parent().get_node_or_null("MomentumSwitch")
-	var stage_state := Vector3i(
-		int(objective != null and objective.relayed),
-		int(receiver != null and receiver.is_activated),
-		int(objective != null and objective.room_is_cleared)
-	)
-	if stage_state != _relay_stage_state:
-		_relay_stage_state = stage_state
+	var room := get_parent()
+	var objective := room.get_node("CombatRoom")
+	var receiver := room.get_node("MomentumSwitch")
+	var switch_done := int(receiver.is_activated)
+	var room_done := int(objective.room_is_cleared)
+	var stage_state := Vector4i.ZERO
+	match dispatch_route:
+		DispatchRoute.RELAY:
+			stage_state = Vector4i(int(objective.relayed), switch_done, room_done, 0)
+		DispatchRoute.REBOUND:
+			var rail := room.get_node("ReboundRail")
+			stage_state = Vector4i(int(rail.has_rebounded(room.get_node_or_null("ElasticPuck"))), switch_done, room_done, 0)
+		DispatchRoute.CALIBRATION:
+			stage_state = Vector4i(int(receiver.brake_observed), int(receiver.recovery_observed), switch_done, room_done)
+	if stage_state != _route_stage_state:
+		_route_stage_state = stage_state
 		queue_redraw()
 
 func _draw() -> void:
@@ -292,29 +305,32 @@ func _draw() -> void:
 	if receiving_bay and online:
 		# 和收料区墙面上的馈电设备对齐，灯只在实际通电后点亮。
 		draw_rect(Rect2(637, 448, 28, 4), Color(light, 0.72))
-	# 分支使用独立检修联锁标识；灯只随真实开关事件变化。
-	var legend := "FREIGHT LINE ONLINE" if online else "POWER FEED OFFLINE"
-	if relay_bay:
-		legend = "RELAY INTERLOCK ONLINE" if online else "RELAY INTERLOCK OFFLINE"
-		# 实心底板将阶段标签与后方格栅分开。
-		var panel := Rect2(360, 392, 320, 116)
-		draw_rect(panel, Color("16212a"))
-		draw_rect(panel, STEEL, false, 2)
-		var stage_positions := [Vector2(415, 451), Vector2(520, 451), Vector2(625, 451)]
-		var stage_labels := [tr("CONTACT"), tr("SWITCH"), tr("CLEAR")]
-		for index in range(stage_positions.size()):
-			var position: Vector2 = stage_positions[index]
-			var complete := _relay_stage_state[index] == 1
-			var stage_color := Color("65dace") if complete else Color("a9b7bb")
-			if index > 0:
-				var previous_complete := _relay_stage_state[index - 1] == 1
-				var connector_color := Color("65dace") if previous_complete else STEEL
-				draw_line(stage_positions[index - 1] + Vector2(13, 0), position - Vector2(13, 0), connector_color, 3)
-			draw_circle(position, 13, Color("26343a"))
-			draw_arc(position, 13, 0, TAU, 20, stage_color, 2, true)
-			if complete:
-				draw_line(position + Vector2(-5, 0), position + Vector2(-1, 5), stage_color, 2)
-				draw_line(position + Vector2(-1, 5), position + Vector2(6, -5), stage_color, 2)
-			draw_string(ThemeDB.fallback_font, Vector2(position.x - 45, position.y + 36), stage_labels[index], HORIZONTAL_ALIGNMENT_CENTER, 90, 13, stage_color)
-		draw_string(ThemeDB.fallback_font, Vector2(374, 410), tr("RELAY SERVICE BAY"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, light)
-	draw_string(ThemeDB.fallback_font, Vector2(82, 371), tr(legend), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, light)
+	if dispatch_route == DispatchRoute.FREIGHT:
+		var legend := "FREIGHT LINE ONLINE" if online else "POWER FEED OFFLINE"
+		draw_string(ThemeDB.fallback_font, Vector2(82, 371), tr(legend), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, light)
+	else:
+		_draw_route_progress(ROUTE_STEPS[dispatch_route])
+		if dispatch_route == DispatchRoute.RELAY:
+			var legend := "RELAY INTERLOCK ONLINE" if online else "RELAY INTERLOCK OFFLINE"
+			draw_string(ThemeDB.fallback_font, Vector2(82, 371), tr(legend), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, light)
+
+# 阶段图放在参数面板下、桁架上方，为机关和动量文字留出空间。
+func _draw_route_progress(labels: Array) -> void:
+	var panel := Rect2(876, 220, 366, 62)
+	draw_rect(panel, Color("16212a"))
+	draw_rect(panel, STEEL, false, 1.0)
+	draw_texture_rect_region(TRACK_TEXTURE, Rect2(876, 277, 366, 5), Rect2(0, 0, 366, 5))
+	var step_width := panel.size.x / float(labels.size())
+	for index in range(labels.size()):
+		var center := panel.position + Vector2((float(index) + 0.5) * step_width, 20.0)
+		var complete := _route_stage_state[index] == 1
+		var stage_color := Color("65dace") if complete else Color("a9b7bb")
+		if index > 0:
+			var connector_color := Color("65dace") if _route_stage_state[index - 1] == 1 else STEEL
+			draw_line(center - Vector2(step_width - 10, 0), center - Vector2(10, 0), connector_color, 2)
+		draw_circle(center, 10, Color("26343a"))
+		draw_arc(center, 10, 0, TAU, 20, stage_color, 2, true)
+		if complete:
+			draw_polyline(PackedVector2Array([center + Vector2(-5, 0), center + Vector2(-1, 4), center + Vector2(6, -4)]), stage_color, 2, true)
+		var label_origin := center + Vector2(-step_width * 0.5, 30.0)
+		draw_string(ThemeDB.fallback_font, label_origin, tr(labels[index]), HORIZONTAL_ALIGNMENT_CENTER, step_width, 13, stage_color)
