@@ -53,6 +53,15 @@ macOS 宿主只接受 `--platform macos`。Windows、Linux 和三平台交叉导
 
 P4 本地验收使用 Windows 和 macOS 的本机运行记录，详见 [开发计划](DEVELOPMENT_PLAN.md#p4-原型验收)。导出和架构校验、无头启动、窗口交互及人工试玩各自记录实际覆盖范围。
 
+## P5 贴地脉冲版私有试玩包
+
+- WSL Ubuntu 24.04 使用官方 Godot `4.7.2.stable.official.ed1daf0bf` 从 `9318a91bcd58a3747e2d6e8d5768b321d76bd2e5` 导出三平台归档。文件树为 `779bf3914e9f8db6f8758f976135ee0c62858ed5`。每个平台的资源包通过 180 项内容检查，归档均通过 SHA-256 校验。源提交的远端 Quick 通过 40 项。归档、清单和证据位于 `.export/playtest/9318a91bcd58a3747e2d6e8d5768b321d76bd2e5/`。[远端 Quick 记录](https://github.com/bruceblink/vector-shift/actions/runs/53095359212)
+- Linux 最终归档通过无头启动。在 Xvfb 和 Mesa 环境中，测试脚本用系统键鼠逐一核对四条路线的预览，进入制动校准舱，经实际减速、再冲击和清场后暂存第二奖励。原下拉菜单的焦点信号错误未复现。重启恢复后以默认速度击败首领并保存报告。报告通过构建身份和结构检查，记录 0 次重试和最低离场耐久 100。版本 2 通关记录保留原有 2 次历史通关，并新增 1 次校准舱通关，最佳模拟用时为 8.233 秒。证据见 `linux-route-tabs-window-xvfb/` 与 `linux-calibration-boss-route-records-final-review/`。
+- 同一 Linux 归档在 Xvfb 和 Mesa 环境中以默认速度完成实验室四房间。测试脚本用系统键鼠检查暂停和恢复，将音效音量调整并保存为 79%。游戏保存的报告通过构建身份和结构检查，记录 0 次重试和最低离场耐久 100。证据见 `linux-laboratory-pause/`。
+- Windows 从最终 ZIP 解包运行 `VectorShift.exe`，在 1600×900 OpenGL 实窗使用系统键鼠和默认速度。用键盘切换至中继检修区，用鼠标切换至制动校准舱，核对路线墙面和目标。首项奖励暂存后关闭游戏，重启后确认种子 0 和三张候选卡的顺序。选择冲击强度进入货运线，以实际碰撞清除守卫。选择第二项强化后进入龙门机房，核对首领、满血阶段和待机的地面发射器。WASAPI 无法打开本机输出设备，游戏回退至虚拟音频驱动。证据见 `windows-native/`。
+- Windows 使用同版本 Godot 加载 ZIP 内的 `VectorShift.pck`。三项专项均以默认速度在 OpenGL 实窗执行，使用虚拟音频驱动和游戏输入事件。实验室四房间与中继检修区超载路线完成结算，游戏保存的报告均通过构建身份和结构检查。首领专项完成一种双强化构筑，验证贴地脉冲的受击、跳跃躲避和付费折轨回击。两次首领专项均完成玩法断言并以退出码 0 结束，两次控制台均记录六个 WAV 音频流或播放实例未释放。证据见 `windows-packed-normal-speed/` 和 `windows-packed-normal-speed-retry-20270101-134749/`。
+- macOS 归档通过 Intel 与 Apple Silicon 双架构、应用包信息、可执行权限及内容检查。macOS 目标设备运行、实际音频输出和真人试玩仍待验收。
+
 ## P5 路线记录版私有试玩包
 
 - 官方 Godot `4.7.2.stable.official.ed1daf0bf` 在 WSL Ubuntu 24.04 从 `4cdcc1d7e786e398799055e8f38dbc53a804f004` 导出三平台归档。文件树为 `52822f77e648b7b847231e600d6a447929d47344`。各资源包通过 176 项内容检查，三份归档均通过 SHA-256 校验。Python 工具测试通过 38 项。归档、清单与证据位于 `.export/playtest/4cdcc1d7e786e398799055e8f38dbc53a804f004/`。[源提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53091143375)
