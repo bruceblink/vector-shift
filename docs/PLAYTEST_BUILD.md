@@ -60,7 +60,15 @@ P4 本地验收使用 Windows 和 macOS 的本机运行记录，详见 [开发�
 - 同一 Linux 归档在独立本地数据目录测试装配站。首项奖励用键盘切换四条路线，屏幕中的四张缩略图均与对应工段的墙面匹配。选择制动校准舱和控制距离强化后，利用货块制动后再次施加冲量，触发开关并清场。通过游戏按钮暂存第二奖励。证据见 `linux-station-preview-verified/`。
 - 从上述暂存开启新进程，以默认速度恢复种子 0 的制动路线，选冲击强度强化。用鼠标击回龙门机房首领的弹体并结算。游戏保存的 `linux-calibration-boss/station-report.json` 通过结构和构建身份校验。报告记录 3 个工段、重试 0 次、最低离场耐久 100，通关进度已保存。该结果用于验证流程。真人手感、平衡和体验时长按[真人试玩清单](PLAYTEST_ACCEPTANCE.md)记录。
 - Windows 从最终 ZIP 解包，在本机启动 `VectorShift.exe`。在 1920×1080 OpenGL 窗口观察到进程标题 `Vector Shift`，Godot 录帧显示主菜单，进程以状态码 0 退出。证据见 `windows-startup/`。此次使用虚拟音频驱动，验收范围为启动和菜单绘制。
-- macOS 通过 Intel 与 Apple Silicon 的 Mach-O 架构、应用信息、可执行权限、资源和归档校验。macOS 目标设备运行、当前 Windows 包的键鼠流程和实际音频输出仍待验收。
+- macOS 通过 Intel 与 Apple Silicon 的 Mach-O 架构、应用信息、可执行权限、资源和归档校验。macOS 目标设备运行仍待验收。
+
+### Windows 资源包窗口回归
+
+- 再次核对 Windows ZIP 的 SHA-256 后解包。官方 Windows Godot `4.7.2.stable.official.ed1daf0bf` 用 `--main-pack` 加载解包出的 `VectorShift.pck`。从构建源提交提取回归脚本，在包外加载。脚本通过 Godot 输入事件操作 1920×1080 OpenGL 窗口，使用默认模拟速度和虚拟音频驱动。
+- 装配站中继路线完成超载目标并击败首领。中英文均显示通关报告，通过界面显式保存并复用种子。报告记录种子 11、3 个工段、1 次重试、最低离场耐久 100 和进度已保存。暂存专项另验证两处奖励暂存、重新创建游戏实例后恢复、首领结算、写入失败和主动丢弃。
+- 实验室完成四房间，覆盖暂停输入、物理时钟、敌人预警和弹体寿命。显式保存的报告记录重试 0 次和最低离场耐久 100。将源码测试中的构建身份预期改为试玩清单的提交及文件树，并保留游戏写出的报告。首轮通过时，Godot 退出报告 2 个对象未释放。独立目录的详细日志复跑通过，未再出现该警告。
+- 两份游戏报告均用 `tools/verify_playtest_report.py --target windows` 通过构建身份和结构检查。日志和报告位于 `windows-packed-regression/` 与 `windows-packed-extended/`。归档的系统键鼠操作仍待验收。
+- 单独启动解包后的 `VectorShift.exe`，日志确认 WASAPI 曾以双声道、48 kHz 初始化。后续试音时系统无活动输出设备，WASAPI 初始化失败并回退到虚拟驱动。实际设备输出和听感仍待验收。
 
 ## P5 装配站美术版私有试玩包
 
