@@ -213,9 +213,6 @@ msgstr "房间 %02d"
 msgid "TRIAL ACTIVE"
 msgstr "进行中"
 
-msgid "BAY %02d"
-msgstr "工位 %02d"
-
 msgid "ROOM RESOURCES RESET ON ADVANCE OR RETRY"
 msgstr "进入下一房间或重试会重置房间资源"
 
