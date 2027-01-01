@@ -378,8 +378,14 @@ msgstr "Esc 取消锁定或暂停    P 暂停"
 msgid "VECTOR SYSTEM\nINVALID DRIVER CONFIGURATION"
 msgstr "矢量系统\n驱动器配置无效"
 
-msgid "%s\nENERGY  %.1f / %.0f     HULL  %.0f / 100\nImpulse %d  |  Range %d px  |  Mass <= %.2f"
-msgstr "%s\n能量 %.1f / %.0f    耐久 %.0f / 100\n冲击 %d  ·  距离 %d px  ·  质量上限 %.2f"
+msgid "ENERGY  %.1f / %.0f"
+msgstr "能量 %.1f / %.0f"
+
+msgid "HULL  %.0f / %.0f"
+msgstr "耐久 %.0f / %.0f"
+
+msgid "Impulse %d  |  Range %d px  |  Mass <= %.2f"
+msgstr "冲击 %d  ·  距离 %d px  ·  质量上限 %.2f"
 
 msgid "Refund %d%%  |  Reserve %.1f / %.0f"
 msgstr "返还 %d%%  ·  储备 %.1f / %.0f"

@@ -115,6 +115,9 @@ func _check_start(game: Node, expected: Dictionary, enabled: bool, eligible: boo
 	var footer: Label = game.active_room.get_node("Interface/Footer")
 	if enabled and not _check(footer.text.contains(tr("CONTRACT ACTIVE" if eligible else "CONTRACT FAILED")), "契约 HUD 状态应与资格一致"):
 		return false
+	var energy_meter: ProgressBar = game.active_room.get_node("Interface/RoomResources/Energy/Meter")
+	if not _check(is_equal_approx(energy_meter.ratio, fraction), "第二工段的能量条应显示当前进入比例"):
+		return false
 	return _check(game._risk_contract == enabled and game._risk_eligible == eligible and vector.get_driver_stats() == expected and is_equal_approx(vector.control_energy, float(expected.max_energy) * fraction) and is_equal_approx(vector.reserve_remaining, float(expected.reserve_energy)) and player.health == 100.0, "仅初始能量减半，容量、储备、生命和强化不变")
 
 func _retry_contract(game: Node, base: Dictionary) -> bool:

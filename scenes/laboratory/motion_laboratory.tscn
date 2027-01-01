@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/laboratory.gd" id="1_core"]
 [ext_resource type="Script" path="res://scripts/player/laboratory_player.gd" id="2_player"]
@@ -47,6 +47,15 @@ content_margin_left = 18.0
 content_margin_top = 14.0
 content_margin_right = 18.0
 content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_meter_track"]
+bg_color = Color(0.176471, 0.231373, 0.270588, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_energy_fill"]
+bg_color = Color(0.396078, 0.854902, 0.8, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_hull_fill"]
+bg_color = Color(0.839216, 0.678431, 0.466667, 1)
 
 [node name="MotionLaboratory" type="Node2D"]
 script = ExtResource("1_core")
@@ -148,6 +157,55 @@ shape = SubResource("CircleShape_projectile")
 script = ExtResource("9_room")
 
 [node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="RoomResources" type="HBoxContainer" parent="Interface"]
+mouse_filter = 2
+offset_left = 450.0
+offset_top = 22.0
+offset_right = 870.0
+theme_override_constants/separation = 24
+
+[node name="Energy" type="VBoxContainer" parent="Interface/RoomResources"]
+mouse_filter = 2
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Amount" type="Label" parent="Interface/RoomResources/Energy"]
+mouse_filter = 2
+layout_mode = 2
+theme_override_colors/font_color = Color(0.870588, 0.898039, 0.87451, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Meter" type="ProgressBar" parent="Interface/RoomResources/Energy"]
+custom_minimum_size = Vector2(0, 6)
+mouse_filter = 2
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBox_meter_track")
+theme_override_styles/fill = SubResource("StyleBox_energy_fill")
+step = 0.0
+show_percentage = false
+
+[node name="Hull" type="VBoxContainer" parent="Interface/RoomResources"]
+mouse_filter = 2
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Amount" type="Label" parent="Interface/RoomResources/Hull"]
+mouse_filter = 2
+layout_mode = 2
+theme_override_colors/font_color = Color(0.870588, 0.898039, 0.87451, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Meter" type="ProgressBar" parent="Interface/RoomResources/Hull"]
+custom_minimum_size = Vector2(0, 6)
+mouse_filter = 2
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBox_meter_track")
+theme_override_styles/fill = SubResource("StyleBox_hull_fill")
+step = 0.0
+show_percentage = false
 
 [node name="Status" type="Label" parent="Interface"]
 mouse_filter = 2

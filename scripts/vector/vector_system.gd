@@ -32,6 +32,11 @@ const RESERVE_DELAY_FRAMES := 45
 @onready var player: CharacterBody2D = get_node("../Player")
 @onready var status_label: Label = get_node("../Interface/Status")
 @onready var info_label: Label = get_node("../Interface/InfoPanel/Text")
+@onready var resource_meters: HBoxContainer = get_node("../Interface/RoomResources")
+@onready var energy_amount: Label = resource_meters.get_node("Energy/Amount")
+@onready var energy_meter: ProgressBar = resource_meters.get_node("Energy/Meter")
+@onready var hull_amount: Label = resource_meters.get_node("Hull/Amount")
+@onready var hull_meter: ProgressBar = resource_meters.get_node("Hull/Meter")
 
 var control_energy := 0.0
 var _driver_stats: Dictionary = {}
@@ -72,6 +77,10 @@ func _ready() -> void:
 	z_index = 5
 	get_node("../CombatSystem").connect("enemy_impact", _on_enemy_impact)
 	_initialize_driver()
+	resource_meters.visible = _loadout_valid
+	if _loadout_valid:
+		energy_meter.max_value = float(_driver_stats.max_energy)
+		hull_meter.max_value = player.MAX_HEALTH
 	control_energy_changed.emit(control_energy, float(_driver_stats.get("max_energy", 0.0)))
 	_update_interface()
 
@@ -360,7 +369,12 @@ func _update_interface() -> void:
 	if not _loadout_valid:
 		info_label.text = tr("VECTOR SYSTEM\nINVALID DRIVER CONFIGURATION")
 		return
-	info_label.text = tr("%s\nENERGY  %.1f / %.0f     HULL  %.0f / 100\nImpulse %d  |  Range %d px  |  Mass <= %.2f") % [tr(_driver_stats.driver_name), control_energy, float(_driver_stats.max_energy), player.health, roundi(float(_driver_stats.impulse_strength)), roundi(float(_driver_stats.max_distance)), float(_driver_stats.max_mass)]
+	# 顶栏读取当前房间的实际数值。仪表使用房间容量，文字保留精确数值。
+	energy_meter.value = control_energy
+	hull_meter.value = player.health
+	energy_amount.text = tr("ENERGY  %.1f / %.0f") % [control_energy, energy_meter.max_value]
+	hull_amount.text = tr("HULL  %.0f / %.0f") % [player.health, hull_meter.max_value]
+	info_label.text = tr(_driver_stats.driver_name) + "\n" + tr("Impulse %d  |  Range %d px  |  Mass <= %.2f") % [roundi(float(_driver_stats.impulse_strength)), roundi(float(_driver_stats.max_distance)), float(_driver_stats.max_mass)]
 	if float(_driver_stats.reaction_refund_ratio) > 0.0 or float(_driver_stats.reserve_energy) > 0.0:
 		info_label.text += "\n" + tr("Refund %d%%  |  Reserve %.1f / %.0f") % [roundi(float(_driver_stats.reaction_refund_ratio) * 100.0), reserve_remaining, float(_driver_stats.reserve_energy)]
 	if lock_active and is_instance_valid(locked_target):

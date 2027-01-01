@@ -8,6 +8,7 @@ signal jumped
 const SPEED := 280.0
 const JUMP_VELOCITY := -470.0
 const EVADE_SPEED := 620.0
+const MAX_HEALTH := 100.0
 const CHASSIS_TEXTURE := preload("res://assets/player/player-chassis.png")
 const FOOT_TEXTURE := preload("res://assets/player/player-foot.png")
 const CHASSIS_RECT := Rect2(-36, -40, 72, 56)
@@ -18,7 +19,7 @@ const CORE := Color("101922")
 const PLATE := Color("73858B")
 
 var evade_time := 0.0
-var health := 100.0
+var health := MAX_HEALTH
 var is_disabled := false
 var spawn_position := Vector2.ZERO
 var _facing := 1.0
@@ -27,7 +28,7 @@ var _hit_flash := 0.0
 
 func _ready() -> void:
 	spawn_position = global_position
-	health_changed.emit(health, 100.0)
+	health_changed.emit(health, MAX_HEALTH)
 
 func _physics_process(delta: float) -> void:
 	if is_disabled:
@@ -71,7 +72,7 @@ func apply_damage(amount: float) -> void:
 		return
 	health = maxf(0.0, health - amount)
 	_hit_flash = 0.18
-	health_changed.emit(health, 100.0)
+	health_changed.emit(health, MAX_HEALTH)
 	if health <= 0.0:
 		is_disabled = true
 		velocity = Vector2.ZERO
@@ -84,9 +85,9 @@ func respawn() -> void:
 	_hit_flash = 0.0
 	global_position = spawn_position
 	velocity = Vector2.ZERO
-	health = 100.0
+	health = MAX_HEALTH
 	is_disabled = false
-	health_changed.emit(health, 100.0)
+	health_changed.emit(health, MAX_HEALTH)
 	queue_redraw()
 
 func _draw() -> void:
@@ -134,7 +135,7 @@ func _draw_evade_trails(tint: Color) -> void:
 
 func _draw_hull_meter(tint: Color) -> void:
 	draw_rect(Rect2(-25, -45, 50, 5), CORE)
-	draw_rect(Rect2(-24, -44, 48.0 * clampf(health / 100.0, 0.0, 1.0), 3), tint)
+	draw_rect(Rect2(-24, -44, 48.0 * clampf(health / MAX_HEALTH, 0.0, 1.0), 3), tint)
 
 func _draw_disabled() -> void:
 	draw_circle(Vector2.ZERO, 19.0, Color("344650"))

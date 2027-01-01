@@ -99,6 +99,10 @@ func _check_combo() -> bool:
 	if not _check(vector.feedback == "REDIRECT APPLIED" and after.y < -500.0 and absf(before.length() - after.length()) < 0.01 and absf(vector.control_energy - (140.0 - expected_cost)) < 0.01, "折轨必须保速并使用装备后成本"):
 		return false
 	var remaining: float = vector.control_energy
+	# 仪表按装备容量显示本次实际扣费，不用固定的 100 作为上限。
+	var energy_meter: ProgressBar = lab.get_node("Interface/RoomResources/Energy/Meter")
+	if not _check(energy_meter.max_value == 140.0 and is_equal_approx(energy_meter.value, remaining), "能量条应显示实际折轨扣费和装备容量"):
+		return false
 	# 在同一固定夹具内将刚体放回可控区域，保留折轨后的实际速度。
 	await process_frame
 	PhysicsServer2D.body_set_state(a.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, Vector2(580, 350)))
@@ -115,9 +119,13 @@ func _check_combo() -> bool:
 		return false
 	# 普通玩家失效/重启不能重新充满驱动器。
 	player.apply_damage(100.0)
+	await _frames(2)
+	var hull_meter: ProgressBar = lab.get_node("Interface/RoomResources/Hull/Meter")
+	if not _check(hull_meter.value == 0.0, "玩家失效后耐久条应清空"):
+		return false
 	player.respawn()
 	await _frames(2)
-	if not _check(is_equal_approx(vector.control_energy, remaining), "玩家重启不得刷新房间能量预算"):
+	if not _check(hull_meter.value == hull_meter.max_value and is_equal_approx(vector.control_energy, remaining), "玩家重启应恢复耐久条并保留房间能量预算"):
 		return false
 	print("COMBO impulse=", before.length(), " redirect_cost=", expected_cost, " energy=", remaining)
 	lab.queue_free()
@@ -135,6 +143,8 @@ func _check_invalid() -> bool:
 	_click(body.position)
 	await _frames(2)
 	if not _check(vector.get_driver_stats().is_empty() and vector.control_energy == 0.0 and vector.feedback == "INVALID DRIVER" and body.linear_velocity.is_zero_approx(), "非法装备不得恢复默认权限或执行冲击"):
+		return false
+	if not _check(not lab.get_node("Interface/RoomResources").visible, "非法装备不得显示有效的资源仪表"):
 		return false
 	lab.queue_free()
 	await _frames(2)
