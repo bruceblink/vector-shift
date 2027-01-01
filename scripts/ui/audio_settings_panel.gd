@@ -1,10 +1,10 @@
 extends Control
 ## 提供可在装配菜单和暂停界面打开的临时音效设置面板。
 const Settings = preload("res://scripts/ui/audio_settings.gd")
+const MenuArt = preload("res://scripts/ui/menu_art.gd")
 const ACCENT := Color("65DACE")
 const INK := Color("DEE5DF")
 const MUTED := Color("A8B6BF")
-const PANEL := Color("202E39")
 
 signal closed
 
@@ -38,16 +38,8 @@ func _build_interface() -> void:
 	dialog_panel = PanelContainer.new()
 	dialog_panel.name = "AudioSettingsDialog"
 	dialog_panel.custom_minimum_size = Vector2(520, 230)
-	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL
-	style.border_color = Color("405965")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 28
-	style.content_margin_right = 28
-	style.content_margin_top = 22
-	style.content_margin_bottom = 22
-	dialog_panel.add_theme_stylebox_override("panel", style)
+	dialog_panel.theme = MenuArt.dialog_theme()
+	dialog_panel.add_theme_stylebox_override("panel", MenuArt.dialog_panel(24))
 	center.add_child(dialog_panel)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 16)
@@ -81,6 +73,18 @@ func _build_interface() -> void:
 	volume_slider.step = 1.0
 	volume_slider.custom_minimum_size = Vector2(440, 34)
 	volume_slider.focus_mode = Control.FOCUS_ALL
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("101B24")
+	track.set_corner_radius_all(3)
+	track.content_margin_top = 3
+	track.content_margin_bottom = 3
+	volume_slider.add_theme_stylebox_override("slider", track)
+	var fill := track.duplicate() as StyleBoxFlat
+	fill.bg_color = Color("527A82")
+	volume_slider.add_theme_stylebox_override("grabber_area", fill)
+	var focused_fill := fill.duplicate() as StyleBoxFlat
+	focused_fill.bg_color = ACCENT
+	volume_slider.add_theme_stylebox_override("grabber_area_highlight", focused_fill)
 	volume_slider.value = Settings.effective_volume(storage_path) * 100.0
 	volume_slider.value_changed.connect(_on_volume_changed)
 	stack.add_child(volume_slider)
@@ -97,6 +101,7 @@ func _build_interface() -> void:
 	close_button.focus_mode = Control.FOCUS_ALL
 	close_button.pressed.connect(_close)
 	stack.add_child(close_button)
+	MenuArt.link_dialog_controls(volume_slider, close_button)
 	_update_volume_text(volume_slider.value)
 	volume_slider.grab_focus()
 

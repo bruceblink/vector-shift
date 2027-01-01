@@ -240,14 +240,29 @@ func _check_paused_entry() -> bool:
 	room.add_child(pause)
 	await process_frame
 	await _click(pause.pause_button)
-	if not _check(paused and pause._owns_pause, "暂停按钮必须通过真实输入暂停游戏"):
+	if not _check(paused and pause._owns_pause and pause.resume_button.has_focus(), "暂停按钮应暂停游戏并聚焦继续按钮"):
 		paused = false
 		room.queue_free()
 		return false
-	await _click(pause.audio_settings_button)
+	await _press_key(KEY_TAB)
+	if not _check(pause.audio_settings_button.has_focus(), "Tab 应从继续按钮进入音效设置入口"):
+		paused = false
+		room.queue_free()
+		return false
+	await _press_key(KEY_ENTER)
 	await process_frame
 	var panel: Control = pause._audio_settings_panel
-	if not _check(is_instance_valid(panel) and panel.process_mode == Node.PROCESS_MODE_ALWAYS, "暂停界面必须能打开可交互的音量设置"):
+	if not _check(is_instance_valid(panel) and panel.process_mode == Node.PROCESS_MODE_ALWAYS and panel.volume_slider.has_focus() and not pause.overlay.visible, "音效设置打开后应聚焦滑块并收起暂停面板"):
+		paused = false
+		room.queue_free()
+		return false
+	await _press_key(KEY_TAB)
+	if not _check(panel.close_button.has_focus(), "Tab 应从音量滑块移动到关闭按钮"):
+		paused = false
+		room.queue_free()
+		return false
+	await _press_key(KEY_TAB)
+	if not _check(panel.volume_slider.has_focus(), "音量设置内的 Tab 不应离开面板"):
 		paused = false
 		room.queue_free()
 		return false
@@ -264,17 +279,22 @@ func _check_paused_entry() -> bool:
 		return false
 	await _press_key(KEY_ESCAPE)
 	await process_frame
-	if not _check(paused and not is_instance_valid(pause._audio_settings_panel), "Escape 只能关闭设置并保留暂停"):
+	if not _check(paused and not is_instance_valid(pause._audio_settings_panel) and pause.overlay.visible and pause.audio_settings_button.has_focus(), "关闭设置后应保留暂停，并将焦点还给设置入口"):
 		paused = false
 		room.queue_free()
 		return false
-	await _click(pause.resume_button)
+	await _press_key(KEY_TAB)
+	if not _check(pause.resume_button.has_focus(), "Tab 应在暂停面板内回到继续按钮"):
+		paused = false
+		room.queue_free()
+		return false
+	await _press_key(KEY_ENTER)
 	await process_frame
 	await process_frame
 	var resumed := not paused
 	room.queue_free()
 	await process_frame
-	return _check(resumed, "恢复按钮必须结束暂停")
+	return _check(resumed, "键盘激活继续按钮应结束暂停")
 
 func _click(control: Control) -> void:
 	var event := InputEventMouseButton.new()

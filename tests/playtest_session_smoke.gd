@@ -117,9 +117,12 @@ func _training_pause(game: Node) -> bool:
 	await _frames(150)
 	if not _check(paused and vector._simulation_frame == ticks and vector._reaction_tickets.get(a.get_instance_id(), {}) == ticket and vector.control_energy == energy and vector.reserve_remaining == reserve and game.elapsed_trial_seconds() == elapsed, "暂停超过两秒不得推进反应资格、储备延迟或试验计时"):
 		return false
+	# 当前协程位于物理帧。恢复请求应等处理帧，即使物理帧先执行了延迟调用。
+	var paused_during_physics: Array[bool] = []
 	_key(KEY_ESCAPE)
+	(func(): paused_during_physics.append(paused)).call_deferred()
 	await _ui_frames(2)
-	if not _check(not paused and vector._reaction_tickets.has(a.get_instance_id()), "ESC 恢复后保留原资格"):
+	if not _check(paused_during_physics == [true] and not paused and vector._reaction_tickets.has(a.get_instance_id()), "ESC 应在物理步结束后恢复并保留原资格"):
 		return false
 	# 继续实际物理步；储备不因暂停期间的墙钟时间提前恢复。
 	await _frames(10)
