@@ -90,25 +90,20 @@ func _generated_seed() -> int:
 	return -1
 
 func _choose_calibration(source: Control) -> bool:
-	var selector: OptionButton = source.route_selector
+	var selector: TabBar = source.route_selector
 	var bounds := Rect2(Vector2.ZERO, root.get_visible_rect().size)
-	if not _check(selector.item_count == 4 and selector.get_item_id(3) == Station.DispatchRoute.CALIBRATION and selector.selected == 0 and bounds.encloses(selector.get_global_rect()), "第四路线默认未选且完整显示"):
+	if not _check(selector.tab_count == 4 and selector.current_tab == 0 and bounds.encloses(selector.get_global_rect()), "第四路线默认未选且完整显示"):
 		return false
 	# 验证实际本地化提示；中文窗口不能退回未翻译的英文。
 	var chinese := TranslationServer.get_locale().begins_with("zh")
-	var label := "制动校准舱 / 再加速" if chinese else "Brake calibration bay / Re-accelerate"
+	var label := "制动校准舱" if chinese else "Brake calibration bay"
 	var tip := "使货物减速，再次冲击，通过开关并击败守卫。" if chinese else "Brake the cargo, impulse it again, pass the switch and defeat the guard."
-	if not _check(tr(selector.get_item_text(3)) == label and selector.get_popup().get_item_tooltip(3) == tip, "校准路线双语名称及提示"):
-		return false
 	selector.grab_focus()
-	_key(KEY_ENTER)
-	await _ui_frames()
 	for i in range(3):
-		_key(KEY_DOWN)
+		_key(KEY_RIGHT)
 		await _ui_frames()
-	_key(KEY_ENTER)
-	await _ui_frames(4)
-	return _check(source.selected_dispatch_route() == Station.DispatchRoute.CALIBRATION and not selector.get_popup().visible and selector.get_combined_minimum_size().x <= selector.size.x, "正常键盘选择制动校准舱")
+	var instruction: Label = source.route_instruction
+	return _check(source.selected_dispatch_route() == Station.DispatchRoute.CALIBRATION and tr(selector.get_tab_title(3)) == label and instruction.tr(instruction.text) == tip and selector.get_tab_rect(3).end.x <= selector.size.x, "用方向键选择第四条路线并显示双语目标")
 
 func _fresh(room: Node) -> bool:
 	var receiver: Node = room.get_node("MomentumSwitch")

@@ -103,22 +103,16 @@ func _check_contract_run(game: Node, base: Dictionary) -> bool:
 	return true
 
 func _choose_rebound(source: Control) -> bool:
-	var selector: OptionButton = source.route_selector
-	if not _check(selector.item_count == 4 and selector.get_item_id(2) == Station.DispatchRoute.REBOUND and selector.selected == 0, "第三路线明确可选且默认仍为货运线"):
+	var selector: TabBar = source.route_selector
+	if not _check(selector.tab_count == 4 and selector.current_tab == 0, "首项奖励列出四条路线且默认货运线"):
 		return false
 	if OS.get_cmdline_user_args().has("--rendered") and not await _check_localized_selector(source):
 		return false
 	selector.grab_focus()
-	_key(KEY_ENTER)
-	await _ui_frames()
-	if not _check(selector.get_popup().visible, "路线选择使用正常键盘输入"):
-		return false
 	for i in range(2):
-		_key(KEY_DOWN)
+		_key(KEY_RIGHT)
 		await _ui_frames()
-	_key(KEY_ENTER)
-	await _ui_frames(4)
-	return _check(source.selected_dispatch_route() == Station.DispatchRoute.REBOUND and not selector.get_popup().visible, "必须选中弹性回流舱")
+	return _check(source.selected_dispatch_route() == Station.DispatchRoute.REBOUND, "用方向键选择弹性回流舱")
 
 func _check_layouts() -> bool:
 	var seen := {}
@@ -276,8 +270,8 @@ func _check_localized_selector(source: Control) -> bool:
 	localized.offered_upgrades.assign(source.offered_upgrades)
 	root.add_child(localized)
 	await _ui_frames(4)
-	var selector: OptionButton = localized.route_selector
-	var fit := bounds.encloses(selector.get_global_rect()) and selector.get_combined_minimum_size().x <= selector.size.x and tr(selector.get_item_text(2)).contains("弹性回流舱")
+	var selector: TabBar = localized.route_selector
+	var fit := bounds.encloses(selector.get_global_rect()) and selector.get_tab_rect(3).end.x <= selector.size.x and tr(selector.get_tab_title(2)) == "弹性回流舱"
 	localized.queue_free()
 	await _ui_frames(4)
 	TranslationServer.set_locale(previous)

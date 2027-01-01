@@ -25,7 +25,7 @@ func _run() -> void:
 	var base: Dictionary = game.menu.preview_stats.duplicate()
 	if not await _open_upgrade_menu(game, base):
 		return
-	if not _check(game._freight_encounter == Station.FreightEncounter.BRAKE_FIELD and game.upgrade_menu.freight_encounter == Station.FreightEncounter.BRAKE_FIELD and game.upgrade_menu.route_selector.get_item_text(0) == "Freight line / Braking field", "第一奖励应提前显示本轮货运线事件"):
+	if not _check(game._freight_encounter == Station.FreightEncounter.BRAKE_FIELD and game.upgrade_menu.freight_encounter == Station.FreightEncounter.BRAKE_FIELD and game.upgrade_menu.route_selector.get_tab_title(0) == "Freight line / Braking field", "第一奖励应提前显示本轮货运线事件"):
 		return
 	if not await _check_dispatch(game, Driver.Upgrade.EFFICIENCY, base):
 		return
@@ -39,7 +39,7 @@ func _run() -> void:
 	game.station_seed_override = 0
 	if not await _open_upgrade_menu(game, base):
 		return
-	if not _check(game.upgrade_menu.freight_encounter == Station.FreightEncounter.STANDARD and game.upgrade_menu.route_selector.get_item_text(0) == "Freight line / Direct impact", "下一轮偶数种子恢复普通货运线"):
+	if not _check(game.upgrade_menu.freight_encounter == Station.FreightEncounter.STANDARD and game.upgrade_menu.route_selector.get_tab_title(0) == "Freight line / Direct impact", "下一轮偶数种子恢复普通货运线"):
 		return
 	if not await _abandon_upgrade_menu(game, selection):
 		return

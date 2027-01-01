@@ -42,7 +42,7 @@ var buttons: Dictionary[Driver.Upgrade, Button] = {}
 var abandon_button: Button
 var suspend_button: Button
 var _suspension_error: Label
-var route_selector: OptionButton
+var route_selector: TabBar
 var route_thumbnail: TextureRect
 var route_instruction: Label
 var risk_toggle: CheckButton
@@ -99,7 +99,7 @@ func _ready() -> void:
 func show_suspension_error() -> void:
 	_suspension_error.text = "Could not save the run. You can keep playing."
 
-# 路线选择保留原生键盘操作，缩略图和说明只读取当前选项。
+# 四条路线在同一视口显示，使用原生页签响应鼠标和左右方向键。
 func _add_route_selector() -> void:
 	route_thumbnail = TextureRect.new()
 	route_thumbnail.position = Vector2(76, 174)
@@ -108,28 +108,45 @@ func _add_route_selector() -> void:
 	route_thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	route_thumbnail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(route_thumbnail)
-	route_selector = OptionButton.new()
+	route_selector = TabBar.new()
 	route_selector.position = Vector2(306, 174)
+	route_selector.clip_tabs = false
+	route_selector.scrolling_enabled = false
+	route_selector.add_theme_constant_override("tab_separation", 6)
+	route_selector.add_theme_font_size_override("font_size", 16)
+	route_selector.add_theme_color_override("font_selected_color", ACCENT)
+	route_selector.add_theme_color_override("font_unselected_color", INK)
+	var normal := _style(Color("202E39"), Color("405965"))
+	normal.set_content_margin_all(8)
+	normal.content_margin_left = 16
+	normal.content_margin_right = 16
+	var selected := normal.duplicate() as StyleBoxFlat
+	selected.bg_color = Color("263D46")
+	selected.border_color = ACCENT
+	route_selector.add_theme_stylebox_override("tab_unselected", normal)
+	route_selector.add_theme_stylebox_override("tab_selected", selected)
+	var route_names := {
+		Station.DispatchRoute.FREIGHT: Station.freight_route_label(freight_encounter),
+		Station.DispatchRoute.RELAY: "Relay service bay",
+		Station.DispatchRoute.REBOUND: "Elastic return bay",
+		Station.DispatchRoute.CALIBRATION: "Brake calibration bay",
+	}
+	for branch in route_names:
+		route_selector.add_tab(route_names[branch])
+		route_selector.set_tab_metadata(route_selector.tab_count - 1, branch)
 	route_selector.size = Vector2(898, 42)
-	route_selector.add_item(Station.freight_route_label(freight_encounter), Station.DispatchRoute.FREIGHT)
-	route_selector.add_item("Relay service bay / Momentum transfer", Station.DispatchRoute.RELAY)
-	route_selector.add_item("Elastic return bay / Rebound", Station.DispatchRoute.REBOUND)
-	route_selector.add_item("Brake calibration bay / Re-accelerate", Station.DispatchRoute.CALIBRATION)
-	route_selector.select(0)
 	add_child(route_selector)
 	route_instruction = _label(self, "", 226, 16, INK)
 	route_instruction.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	route_instruction.position = Vector2(306, 226)
 	route_instruction.size.x = 898
 	route_instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	for index in route_selector.item_count:
-		var branch := route_selector.get_item_id(index)
-		route_selector.get_popup().set_item_tooltip(index, tr(Station.dispatch_instruction(branch, freight_encounter)))
-	route_selector.item_selected.connect(_update_route_preview)
-	_update_route_preview(route_selector.selected)
+	route_selector.tab_changed.connect(_update_route_preview)
+	_update_route_preview(route_selector.current_tab)
 
+# 预览只显示所选路线，主场景在领取强化时才应用选择。
 func _update_route_preview(index: int) -> void:
-	var branch := route_selector.get_item_id(index)
+	var branch: int = route_selector.get_tab_metadata(index)
 	route_thumbnail.texture = Station.dispatch_wall_texture(branch)
 	route_instruction.text = Station.dispatch_instruction(branch, freight_encounter)
 
@@ -152,7 +169,7 @@ func selected_risk_contract() -> bool:
 	return is_instance_valid(risk_toggle) and risk_toggle.button_pressed
 
 func selected_dispatch_route() -> int:
-	return route_selector.get_selected_id() if is_instance_valid(route_selector) else -1
+	return route_selector.get_tab_metadata(route_selector.current_tab) if is_instance_valid(route_selector) else -1
 
 # 数值来自战斗使用的同一份快照计算，保留增幅模块叠加后的非整数结果。
 func _add_choice(choice: Driver.Upgrade, stat: String, base: Dictionary, hint: String) -> void:

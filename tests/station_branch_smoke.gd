@@ -82,29 +82,30 @@ func _run() -> void:
 	print("Station relay branch passed: ", expected_clears, " complete reward routes; route selection, retry, abandon and persistence")
 	quit(0)
 
-# 经键盘选择原生下拉选项，领取奖励后才锁定本轮分支；重试保留该分支。
+# 经键盘和鼠标切换路线。领取奖励才锁定本轮分支，重试保留该分支。
 func _begin_relay(game: Node, base: Dictionary, first: Driver.Upgrade) -> bool:
 	if not await _open_upgrade_menu(game, base):
 		return false
 	var menu: Node = game.upgrade_menu
-	var selector: OptionButton = menu.route_selector
-	if not _check(selector != null and selector.item_count == 4 and selector.has_focus() and menu.selected_dispatch_route() == Station.DispatchRoute.FREIGHT and Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(selector.get_global_rect()), "第一奖励应显示四条路线并聚焦默认货运线"):
+	var selector: TabBar = menu.route_selector
+	if not _check(selector != null and selector.tab_count == 4 and selector.has_focus() and menu.selected_dispatch_route() == Station.DispatchRoute.FREIGHT and Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(selector.get_global_rect()), "第一奖励应显示四条路线并聚焦默认货运线"):
 		return false
 	if not _check(menu.route_thumbnail.texture.resource_path.get_file() == "station-wall.png" and menu.route_instruction.text == Station.freight_instruction(menu.freight_encounter), "初始预览显示本轮货运线"):
 		return false
-	selector.grab_focus()
-	_key(KEY_ENTER)
+	_key(KEY_RIGHT)
 	await _ui_frames()
-	if not _check(selector.get_popup().visible, "路线选择应支持键盘"):
-		return false
-	_key(KEY_DOWN)
-	await _ui_frames()
-	_key(KEY_ENTER)
-	await _ui_frames()
-	if not _check(menu.selected_dispatch_route() == Station.DispatchRoute.RELAY and not selector.get_popup().visible, "选择中继检修区"):
+	if not _check(menu.selected_dispatch_route() == Station.DispatchRoute.RELAY and game.active_room == null, "右方向键选择中继路线，领取强化前不进入工段"):
 		return false
 	var relay_preview: Texture2D = menu.route_thumbnail.texture
 	if not _check(relay_preview.resource_path.get_file() == "station-relay-wall.png" and menu.route_instruction.text == "Transfer momentum, activate the switch and defeat the guard.", "选择路线后更新墙面和目标"):
+		return false
+	_key(KEY_LEFT)
+	await _ui_frames()
+	if not _check(menu.selected_dispatch_route() == Station.DispatchRoute.FREIGHT and menu.route_thumbnail.texture.resource_path.get_file() == "station-wall.png", "左方向键返回货运线并恢复预览"):
+		return false
+	_click(selector.get_global_transform() * selector.get_tab_rect(1).get_center())
+	await _ui_frames()
+	if not _check(menu.selected_dispatch_route() == Station.DispatchRoute.RELAY and menu.route_thumbnail.texture == relay_preview, "鼠标也能切换至中继路线"):
 		return false
 	if not await _check_dispatch(game, first, base):
 		return false

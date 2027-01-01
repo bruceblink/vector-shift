@@ -29,7 +29,7 @@ func _run() -> void:
 		if not await _open_upgrade_menu(game, base):
 			return
 		var encounter := Station.encounter_for_seed(seed_value)
-		if not _check(game._freight_encounter == encounter and game.upgrade_menu.route_selector.get_item_text(0) == Station.freight_route_label(encounter), "领取首项强化前显示混合巡逻变体"):
+		if not _check(game._freight_encounter == encounter and game.upgrade_menu.route_selector.get_tab_title(0) == Station.freight_route_label(encounter), "领取首项强化前显示混合巡逻变体"):
 			return
 		if not await _check_dispatch(game, Driver.Upgrade.EFFICIENCY, base):
 			return

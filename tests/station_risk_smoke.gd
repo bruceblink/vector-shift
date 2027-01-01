@@ -87,13 +87,7 @@ func _start_contract(game: Node, base: Dictionary, seed_value: int, enabled: boo
 		return false
 	if relay:
 		source.route_selector.grab_focus()
-		_key(KEY_ENTER)
-		await _ui_frames()
-		if not _check(source.route_selector.get_popup().visible, "中继路线必须可正常选择"):
-			return false
-		_key(KEY_DOWN)
-		await _ui_frames()
-		_key(KEY_ENTER)
+		_key(KEY_RIGHT)
 		await _ui_frames()
 		if not _check(source.selected_dispatch_route() == Station.DispatchRoute.RELAY, "契约与路线是独立选择"):
 			return false

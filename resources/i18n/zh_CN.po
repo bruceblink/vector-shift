@@ -642,8 +642,8 @@ msgstr "先在下方选择路线，再选择一项强化。奖励持续至本轮
 msgid "Freight line / Direct impact"
 msgstr "货运线 / 直接碰撞"
 
-msgid "Relay service bay / Momentum transfer"
-msgstr "中继检修区 / 动量传递"
+msgid "Relay service bay"
+msgstr "中继检修区"
 
 msgid "Strike the guard with freight."
 msgstr "用货物撞击守卫。"
@@ -708,8 +708,8 @@ msgstr "契约失败"
 msgid "ELASTIC RETURN BAY"
 msgstr "弹性回流舱"
 
-msgid "Elastic return bay / Rebound"
-msgstr "弹性回流舱 / 反弹"
+msgid "Elastic return bay"
+msgstr "弹性回流舱"
 
 msgid "REBOUND RAIL"
 msgstr "反弹板"
@@ -771,8 +771,8 @@ msgstr "尚无已完成的装配站报告"
 msgid "BRAKE CALIBRATION BAY"
 msgstr "制动校准舱"
 
-msgid "Brake calibration bay / Re-accelerate"
-msgstr "制动校准舱 / 再加速"
+msgid "Brake calibration bay"
+msgstr "制动校准舱"
 
 msgid "Brake the cargo, impulse it again, pass the switch and defeat the guard."
 msgstr "使货物减速，再次冲击，通过开关并击败守卫。"
