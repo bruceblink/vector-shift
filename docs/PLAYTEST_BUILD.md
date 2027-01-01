@@ -53,6 +53,14 @@ macOS 宿主只接受 `--platform macos`。Windows、Linux 和三平台交叉导
 
 P4 本地验收使用 Windows 和 macOS 的本机运行记录，详见 [开发计划](DEVELOPMENT_PLAN.md#p4-原型验收)。导出和架构校验、无头启动、窗口交互及人工试玩各自记录实际覆盖范围。
 
+## P5 资源仪表版私有试玩包
+
+- 官方 Godot `4.7.2.stable.official.ed1daf0bf` 在 WSL Ubuntu 24.04 从 `07dbd06633ec21178733a4bd4d9aeca158c48997` 导出三平台归档。文件树为 `ff2c92059100f2eb713e6b4eeef6d5588bd8cd1a`。各资源包通过 174 项内容检查，三份归档通过 SHA-256 校验。WSL 的 Python 工具测试通过 38 项。归档、清单和验收证据位于 `.export/playtest/07dbd06633ec21178733a4bd4d9aeca158c48997/`。[源提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53085478580)
+- Linux 从归档解包，在 Xvfb 和 Mesa 渲染环境用系统键鼠复验暂停、音量保存和实验室四房间。装配站核对四条路线预览，完成制动校准路线的减速、再冲击、第二奖励暂存恢复及首领战。两份报告均通过构建身份和结构检查，重试均为 0，最低离场耐久均为 100。证据见 `linux-laboratory-pause/`、`linux-station-preview-verified/` 和 `linux-calibration-boss/`。
+- Windows 从 ZIP 解包启动 `VectorShift.exe`。在 1600×900 OpenGL 窗口用 Computer Use 的系统键鼠验证能量与耐久仪表、暂停、音量保存及恢复后施加冲量。隔离数据目录保存了 `sfx_volume=0.79`。WASAPI 无法打开本机输出设备，游戏回退到虚拟音频驱动。证据见 `windows-native-hud/`。
+- Windows 用同版本 Godot 加载归档内的 `VectorShift.pck`。脚本在 OpenGL 窗口通过游戏输入事件完成实验室四房间和装配站中继路线，并用游戏按钮保存报告。实验室报告记录 0 次重试。装配站报告记录种子 11、1 次重试、最低离场耐久 100 和通关进度已保存。两份报告均通过构建身份和结构检查。证据见 `windows-packed-regression/`。
+- macOS 归档通过 Intel 与 Apple Silicon 的 Mach-O 架构、应用信息、可执行权限及资源检查。当前包的 macOS 目标设备运行、Windows 系统键鼠完整通关、实际音频输出与真人试玩仍待验收。
+
 ## P5 观察墙与暂停修复版私有试玩包
 
 - 官方 Godot `4.7.2.stable.official.ed1daf0bf` 在 WSL Ubuntu 24.04 从 `e068f90ab674dd9229d2e5496b133afcc7f63aa5` 导出三平台归档。文件树为 `677a1b3c20045175220595c6237327375730e0e2`。三份归档通过 SHA-256 校验，各资源包通过 174 项内容检查。Python 工具测试通过 38 项。本机归档和记录位于 `.export/playtest/e068f90ab674dd9229d2e5496b133afcc7f63aa5/`。[源提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53082629497)
@@ -66,7 +74,7 @@ P4 本地验收使用 Windows 和 macOS 的本机运行记录，详见 [开发�
 
 - 核对当前 Windows ZIP 摘要后解包，在独立数据目录运行 `VectorShift.exe`。以 1920×1080 OpenGL 窗口和 Computer Use 的系统键鼠操作。默认速度输入种子 0，击中收料区配重通电。通过游戏按钮暂存第一奖励，关闭并重启进程。恢复后核对种子及控制距离、能量容量、冲击强度三张奖励卡的原顺序。
 - 在恢复后的第一奖励界面启用超载并选择冲击强度。第二工段以 50/100 能量和 100/100 耐久进入。用货块实际碰撞清除守卫，无伤且未重试。结算后获得第三候选，暂存第二奖励。该暂存记录种子 0、货运线、首项强化和已完成的超载条件。
-- 重启后恢复第二奖励，选择控制距离强化。完成龙门守卫长战斗后返回装配菜单，保存装配站报告。报告记录三个工段、零重试、最低离场耐久 100、超载成功和进度已保存。隔离目录内的通关记录为 1 次。用 `tools/verify_playtest_report.py --target windows` 核对游戏保存的报告，构建身份和结构均通过。证据见 `windows-native-station/`。当前 Windows 归档的实验室系统键鼠完整通关仍待验收。
+- 重启后恢复第二奖励，选择控制距离强化。首领房使用 `--time-scale 0.025` 验证发射、回击和结算。击败龙门守卫长后返回装配菜单并保存报告。报告记录三个工段、零重试、最低离场耐久 100、超载成功和进度已保存。隔离目录内的通关记录为 1 次。用 `tools/verify_playtest_report.py --target windows` 核对游戏保存的报告，构建身份和结构均通过。证据见 `windows-native-station/`。常速首领手感和实验室系统键鼠完整通关仍待验收。
 
 ## P5 路线预览版私有试玩包
 
