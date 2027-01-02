@@ -53,6 +53,29 @@ macOS 宿主只接受 `--platform macos`。Windows、Linux 和三平台交叉导
 
 P4 本地验收使用 Windows 和 macOS 的本机运行记录，详见 [开发计划](DEVELOPMENT_PLAN.md#p4-原型验收)。导出和架构校验、无头启动、窗口交互及人工试玩各自记录实际覆盖范围。
 
+## P5 双路供电与美术更新版私有试玩包
+
+### 构建来源与归档检查
+
+WSL Ubuntu 24.04 使用 Godot `4.7.2.stable.official.ed1daf0bf` 和固定 SHA-256 的官方模板，从本地提交 `73368e0a3f52be2fb1b14de621c60f197b761251` 导出三个平台的私有归档。文件树为 `be296a7fc7c560a0eb942d76fdc67a2b9c3bee67`。本机目录为 `.export/playtest/73368e0a3f52be2fb1b14de621c60f197b761251/`。新增的双路供电舱、计时挑战、环境光照和前景反馈都包含在本次构建中。[源提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53274981436)
+
+同一提交的本地版本检查、工程导入、无头启动、Quick 42 项和 Python 工具测试 38 项均通过。三个最终归档都通过 `sha256sum -c SHA256SUMS.txt`。每个归档中的 `VectorShift.pck` 均含 188 项，逐项核对路径、内容摘要和内嵌构建身份。三份资源包的 SHA-256 相同，均为 `4767a3a585025f28990aec27ee41c9292d9b4bd787c261611cdebb07982022a2`。
+
+| 平台 | 归档字节数 | 归档 SHA-256 |
+|---|---:|---|
+| Linux x86-64 | 32221267 | `79bd1b1bdd257058809c78baaee8a2a649ff98613f5ca47d5cbae1b0ef4ff8a9` |
+| Windows x86-64 | 41817840 | `c07a9e5a14ab6b9ec93c7fce0fca3f1f8bd5fb52cbff998c4ef86deec6e73ac5` |
+| macOS Universal | 63452414 | `e28ab0324250f64944a32273f735a53a6577027c0cba01bb91cf1a1f384b6224` |
+
+### 自动回归证据
+
+- Linux 在 WSL 中从最终 tar.gz 解包，Windows 从最终 ZIP 解包。两个发布模板的可执行文件均以 `--headless --quit-after 8` 启动并正常退出。构建清单保留导出时的结果，后续日志位于 `linux-automated/startup/` 和 `windows-automated/startup/`。
+- Windows 和 Linux 分别使用本平台 Godot 4.7.2 的 `--main-pack` 加载解包后的资源。测试脚本来自构建提交，在归档外运行。仅调整测试继承路径、实验室报告的构建身份预期和保存证据的位置。每项测试使用独立数据目录，按每秒 60 个固定物理步输入。
+- 双路供电舱回归通过重试、奖励暂存、恢复、首领战和路线记录。两端各保存一份装配站报告，路线为 `crossfeed`，种子为 0，重试 1 次，三个工段离场时的最低耐久为 100。
+- 计时专项覆盖两种通电顺序、暂停、重试、放弃、个人最佳的更新与重新读取，以及独立记录损坏时的处理。两端的矢量反馈专项通过悬停、折轨、失焦和弹体回收检查。
+- 实验室完成四个房间并保存报告，两端均为 0 次重试，最低离场耐久为 100。使用 `tools/verify_playtest_report.py` 对两端的 `crossfeed.json` 和 `lab.json` 分别检查平台、提交、文件树、房间、资源和计时汇总。报告和运行日志分别保存在 `windows-automated/` 与 `linux-automated/`。
+- macOS 通过 ZIP 完整性、Intel 与 Apple Silicon 架构、应用包标识及版本、执行权限和资源检查。当前主机未运行 macOS 应用。三平台归档为本机未签名私有构建。本轮验收采用自动化输入，未测真人手感、操作时长或实体音频设备。
+
 ## P5 输入与退出修复版私有试玩包
 
 - WSL Ubuntu 24.04 使用官方 Godot `4.7.2.stable.official.ed1daf0bf` 从 `220681399b86ce68a6aa9ac437c369413011ffaa` 导出三平台归档。文件树为 `be84e84e6a02b2d5ab81405afae9d4a4e5d34596`。各资源包通过 182 项内容检查，三份归档均通过 SHA-256 校验。归档和证据位于 `.export/playtest/220681399b86ce68a6aa9ac437c369413011ffaa/`。[源提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53248415465)
