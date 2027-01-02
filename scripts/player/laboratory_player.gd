@@ -84,6 +84,7 @@ func apply_damage(amount: float) -> void:
 
 func respawn() -> void:
 	evade_time = 0.0
+	_facing = 1.0
 	_walk_phase = 0.0
 	_hit_flash = 0.0
 	global_position = spawn_position
@@ -100,27 +101,32 @@ func _draw() -> void:
 		_draw_disabled()
 		return
 	var on_floor := is_on_floor()
-	var pace := minf(absf(velocity.x) / SPEED, 1.0) if on_floor else 0.0
+	var evading := evade_time > 0.0
+	var pace := clampf(absf(velocity.x) / SPEED, 0.0, 1.0) if on_floor and not evading else 0.0
+	var lift := 0.0 if on_floor else clampf(-velocity.y / absf(JUMP_VELOCITY), -1.0, 1.0)
 	var shell := Color.WHITE.lerp(Color("FFAC96"), minf(_hit_flash * 3.0, 0.45))
 	draw_circle(Vector2(0, -5), 23.0, Color(tint, 0.06))
-	# 机身、脚尖和灯位沿局部 x 轴一起翻转。耐久条和闪避轨迹使用房间方向。
+	# 双脚以碰撞体为基准。机身和信号灯可前倾或下沉，耐久条保持水平。
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(_facing, 1.0))
-	_draw_legs(pace, 5.0 if not on_floor else 0.0, shell)
+	_draw_legs(pace, 5.0 + maxf(lift, 0.0) * 3.0 if not on_floor else 0.0, 4.0 if evading else 0.0, shell)
+	var pitch := 0.25 if evading else pace * 0.13 - lift * 0.15
+	var bob := 4.0 if evading else absf(sin(_walk_phase)) * pace * 2.2
+	draw_set_transform(Vector2(3.0 * _facing, bob) if evading else Vector2(0.0, bob), pitch * _facing, Vector2(_facing, 1.0))
 	draw_texture_rect(CHASSIS_TEXTURE, CHASSIS_RECT, false, shell)
-	draw_line(Vector2(-2, -21), Vector2(12, -21), tint, 2.0, true)
-	draw_circle(Vector2(3, 0), 3.5, tint)
-	draw_line(Vector2(-25, -5), Vector2(-20, -5), tint, 2.0, true)
-	draw_line(Vector2(28, 8), Vector2(32, 8), tint, 2.0, true)
+	draw_line(Vector2(-2, -22), Vector2(14, -23), tint, 2.0, true)
+	draw_circle(Vector2(3, 0), 3.2, tint, true, -1.0, true)
+	draw_line(Vector2(-25, -6), Vector2(-21, -6), tint, 2.0, true)
+	draw_line(Vector2(25, 8), Vector2(30, 8), tint, 1.8, true)
 	draw_set_transform(Vector2.ZERO)
 	_draw_evade_trails(tint)
 
 # 双腿交替抬脚，腾空时收腿。足部纹理的落点与实际碰撞体底部对齐。
-func _draw_legs(pace: float, tuck: float, shell: Color) -> void:
+func _draw_legs(pace: float, tuck: float, spread: float, shell: Color) -> void:
 	var swing := sin(_walk_phase) * pace
 	var lift := cos(_walk_phase) * pace
 	for side: float in [-1.0, 1.0]:
 		var hip := Vector2(side * 8.0, 10.0)
-		var foot := Vector2(side * 12.0 + swing * side * 8.0, 21.0 - maxf(lift * side, 0.0) * 5.0 - tuck)
+		var foot := Vector2(side * (12.0 + spread) + swing * side * 8.0, 21.0 - maxf(lift * side, 0.0) * 5.0 - tuck)
 		var knee := hip.lerp(foot, 0.6) + Vector2(2.0, -2.0)
 		draw_line(hip, knee, FRAME, 8.0, true)
 		draw_line(knee, foot, FRAME, 7.0, true)

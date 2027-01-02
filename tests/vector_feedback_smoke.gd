@@ -2,6 +2,7 @@ extends SceneTree
 
 const Route = preload("res://scripts/world/laboratory_route.gd")
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
+const MotionFeedback = preload("res://scripts/ui/motion_feedback.gd")
 ## P4-S2A：验证实时折轨报价、悬停拒绝原因、实际输入、失焦清理和有界视觉反馈。
 
 func _init() -> void:
@@ -115,10 +116,13 @@ func _check_preview(lab: Node) -> bool:
 	# 指针固定、刚体仍在运动，因此应在释放时以实时几何重新报价。
 	var actual: Dictionary = committed[0]
 	var found_redirect := false
+	var impulse_label_hidden := false
 	for effect in feedback._effects:
-		if String(effect.text).begins_with(tr("REDIRECT  -%.1f").get_slice("%", 0)):
+		if effect.kind == MotionFeedback.EffectKind.REDIRECT and String(effect.text).begins_with(tr("REDIRECT  -%.1f").get_slice("%", 0)) and (effect.direction as Vector2).is_equal_approx((actual.after as Vector2).normalized()):
 			found_redirect = true
-	if not _check(found_redirect, "实际折轨必须产生对应视觉事件"):
+		if effect.get("impulse_target_id") == a.get_instance_id() and effect.kind == MotionFeedback.EffectKind.PULSE and effect.text.is_empty():
+			impulse_label_hidden = true
+	if not _check(found_redirect and impulse_label_hidden, "实际折轨显示速度方向，保留冲击动画且隐藏重叠文字"):
 		return false
 	var exact_cost: float = a.mass * actual.before.distance_to(actual.after) * vector.REDIRECT_COST_SCALE
 	if not _check(absf(exact_cost - float(actual.cost)) < 0.0001 and absf(float(expected.cost) - float(actual.cost)) < 10.0, "释放报价必须与预览使用同一速度矢量规则"):

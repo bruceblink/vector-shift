@@ -468,6 +468,9 @@ msgstr "冲击已达速度上限"
 msgid "LMB / RMB"
 msgstr "左键冲击 / 右键锁定"
 
+msgid "LMB IMPULSE"
+msgstr "左键冲击"
+
 msgid "RMB / SPEED LIMIT"
 msgstr "右键锁定 / 已限速"
 

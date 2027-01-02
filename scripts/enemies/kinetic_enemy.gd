@@ -170,7 +170,7 @@ func _draw() -> void:
 			_draw_air_shooter(tint)
 		_:
 			draw_texture_rect(SENTINEL_TEXTURE, Rect2(-20, -20, 40, 40), false)
-			draw_line(Vector2(-6, 0), Vector2(6, 0), tint, 3.0, true)
+			draw_line(Vector2(0, -4), Vector2(0, 4), tint, 3.0, true)
 	draw_set_transform(Vector2.ZERO, -global_rotation)
 	_draw_attack_warning()
 	draw_rect(Rect2(-23, -35, 46, 5), GUARD_PANEL)
@@ -181,9 +181,12 @@ func _draw() -> void:
 
 # 抵消刚体旋转，仅让外壳的撞角按房间中的冲撞方向翻转。
 func _draw_ground_charger(tint: Color) -> void:
-	draw_set_transform(Vector2.ZERO, -global_rotation, Vector2(_ground_facing(), 1.0))
+	var facing := _ground_facing()
+	var retraction := 4.0 * (1.0 - attack_remaining / GROUND_WINDUP) if attack_state == AttackState.WINDUP else 0.0
+	var offset := Vector2(-retraction * facing, 0.0).rotated(-global_rotation)
+	draw_set_transform(offset, -global_rotation, Vector2(facing, 1.0))
 	draw_texture_rect(CHARGER_TEXTURE, Rect2(-30, -23, 60, 44), false)
-	draw_line(Vector2(-3, -1), Vector2(4, -1), tint, 3.0, true)
+	draw_line(Vector2(0, -2), Vector2(7, -2), tint, 2.4, true)
 	draw_set_transform(Vector2.ZERO)
 
 # 蓄力时发射口将锁定方向转换为刚体局部坐标。静止时只显示中央信号灯。
@@ -209,11 +212,27 @@ func _draw_attack_warning() -> void:
 	if attack_state != AttackState.WINDUP:
 		return
 	var tint := GUARD_WARNING
-	var duration := GROUND_WINDUP if behavior == Behavior.GROUND_CHARGER else AIR_WINDUP
+	var ground_attack := behavior == Behavior.GROUND_CHARGER
+	var duration := GROUND_WINDUP if ground_attack else AIR_WINDUP
 	var progress := clampf(1.0 - attack_remaining / duration, 0.0, 1.0)
-	var length := GROUND_RANGE if behavior == Behavior.GROUND_CHARGER else AIR_RANGE
-	draw_arc(Vector2.ZERO, 28.0, -PI / 2.0, -PI / 2.0 + TAU * progress, 36, tint, 3.0, true)
-	draw_dashed_line(attack_direction * 28.0, attack_direction * length, Color(tint, 0.65), 1.5, 10.0)
-	var tip := attack_direction * 58.0
-	draw_colored_polygon(PackedVector2Array([tip, tip - attack_direction * 11.0 + attack_direction.orthogonal() * 5.0, tip - attack_direction * 11.0 - attack_direction.orthogonal() * 5.0]), tint)
-	draw_string(ThemeDB.fallback_font, Vector2(-35, -46), tr("CHARGE" if behavior == Behavior.GROUND_CHARGER else "SHOT AIM"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, tint)
+	draw_arc(Vector2.ZERO, 28.0, 0.0, TAU, 36, Color(GUARD_PANEL, 0.82), 5.0, true)
+	draw_arc(Vector2.ZERO, 28.0, -PI / 2.0, -PI / 2.0 + TAU * progress, 36, tint, 2.8, true)
+	var side := attack_direction.orthogonal()
+	if ground_attack:
+		# 宽箭头说明冲撞方向，避免和射击的细瞄准线混淆。
+		for distance: float in [43.0, 68.0, 93.0]:
+			var tip := attack_direction * distance
+			var heel := tip - attack_direction * 10.0
+			var points := PackedVector2Array([heel + side * 7.0, tip, heel - side * 7.0])
+			draw_polyline(points, GUARD_PANEL, 5.0, true)
+			draw_polyline(points, tint, 2.2, true)
+	else:
+		draw_dashed_line(attack_direction * 33.0, attack_direction * AIR_RANGE, Color(tint, 0.62), 1.2, 9.0)
+		var tip := attack_direction * 59.0
+		var heel := tip - attack_direction * 12.0
+		draw_colored_polygon(PackedVector2Array([tip, heel + side * 4.0, heel - side * 4.0]), tint)
+	var font := ThemeDB.fallback_font
+	var text := tr("CHARGE" if ground_attack else "SHOT AIM")
+	var label := Vector2(-font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x * 0.5, -46.0)
+	draw_string_outline(font, label, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, GUARD_PANEL)
+	draw_string(font, label, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, tint)

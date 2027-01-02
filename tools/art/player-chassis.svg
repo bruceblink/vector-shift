@@ -1,42 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="72" height="56" viewBox="0 0 72 56">
   <defs>
-    <linearGradient id="ceramic" x2=".4" y2="1">
-      <stop stop-color="#e6ede7"/>
-      <stop offset=".52" stop-color="#c7d2ce"/>
-      <stop offset="1" stop-color="#81969b"/>
+    <linearGradient id="ceramic" x2=".33" y2="1">
+      <stop stop-color="#faf0d8"/><stop offset=".47" stop-color="#d9ddca"/><stop offset="1" stop-color="#81999a"/>
     </linearGradient>
-    <linearGradient id="steel" x2=".5" y2="1">
-      <stop stop-color="#8c9fa7"/>
-      <stop offset="1" stop-color="#425763"/>
+    <linearGradient id="alloy" x2=".28" y2="1">
+      <stop stop-color="#9aadae"/><stop offset=".48" stop-color="#637c84"/><stop offset="1" stop-color="#3a505b"/>
+    </linearGradient>
+    <linearGradient id="tool" x2="0" y2="1">
+      <stop stop-color="#c2a076"/><stop offset="1" stop-color="#896b54"/>
     </linearGradient>
   </defs>
-  <path class="c-recess" d="M9 21h12l4 4v24l-4 4H9l-5-4V27z"/>
-  <path fill="url(#steel)" d="M10 23h10l3 3v22l-3 3H10l-4-3V28z"/>
-  <path class="c-inset" d="M9 28h11v17l-3 3H9z"/>
-  <path fill="#9a805e" d="M11 42h6v4h-6z"/>
-  <path fill="#b8c4c1" d="M10 24h9v2h-9z"/>
-  <path class="c-recess" d="M24 21h25l9 9v16l-8 9H24l-8-8V30z"/>
-  <path fill="url(#ceramic)" d="M25 23h23l8 8v14l-7 8H25l-7-7V31z"/>
-  <path fill="#f2f1e3" d="M25 24h20l2 2H27l-6 7v8l-2-2v-8z"/>
-  <path fill="#536b77" d="M22 41h4v4l4 4h15l5-3 2 1-4 5H25l-5-6z"/>
-  <path fill="#9a805e" d="M23 33h3l-2 5h-3zm5 0h3l-2 5h-3z"/>
-  <path class="c-recess" d="M34 31h10l5 5v8l-5 5H34l-5-5v-8z"/>
-  <path fill="url(#steel)" d="M35 33h8l4 4v6l-4 4h-8l-4-4v-6z"/>
-  <circle cx="39" cy="40" r="5.5" fill="#101922"/>
-  <path fill="#bac7c7" d="M38 32h2v2h-2zm0 14h2v2h-2z"/>
-  <path class="c-recess" d="M47 32h10l5 6v3h5l4 4v6l-4 4H55l-6-5-5-8z"/>
-  <path fill="url(#steel)" d="M48 34h8l4 5v4h7l2 3v4l-3 3H56l-5-4-5-8z"/>
-  <path fill="url(#ceramic)" d="M58 43h8l2 3v2h-8l-4-2z"/>
-  <path class="c-recess" d="M61 47h8v3h-8z"/>
-  <circle cx="54" cy="43" r="3.5" class="c-inset"/>
-  <circle cx="54" cy="43" r="1.4" fill="#a78c65"/>
-  <path class="c-recess" d="M24 15 17 4l3-2 8 11z"/>
-  <path fill="#71858d" d="m19 4 2-1 7 11-2 1z"/>
-  <path fill="#c79b66" d="M16 2h5v4h-5z"/>
-  <path class="c-recess" d="M28 8h19l9 5v9l-8 6H29l-7-6v-8z"/>
-  <path fill="url(#ceramic)" d="M29 10h18l7 4v7l-7 5H30l-6-5v-6z"/>
-  <path fill="#f2f1e3" d="M29 11h17l3 2H28l-3 3v-2z"/>
-  <path class="c-inset" d="M32 15h20v6l-5 3H32l-3-3v-4z"/>
-  <path fill="#101922" d="M34 16h18v4l-5 2H34l-3-2v-2z"/>
-  <circle cx="27" cy="20" r="1.5" fill="#617680"/>
+  <!-- 背部设备、主护板和工具臂向前错开，保留明确的朝向轮廓。 -->
+  <path d="M9 23q2-4 7-3l6 1 6 9-3 19q-3 5-8 5l-7-1q-5-1-5-7l1-17Z" fill="#17262d"/>
+  <path d="M10 25q2-3 6-3l5 1 5 8-3 17q-2 4-7 4l-6-1q-3-1-3-5l1-17Z" fill="url(#alloy)"/>
+  <path d="M9 32h10l-1 14h-8q-3 0-3-3Z" fill="#344b54"/>
+  <path d="m10 44 7 1-1 4-6-1Z" fill="url(#tool)"/>
+  <path d="M18 37q1-9 12-15 7-5 18-2 10 3 12 14l-3 12q-3 9-14 9H29q-13 0-14-11Z" fill="#18292f"/>
+  <path d="M20 37q3-9 12-14 7-3 16-1 9 3 10 12l-3 12q-3 7-12 7H30q-11 0-12-9Z" fill="url(#ceramic)"/>
+  <path d="M23 34q8-12 21-11 6 1 9 4-17-6-31 11Z" fill="#fff4dd" opacity=".83"/>
+  <path d="M20 43q7 2 11 7h13l6-4q3 1-3 5-14 6-23-1Z" fill="#526c72"/>
+  <path d="m24 34 8-6 3 3-6 6-7 3Z" fill="url(#tool)"/>
+  <circle cx="39" cy="40" r="9" fill="#314a50"/>
+  <circle cx="39" cy="40" r="7" fill="#8ca49c"/>
+  <circle cx="39" cy="40" r="5.5" fill="#152931"/>
+  <path d="M46 37q3-6 9-5 6 1 8 8l6 2q3 2 2 7-2 6-9 5l-7-2q-6-3-9-8Z" fill="#192c34"/>
+  <path d="M49 37q3-4 7-3 4 1 5 7l7 3q2 1 1 5-2 4-8 3l-5-2q-5-3-7-7Z" fill="url(#alloy)"/>
+  <path d="M61 43h5q3 1 3 4l-4 2-7-3Z" fill="url(#ceramic)"/>
+  <circle cx="55" cy="41" r="3" fill="#334c52"/>
+  <circle cx="55" cy="41" r="1.35" fill="#c9aa80"/>
+  <path d="M26 15 17 5" stroke="#253942" stroke-width="4" stroke-linecap="round"/>
+  <path d="M26 14 18 4" stroke="#708786" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M15 4h5" stroke="#c8a371" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M22 16q2-8 13-10 15-3 23 5 5 6 1 13-4 5-16 6-15 0-20-5-3-4-1-9Z" fill="#182b33"/>
+  <path d="M24 16q3-7 12-8 14-3 21 4 4 5 0 11-3 4-14 5-14 0-18-4-2-3-1-8Z" fill="url(#ceramic)"/>
+  <path d="M28 13q13-7 25-3-7 0-13 2l-11 6Z" fill="#fff0d4"/>
+  <path d="M32 15q9-4 20-4 6 1 5 7-1 5-9 6l-13 1q-6-1-6-6 0-3 3-4Z" fill="#344e55"/>
+  <path d="M33 17q10-4 21-4 3 1 2 5-1 4-9 5l-11 1q-6-1-5-4Z" fill="#142930"/>
+  <circle cx="27" cy="23" r="1.2" fill="#8f7e67"/>
 </svg>

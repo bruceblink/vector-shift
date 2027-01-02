@@ -404,6 +404,22 @@ func _draw_caption(point: Vector2, message: String, tint: Color) -> void:
 	draw_rect(Rect2(anchor + Vector2(-5, -15), Vector2(extent.x + 10, 23)), Color("101922"))
 	draw_string(font, anchor, message, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, tint)
 
+# 悬停使用开口角框，锁定使用双环。底色保证标记在亮部和暗部都清楚。
+func _draw_target_marker(origin: Vector2, tint: Color) -> void:
+	var shade := Color("101922")
+	if lock_active:
+		draw_arc(origin, 26.0, 0.0, TAU, 40, shade, 5.0, true)
+		draw_arc(origin, 26.0, 0.0, TAU, 40, tint, 2.0, true)
+		draw_arc(origin, 31.0, 0.0, TAU, 40, Color(tint, 0.54), 1.0, true)
+		for axis in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+			draw_line(origin + axis * 29.0, origin + axis * 36.0, tint, 2.0, true)
+		return
+	for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var tip: Vector2 = origin + corner * 24.0
+		var points := PackedVector2Array([tip - Vector2(corner.x * 11.0, 0), tip, tip - Vector2(0, corner.y * 11.0)])
+		draw_polyline(points, shade, 4.0, true)
+		draw_polyline(points, tint, 1.8, true)
+
 func _draw() -> void:
 	if player.is_disabled or not _loadout_valid:
 		return
@@ -414,13 +430,11 @@ func _draw() -> void:
 	var reason := _control_rejection(target)
 	var tint := ACCENT if reason.is_empty() else BLOCKED
 	var speed := target.linear_velocity.length()
-	var ring_radius := 26.0
-	draw_arc(origin, ring_radius, 0.0, TAU, 36, tint, 2.0, true)
-	for axis in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
-		draw_line(origin + axis * 31.0, origin + axis * 38.0, tint, 2.0)
 	if not lock_active:
-		var action_hint := "LMB / RMB" if reason.is_empty() else reason
+		_draw_target_marker(origin, tint)
+		var action_hint := reason
 		if reason.is_empty():
+			action_hint = "LMB IMPULSE" if speed < MIN_REDIRECT_SPEED else "LMB / RMB"
 			var impulse_quote := quote_impulse(target, target.global_position - player.global_position)
 			if impulse_quote.reason == "SPEED LIMIT":
 				action_hint = "RMB / SPEED LIMIT"
@@ -430,12 +444,13 @@ func _draw() -> void:
 		_draw_caption(origin + Vector2(-38, -42), description, tint)
 		return
 	var quote := quote_redirect(target, _pointer_world)
+	tint = ACCENT if quote.reason == "READY" else BLOCKED
+	_draw_target_marker(origin, tint)
 	# 箭头表示速度方向和相对量级，不是承诺未来碰撞路径。
 	var actual: Vector2 = quote.get("before", target.linear_velocity)
 	_draw_arrow(origin, actual.limit_length(720.0) * 0.22, MUTED, 2.0)
 	if quote.has("velocity"):
 		var desired: Vector2 = quote.velocity
-		tint = ACCENT if quote.reason == "READY" else BLOCKED
 		draw_dashed_line(origin, to_local(_pointer_world), Color(tint, 0.42), 1.0, 8.0)
 		_draw_arrow(origin, desired.limit_length(720.0) * 0.22, tint, 3.0)
 		_draw_caption(origin + Vector2(-45, -42), tr("AIM %.1f ENERGY  |  %s") % [float(quote.cost), tr(quote.reason)], tint)
