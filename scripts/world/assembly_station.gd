@@ -6,6 +6,7 @@ enum FreightEncounter { STANDARD, BRAKE_FIELD, MIXED_PATROL, MIXED_BRAKE }
 const BAYS = ["RECEIVING / POWER FEED", "DISPATCH / FREIGHT LINE", "GANTRY CONTROL"]
 const RELAY_BAY := "RELAY SERVICE BAY"
 const AERIAL_BAY := "AERIAL RELAY"
+const AERIAL_WALL = preload("res://assets/assembly_station/station-aerial-wall.png")
 const REBOUND_BAY := "ELASTIC RETURN BAY"
 const CALIBRATION_BAY := "BRAKE CALIBRATION BAY"
 const CROSSFEED_BAY := "CROSSFEED BAY"
@@ -204,6 +205,7 @@ static func _configure_relay_bay(room: Node2D) -> void:
 
 # 计时挑战的中继轨道比检修区更长。守卫开场即可瞄准，玩家可先处理任一侧。
 static func configure_aerial_relay(room: Node2D) -> void:
+	room.wall_texture = AERIAL_WALL
 	var objective := room.get_node("CombatRoom")
 	objective.room_name = AERIAL_BAY
 	objective.instruction = "Strike A into B to power the switch. Return a shot to defeat the air guard."
@@ -402,6 +404,7 @@ func _draw() -> void:
 		var steps: Array = ROUTE_STEPS[dispatch_route]
 		if dispatch_route == DispatchRoute.RELAY and receiver.require_relay:
 			steps = ["CONTACT", "SWITCH", "AIR GUARD"]
+			_draw_aerial_power(online)
 		if dispatch_route == DispatchRoute.CROSSFEED:
 			var ground := get_parent().get_node("GroundMomentumSwitch")
 			if ground.require_brake_recovery:
@@ -411,7 +414,27 @@ func _draw() -> void:
 		_draw_route_progress(steps)
 		if dispatch_route == DispatchRoute.RELAY:
 			var legend := "RELAY INTERLOCK ONLINE" if online else "RELAY INTERLOCK OFFLINE"
+			draw_string_outline(ThemeDB.fallback_font, Vector2(82, 371), tr(legend), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color("101922"))
 			draw_string(ThemeDB.fallback_font, Vector2(82, 371), tr(legend), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, light)
+
+# 开关供电后，地轨灯和配电柜同步变色。灯带位于战斗层后方，给瞄准线和质量标签留出空间。
+func _draw_aerial_power(powered: bool) -> void:
+	var tint := Color("67E3D4") if powered else LAMP
+	for x in range(256, 1060, 96):
+		var port := Vector2(x, 588)
+		var extent := Vector2(17 if powered else 4, 0)
+		# 沿灯管扩散，外层更暗，避免光圈压住配重轮缘。
+		draw_set_transform(port, 0.0, Vector2(1.8, 1.0))
+		for radius in range(22, 0, -2):
+			var alpha := (24 - radius) * (0.0015 if powered else 0.0006)
+			draw_circle(Vector2.ZERO, radius, Color(tint, alpha))
+		draw_set_transform(Vector2.ZERO)
+		draw_line(port - Vector2(20, 0), port + Vector2(20, 0), Color("0D202B"), 7)
+		draw_line(port - extent, port + extent, tint, 2.5, true)
+	if powered:
+		for y in [435, 447, 459]:
+			draw_line(Vector2(1085, y), Vector2(1127, y), Color(tint, 0.15), 10)
+			draw_line(Vector2(1087, y), Vector2(1125, y), tint, 2)
 
 # 与双路墙面两组铜线圈对齐。每路独立从暖色待机灯切换为青色通电灯。
 func _draw_feed_coil(origin: Vector2, powered: bool) -> void:

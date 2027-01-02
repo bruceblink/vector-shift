@@ -5,6 +5,7 @@ extends RigidBody2D
 @export var retire_outside_room := false
 @export var guard_shot := false
 var player_controlled := false
+var show_tracer := false
 var _lifetime := 4.0
 # 路线房间使用固定 1280×720 视口，允许少量边缘余量。
 const ROOM_CLEANUP_BOUNDS := Rect2(-256, -256, 1792, 1232)
@@ -33,6 +34,8 @@ func _on_controlled(target: RigidBody2D, _value: Variant) -> void:
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
+	if show_tracer:
+		queue_redraw()
 	if guard_shot:
 		_lifetime -= delta
 		if _lifetime <= 0.0:
@@ -54,6 +57,18 @@ func _on_body_entered(body: Node) -> void:
 
 func _draw() -> void:
 	var danger := Color("65DACE") if player_controlled else Color("D97470")
+	# 普通守卫的尾焰跟随真实速度。首领的大型能量球由首领脚本绘制外圈。
+	if show_tracer and not linear_velocity.is_zero_approx():
+		var tail := -linear_velocity.normalized().rotated(-global_rotation)
+		var side := tail.orthogonal()
+		var streak := PackedVector2Array([side * 6.0, tail * 37.0, -side * 6.0])
+		draw_colored_polygon(streak, Color(danger, 0.6))
+		draw_line(tail * 5.0, tail * 26.0, Color("FFE7BD"), 1.8, true)
+		draw_circle(Vector2.ZERO, 15.0, Color(danger, 0.16))
+		draw_circle(Vector2.ZERO, 8.5, Color("10212C"))
+		draw_circle(Vector2.ZERO, 7.0, danger)
+		draw_circle(-tail, 3.8, Color("FFF4DB"))
+		return
 	draw_circle(Vector2.ZERO, 12.0, Color(danger, 0.18))
 	draw_circle(Vector2.ZERO, 7.0, danger)
 	draw_line(Vector2(-22, 0), Vector2(-8, 0), danger, 3.0)

@@ -105,6 +105,7 @@ func _release_attack() -> void:
 		if _room_shot_count() >= MAX_ROOM_SHOTS:
 			return
 		var shot := SHOT.instantiate() as RigidBody2D
+		shot.show_tracer = true
 		shot.position = get_parent().to_local(global_position + attack_direction * 34.0)
 		shot.linear_velocity = attack_direction * SHOT_SPEED
 		get_parent().add_child(shot, true)
@@ -176,7 +177,8 @@ func _draw() -> void:
 	draw_rect(Rect2(-23, -35, 46, 5), GUARD_PANEL)
 	draw_rect(Rect2(-22, -34, 44.0 * health_ratio, 3), GUARD_DANGER)
 	var width := ThemeDB.fallback_font.get_string_size(tr(enemy_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-	draw_string(ThemeDB.fallback_font, Vector2(-width * 0.5, 39), tr(enemy_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, GUARD_DANGER)
+	draw_string_outline(ThemeDB.fallback_font, Vector2(-width * 0.5, 39), tr(enemy_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, GUARD_PANEL)
+	draw_string(ThemeDB.fallback_font, Vector2(-width * 0.5, 39), tr(enemy_label), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("EF9187"))
 	draw_set_transform(Vector2.ZERO)
 
 # 抵消刚体旋转，仅让外壳的撞角按房间中的冲撞方向翻转。
@@ -189,12 +191,26 @@ func _draw_ground_charger(tint: Color) -> void:
 	draw_line(Vector2(0, -2), Vector2(7, -2), tint, 2.4, true)
 	draw_set_transform(Vector2.ZERO)
 
-# 蓄力时发射口将锁定方向转换为刚体局部坐标。静止时只显示中央信号灯。
+# 翼片随实际蓄力进度向外展开。炮口对准蓄力开始时的固定方向，发射或被打断时收起。
 func _draw_air_shooter(tint: Color) -> void:
+	if attack_state == AttackState.WINDUP:
+		var charge := smoothstep(0.0, AIR_WINDUP, AIR_WINDUP - attack_remaining)
+		for side in [-1.0, 1.0]:
+			var pivot := Vector2(17 * side, 3)
+			var tip := Vector2((25 + charge * 15) * side, -5 - charge * 16)
+			var heel := tip + Vector2(-8 * side, 15)
+			draw_colored_polygon(PackedVector2Array([pivot, tip, heel, pivot + Vector2(0, 8)]), Color("2B424C"))
+			draw_line(pivot, tip, Color("9AAFAF"), 3.0, true)
+			draw_line(heel, tip, Color(tint, 0.4 + charge * 0.6), 2.5, true)
+		draw_circle(Vector2.ZERO, 22 + 18 * charge, Color(tint, 0.1 * charge))
 	draw_texture_rect(SHOOTER_TEXTURE, Rect2(-32, -22, 64, 44), false)
 	if attack_state == AttackState.WINDUP:
 		var aim := attack_direction.rotated(-global_rotation)
-		draw_line(aim * 5.0, aim * 15.0, tint, 3.0, true)
+		var muzzle := aim * (14.0 + 9.0 * (1.0 - attack_remaining / AIR_WINDUP))
+		draw_line(aim * 4, muzzle, GUARD_PANEL, 9.0, true)
+		draw_line(aim * 4, muzzle, tint, 3.0, true)
+		draw_circle(muzzle, 8.0, Color(tint, 0.23))
+		draw_circle(muzzle, 3.5, Color("FFF1C4"))
 	draw_circle(Vector2.ZERO, 3.5, tint)
 
 func _ground_facing() -> float:
@@ -227,7 +243,9 @@ func _draw_attack_warning() -> void:
 			draw_polyline(points, GUARD_PANEL, 5.0, true)
 			draw_polyline(points, tint, 2.2, true)
 	else:
-		draw_dashed_line(attack_direction * 33.0, attack_direction * AIR_RANGE, Color(tint, 0.62), 1.2, 9.0)
+		# 暗描边让射线在机库夕照和冷色墙面上都可辨认。
+		draw_dashed_line(attack_direction * 33.0, attack_direction * AIR_RANGE, Color(GUARD_PANEL, 0.8), 3.5, 9.0)
+		draw_dashed_line(attack_direction * 33.0, attack_direction * AIR_RANGE, Color(tint, 0.92), 1.6, 9.0)
 		var tip := attack_direction * 59.0
 		var heel := tip - attack_direction * 12.0
 		draw_colored_polygon(PackedVector2Array([tip, heel + side * 4.0, heel - side * 4.0]), tint)

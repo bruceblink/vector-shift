@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520">
+  <defs>
+    <!-- 日光从半开的机库门照进来。远处的塔群分三层，右侧留出射击守卫的暗背景。 -->
+    <linearGradient id="dusk" x2=".08" y2="1">
+      <stop stop-color="#1e3747"/><stop offset=".44" stop-color="#537586"/>
+      <stop offset=".64" stop-color="#96a6a0"/><stop offset=".76" stop-color="#c19a80"/><stop offset="1" stop-color="#394b58"/>
+    </linearGradient>
+    <radialGradient id="haze">
+      <stop stop-color="#ffd79c" stop-opacity=".88"/><stop offset=".38" stop-color="#edab79" stop-opacity=".53"/>
+      <stop offset="1" stop-color="#cc917d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#101d26" stop-opacity="0"/><stop offset=".55" stop-color="#132430" stop-opacity=".54"/>
+      <stop offset="1" stop-color="#101b24"/>
+    </linearGradient>
+    <linearGradient id="shadow">
+      <stop stop-color="#162332" stop-opacity="0"/><stop offset=".68" stop-color="#132435" stop-opacity=".64"/>
+      <stop offset="1" stop-color="#0c1c2a" stop-opacity=".9"/>
+    </linearGradient>
+    <linearGradient id="arch" x2=".23" y2="1">
+      <stop stop-color="#49616a"/><stop offset=".48" stop-color="#354b57"/><stop offset="1" stop-color="#152936"/>
+    </linearGradient>
+    <linearGradient id="brass" x2="0" y2="1">
+      <stop stop-color="#b98a63"/><stop offset=".4" stop-color="#735246"/><stop offset="1" stop-color="#303844"/>
+    </linearGradient>
+    <radialGradient id="lamp">
+      <stop stop-color="#ffc583" stop-opacity=".62"/><stop offset=".35" stop-color="#fc9954" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#d97535" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x2=".1" y2="1">
+      <stop stop-color="#b6e1d9" stop-opacity=".36"/><stop offset="1" stop-color="#6cbad1" stop-opacity="0"/>
+    </linearGradient>
+    <g id="spire">
+      <path d="M-16 0v-86l7-5v-34h19v33l8 6V0Zm-6-99h44v5h-44Zm14-37h15v6H-8Z"/>
+      <path d="M-2-125v-46H1v46Zm8 0v-25h2v25Zm-19 22v-11h26v11Z"/>
+      <path d="M-8-81h14v52H-8Z" fill="#aec0b4" opacity=".15"/>
+      <path d="M-13-90h12m4 0h9m-25 18h6m-6 6h6" stroke="#f2b780" opacity=".68" stroke-width="2"/>
+    </g>
+    <g id="ferry">
+      <path d="M0 0 16-9l18-4 12 3 10 6 41 1-3-5 11-1 6 6 4 6-14 4-74 3-18-2Z"/>
+      <path d="m17-4 22-3m15 8h35" stroke="#deb889" stroke-width="2" opacity=".8"/>
+      <path d="M29 6h39l-9 9H36Zm77-8 23-3-1 6-25 4Z"/>
+    </g>
+    <g id="rib">
+      <path d="M-16 0v-309l59-83h27l-57 90V0Z" fill="#162733"/>
+      <path d="M-10 0v-306l58-82h9L4-302V0Z" fill="url(#arch)"/>
+      <path d="M6-35v-266l53-86" stroke="#789198" stroke-width="2" opacity=".4" fill="none"/>
+      <path d="M-16-230h30v10h-30Zm0 117h30v10h-30Z" fill="#263844"/>
+    </g>
+    <pattern id="windows" width="47" height="15" patternUnits="userSpaceOnUse">
+      <path d="M2 2h8v3H2Zm11 0h3v3h-3Zm12 1h13v2H25Z" fill="#d7ab7c" opacity=".34"/>
+    </pattern>
+    <pattern id="grille" width="29" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 0h29v6H0Z" fill="#142330"/>
+      <path d="M0 6h29v1H0Z" fill="#82948e" opacity=".25"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="520" fill="url(#dusk)"/>
+  <ellipse cx="383" cy="336" rx="354" ry="166" fill="url(#haze)"/>
+  <circle cx="383" cy="336" r="32" fill="#ffe7b0" opacity=".85"/>
+  <path d="M84 315q35-6 97-6 19-14 86-3l139 12-112-2-26 3Zm305 14 56-5q21-8 46-6l14-7q37-2 57 6l119 14Zm-186 23 136-16 30 3 58 2 33 8Z" fill="#ffd3a2" opacity=".42"/>
+  <path d="m142 331 207-9m-57 30 227-10m-17-31 206 8" stroke="#fff3c7" opacity=".31" stroke-width="2"/>
+  <path d="M0 382 112 344l28-3 39-27 55 30 24 6 24 17 28-3 49 22 57-16 65-21 33 4 49-25 28-4 85-42 57 21 15 21 155 35 115-32 214-62v297H0Z" fill="#626778" opacity=".48"/>
+  <g fill="#526272" opacity=".65">
+    <use href="#spire" transform="translate(240 412) scale(.66)"/>
+    <use href="#spire" transform="translate(263 409) scale(.41)"/>
+    <use href="#spire" transform="translate(485 422) scale(.55)"/>
+    <use href="#spire" transform="translate(516 427) scale(.86)"/>
+    <use href="#spire" transform="translate(570 426) scale(.65)"/>
+    <use href="#spire" transform="translate(773 404) scale(.82)"/>
+    <path d="M139 416v-50h59v19h23v-16h67v19h34v-13h27v22h74v-19h45v-5h94v-16h119v43Z"/>
+  </g>
+  <g fill="#374a59">
+    <use href="#ferry" transform="translate(426 291) scale(.78) rotate(-5)"/>
+    <use href="#ferry" transform="translate(544 303) scale(.26)"/>
+    <use href="#ferry" transform="translate(312 325) scale(.19)"/>
+    <use href="#spire" transform="translate(194 450) scale(1.27)"/>
+    <use href="#spire" transform="translate(662 442) scale(1.34)"/>
+    <path d="M0 400h256l25 18h101v-7h147v-32h71v-35h73v29h124v103H0Z"/>
+    <path d="M91 389q184 49 509-28v14q-320 72-509 26Z"/>
+    <path d="M133 386Q354 425 627 346M212 287q160 161 449 8" fill="none" stroke="#384c57" stroke-width="2"/>
+  </g>
+  <path d="M94 422h124v-14h52v22h200v-10h72v-34h57v-32h54v66H94Z" fill="url(#windows)"/>
+  <rect x="415" width="625" height="520" fill="url(#shadow)"/>
+  <rect y="307" width="1280" height="213" fill="url(#shade)"/>
+
+  <!-- 机库拱门与墙后的悬挂电缆。下沿给角色、轨道和开关留出空间。 -->
+  <path fill="#172937" d="M0 0h1280v520H892l9-181-54-74-171-138H321L144 269v251H0Z"/>
+  <path fill="url(#arch)" d="M0 0h1280v520h-81V272l-64-91H957l-50 51-159-131H280L112 246v274H0Z"/>
+  <path d="m112 429 1-180L279 100h468l160 132m-769 201V266l173-146h374l166 136" fill="none" stroke="#a0a7a1" stroke-width="3" opacity=".37"/>
+  <path fill="#0f202b" d="M0 47h1280v59H0Zm955 271 26-75h196v182H955Z"/>
+  <path fill="url(#grille)" d="M967 325l27-65h159v119H967ZM17 298h69v117H17Zm1198-149h65v294h-65Z"/>
+  <use href="#rib" x="96" y="518"/>
+  <use href="#rib" transform="translate(955 518) scale(-1 1)"/>
+  <use href="#rib" transform="translate(1200 518) scale(-1 1)"/>
+  <path d="M126 191q62 210 184 44M96 175q72 218 196 54m386-47q52 180 263 82m-277-86q77 169 236 83" stroke="#14232c" stroke-width="4" fill="none"/>
+  <path d="M4 443h111l63-43 128 26 54 26 267 2 74-34 152-3 21-19h141l19 12h246v110H0Z" fill="#152631"/>
+  <path d="M0 449h170l37-22 239 52h142l161-44h119m100-19h312" fill="none" stroke="#40505a" stroke-width="5"/>
+  <path d="M34 475V283q0-17 17-17h55m1071 144 28-13V178q0-20 20-20h41" fill="none" stroke="#0c1921" stroke-width="18"/>
+  <path d="M34 475V283q0-17 17-17h55m1071 144 28-13V178q0-20 20-20h41" fill="none" stroke="url(#brass)" stroke-width="10"/>
+  <path d="M42 472V287q0-13 14-13h51m1072 143 34-16V179q0-14 16-14h38" fill="none" stroke="#596461" stroke-width="2"/>
+  <path fill="url(#beam)" d="m625 253-92 167h208l-76-167Zm404 6-40 137h123l-53-137Z"/>
+  <path d="M622 254h43m362 6h33" stroke="#a5c3b8" stroke-width="3" stroke-linecap="round"/>
+  <rect y="394" width="1280" height="126" fill="url(#shade)"/>
+  <g fill="url(#lamp)">
+    <ellipse cx="174" cy="426" rx="108" ry="86"/>
+    <ellipse cx="1144" cy="321" rx="132" ry="116"/>
+  </g>
+  <path d="m147 425 49-1m929-104h43" fill="none" stroke="#23252b" stroke-width="10" stroke-linecap="round"/>
+  <path d="m147 425 49-1m929-104h43" fill="none" stroke="#e9b379" stroke-width="3" stroke-linecap="round"/>
+</svg>
