@@ -1,128 +1,151 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520">
   <defs>
-    <linearGradient id="concrete" x2="0" y2="1">
-      <stop stop-color="#1b2932"/>
-      <stop offset=".34" stop-color="#2d3b44"/>
-      <stop offset=".68" stop-color="#253039"/>
-      <stop offset="1" stop-color="#141e26"/>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#273e49"/>
+      <stop offset=".38" stop-color="#3a5158"/>
+      <stop offset=".74" stop-color="#354449"/>
+      <stop offset="1" stop-color="#171f26"/>
     </linearGradient>
-    <linearGradient id="fascia" x2="0" y2="1">
-      <stop stop-color="#3a4a52"/>
-      <stop offset=".06" stop-color="#2f3f48"/>
-      <stop offset=".63" stop-color="#27353d"/>
-      <stop offset="1" stop-color="#1b252d"/>
+    <linearGradient id="steel" x2=".19" y2="1">
+      <stop stop-color="#6b7774"/>
+      <stop offset=".27" stop-color="#4a5b5d"/>
+      <stop offset=".72" stop-color="#33454c"/>
+      <stop offset="1" stop-color="#222f38"/>
     </linearGradient>
-    <linearGradient id="pillar" x2="1" y2="0">
-      <stop stop-color="#16212a"/>
-      <stop offset=".12" stop-color="#35434c"/>
-      <stop offset=".22" stop-color="#2a3942"/>
-      <stop offset=".78" stop-color="#243139"/>
-      <stop offset="1" stop-color="#17222a"/>
+    <linearGradient id="recess" x2="0" y2="1">
+      <stop stop-color="#141e25"/>
+      <stop offset=".52" stop-color="#292e30"/>
+      <stop offset="1" stop-color="#1a242a"/>
     </linearGradient>
-    <linearGradient id="ceramic" x2="1" y2="0">
-      <stop stop-color="#3d4649"/>
-      <stop offset=".22" stop-color="#606465"/>
-      <stop offset=".48" stop-color="#4e5659"/>
-      <stop offset="1" stop-color="#313b40"/>
+    <linearGradient id="corridor" x2=".76" y2="1">
+      <stop stop-color="#23353d"/>
+      <stop offset=".56" stop-color="#445b5d"/>
+      <stop offset="1" stop-color="#23373e"/>
     </linearGradient>
-    <linearGradient id="copper" x2="1" y2="0">
-      <stop stop-color="#383437"/>
-      <stop offset=".2" stop-color="#5f4f47"/>
-      <stop offset=".44" stop-color="#544640"/>
-      <stop offset="1" stop-color="#3c3738"/>
+    <linearGradient id="copper">
+      <stop stop-color="#493836"/>
+      <stop offset=".24" stop-color="#896755"/>
+      <stop offset=".48" stop-color="#a78468"/>
+      <stop offset=".7" stop-color="#72574a"/>
+      <stop offset="1" stop-color="#483a38"/>
     </linearGradient>
-    <linearGradient id="bottom-shade" x2="0" y2="1">
+    <linearGradient id="porcelain" x2=".24" y2="1">
+      <stop stop-color="#b2a58d"/>
+      <stop offset=".42" stop-color="#867c6b"/>
+      <stop offset=".76" stop-color="#585a54"/>
+      <stop offset="1" stop-color="#3a4546"/>
+    </linearGradient>
+    <linearGradient id="floor-shade" x2="0" y2="1">
       <stop stop-color="#101922" stop-opacity="0"/>
-      <stop offset="1" stop-color="#101922" stop-opacity=".8"/>
+      <stop offset=".65" stop-color="#121d26" stop-opacity=".69"/>
+      <stop offset="1" stop-color="#121d26" stop-opacity=".96"/>
     </linearGradient>
-    <radialGradient id="worklight" cx=".38" cy=".44" r=".49">
-      <stop stop-color="#728079" stop-opacity=".15"/>
-      <stop offset="1" stop-color="#728079" stop-opacity="0"/>
+    <radialGradient id="worklight">
+      <stop stop-color="#e1a670" stop-opacity=".43"/>
+      <stop offset=".42" stop-color="#cb8e64" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#c48c67" stop-opacity="0"/>
     </radialGradient>
-    <pattern id="louver" width="8" height="7" patternUnits="userSpaceOnUse">
-      <path fill="#2e3b43" d="M0 0h8v2H0z"/>
-      <path fill="#131d25" d="M0 3h8v3H0z"/>
+    <radialGradient id="spill">
+      <stop stop-color="#bb8964" stop-opacity=".29"/>
+      <stop offset="1" stop-color="#ad795a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="haze">
+      <stop stop-color="#bac5a9" stop-opacity=".27"/>
+      <stop offset="1" stop-color="#91aeba" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#11171d" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#11171d" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="wear" width="133" height="109" patternUnits="userSpaceOnUse">
+      <path fill="none" stroke="#e5d7ba" stroke-width=".7" opacity=".13" d="M4 33l21-2m30 13 7-1m38 45 19 1M18 96l8-1 7 1M108 28l6-1M10 58l2 4m72 38 19-1M69 11l26-2"/>
+      <path fill="none" stroke="#101c23" opacity=".18" d="M2 68l25-4m47-44 27 2m15 35 4 2M33 17l8-2M53 89l-5 7m80-8-4 4M65 64l16-1"/>
     </pattern>
-    <pattern id="tread" width="13" height="8" patternUnits="userSpaceOnUse">
-      <path fill="#47423e" d="M0 0h5l8 8H8Z"/>
-    </pattern>
-    <g id="column">
-      <path fill="#15212a" d="M0 0h59v395l18 39v86H-18v-86l18-39Z"/>
-      <path fill="url(#pillar)" d="M4 0h51v398l16 39v83h-83v-83l16-39Z"/>
-      <path fill="#3a4a52" d="M11 0h2v400L-3 439v50h-2v-51l16-39Z"/>
-      <path fill="#1c2931" d="M40 0h7v403l17 38v49h-7v-47l-17-39Z"/>
-      <path fill="#17222b" d="M-10 461h78v5h-78zm0 14h78v3h-78Z"/>
+    <clipPath id="service-opening">
+      <path d="M836 463V282q0-112 86-142 62-20 192-18 69 1 86 61l16 262Z"/>
+    </clipPath>
+    <g id="bolt">
+      <circle r="3.7" fill="#273237"/>
+      <path d="M-2.2-1.2q2.2-3 4.4 0" fill="none" stroke="#7b7a6a" stroke-width=".8"/>
     </g>
-    <g id="fastener">
-      <circle r="4" fill="#111b23"/>
-      <circle cy="-1" r="2.5" fill="#46535a"/>
-      <path stroke="#23313b" d="M-1.5 0h3"/>
+    <g id="ceramic-ring">
+      <path fill="#252b2d" d="M-39 4q0-6 12-8 27-5 54 0 12 2 12 8v7q-4 9-39 9-36 0-39-9Z"/>
+      <path fill="url(#porcelain)" d="M-37 3q3-6 16-7 21-3 42 0 13 1 16 7v7q-3 6-37 7-34-1-37-7Z"/>
+      <path fill="none" stroke="#cfb995" stroke-width="1.2" opacity=".45" d="M-31 1q22-6 56-2"/>
     </g>
     <g id="insulator">
-      <path fill="#171f24" d="M-13 0h26v18l9 10v61l-8 8v15h-28V97l-8-8V28l9-10Z"/>
-      <path fill="url(#copper)" d="M-9 0H9v23l7 6v55l-5 9v16h-22V93l-5-9V29l7-6Z"/>
-      <path fill="url(#ceramic)" d="M-21 27h42l4 5v4l-5 4h-40l-5-4v-4Zm0 14h42l4 5v4l-5 4h-40l-5-4v-4Zm0 14h42l4 5v4l-5 4h-40l-5-4v-4Zm0 14h42l4 5v4l-5 4h-40l-5-4v-4Z"/>
-      <path fill="#8b8880" opacity=".28" d="M-17 28h20v2h-20zm0 14h20v2h-20zm0 14h20v2h-20zm0 14h20v2h-20Z"/>
-      <path fill="#2a3238" d="M-25 35h50v2h-50zm0 14h50v2h-50zm0 14h50v2h-50zm0 14h50v2h-50Z"/>
-      <path fill="#3e4a4e" d="M-17 100h34v11h-34Z"/>
+      <ellipse cy="114" rx="58" ry="15" fill="url(#shadow)"/>
+      <path d="M-14-14h28v101l7 18h-42l7-18Z" fill="url(#copper)"/>
+      <rect x="-25" y="101" width="50" height="12" rx="4" fill="url(#steel)"/>
+      <use href="#ceramic-ring" y="67"/>
+      <use href="#ceramic-ring" y="51"/>
+      <use href="#ceramic-ring" y="35"/>
+      <use href="#ceramic-ring" y="19"/>
+      <rect x="-18" y="2" width="36" height="12" rx="5" fill="url(#copper)"/>
     </g>
   </defs>
 
-  <!-- 大块钢板与支撑柱构成远墙，低对比度保留 HUD 和前景空间。 -->
-  <rect width="1280" height="520" fill="url(#concrete)"/>
-  <path fill="#1e2a32" d="M0 158h1280v4H0zm0 39h1280v2H0zm0 269h1280v10H0Z"/>
-  <path fill="#34444b" d="M0 162h1280v2H0zm0 313h1280v2H0Z"/>
-  <path fill="#16222a" d="M0 24h1280v52H0Z"/>
-  <path fill="url(#fascia)" d="M0 30h1280v38H0Z"/>
-  <path fill="#213038" d="M0 39h1280v5H0zm0 17h1280v4H0Z"/>
-  <path fill="#6c5750" opacity=".38" d="M0 47h1280v3H0Z"/>
-  <use href="#column" x="21"/>
-  <use href="#column" x="260"/>
-  <use href="#column" x="760"/>
-  <use href="#column" x="1211"/>
-  <path fill="#1b2a33" d="M100 127h126v188H100zm716-10h372v73H816Z"/>
-  <path fill="#293943" d="M105 132h116v178H105zm716-10h362v63H821Z"/>
-  <path fill="#20303a" d="M115 144h95v148h-95zm722-12h330v4H837Z"/>
+  <!-- 远墙的弧形开口露出更深的检修通道。灯光与可交互区域错开。 -->
+  <rect width="1280" height="520" fill="url(#wall)"/>
+  <path fill="#2a3b44" d="M0 0h1280v27H0zm0 123 1280-7v14L0 139Z"/>
+  <path fill="none" stroke="#71918f" stroke-width="2" opacity=".3" d="M0 29h1280M0 139l1280-9"/>
+  <path fill="#27383f" opacity=".57" d="M18 49h145l34 54H18zm215 0h342l32 55H265zm782-1h202v56H984Z"/>
+  <path fill="none" stroke="#1d2b31" stroke-width="7" stroke-linecap="round" d="M87 62v95q0 34-28 60t-28 61v162m174-380v97q0 32-25 53t-25 51v118m555-330v211q0 27 27 27h75"/>
+  <path fill="none" stroke="#82928a" stroke-width="2" opacity=".27" d="M84 61v98q0 30-29 57t-28 60v150m174-366v98q0 29-27 50t-25 55v116m557-337v220q0 30 29 30h63"/>
+  <path fill="#23323a" d="M810 465V279q0-128 102-162 65-21 202-20 89 1 112 79l20 278Z"/>
+  <path fill="url(#steel)" d="M821 463V283q0-122 94-154 63-21 203-20 77 1 98 71l19 275Z"/>
+  <g clip-path="url(#service-opening)">
+    <rect x="823" y="111" width="423" height="359" fill="url(#corridor)"/>
+    <ellipse cx="1120" cy="234" rx="231" ry="154" fill="url(#haze)"/>
+    <path d="M1221 198 1032 248l-22 162 228 51V189Z" fill="#2d4148"/>
+    <path d="m1221 201-189 47m-22 162 228 51m-179-224-17 180m59-192-13 203m65-218-8 230" fill="none" stroke="#60777a" stroke-width="2" opacity=".5"/>
+    <path fill="#2d434a" d="M828 157q75-26 148-2 34 12 42 60l-43 199-34-2 20-184q1-33-26-38-44-11-104 7Z"/>
+    <path fill="none" stroke="#83968d" stroke-width="2" opacity=".45" d="M848 154q66-19 126 7 28 12 35 57l-41 186"/>
+    <path d="M936 244q45 0 60 17l-32 117-22 3q17-56 26-100l-32-11Z" fill="#526867" opacity=".62"/>
+    <path fill="#222f36" d="m836 328 107-8 2 50 59 22 202-18 25 92-395 5Z"/>
+    <path d="m837 327 107-7m0 50 60 22 202-18m-183 32 182-18" fill="none" stroke="#71817b" stroke-width="2" opacity=".41"/>
+    <path d="M836 138q61 4 112 12 81 14 126 27" fill="none" stroke="#252f32" stroke-width="10"/>
+    <path d="M836 136q61 4 112 12 81 14 126 27" fill="none" stroke="#8a7864" stroke-width="3"/>
+    <ellipse cx="1135" cy="300" rx="110" ry="119" fill="url(#haze)" opacity=".58"/>
+  </g>
+  <path fill="none" stroke="#8c998a" stroke-width="2" opacity=".57" d="M822 423V283q0-122 93-153 63-21 202-19 75 1 97 69"/>
+  <path fill="none" stroke="#171f26" stroke-width="5" opacity=".7" d="M836 433V282q0-109 86-142 63-21 191-16"/>
+  <path fill="#222c31" d="M0 352q45-14 96-14l9 83-23 50H0Z"/>
+  <path fill="#3a494a" d="M0 353q38-12 91-13l3 10Q43 350 0 367Z"/>
 
-  <!-- 收料区的供电设备与检修门为固定背景。动态信号使用实际机关状态。 -->
-  <path fill="#131e26" d="M290 212h435l24 38v151l-30 49H312l-29-36V239Z"/>
-  <path fill="url(#fascia)" d="M302 219h417l23 34v146l-26 43H317l-28-33V242Z"/>
-  <path fill="#4b585a" d="M302 219h417l23 34v6l-25-34H304l-15 22v-5Z"/>
-  <path fill="#19252d" d="M331 252h356l27 24v109l-28 34H338l-24-26V274Z"/>
-  <path fill="#111b23" d="M339 258h344l25 22v103l-25 30H343l-23-22V277Z"/>
-  <path fill="#222f36" d="M356 270h309l21 19v82l-17 26H353l-21-22v-85Z"/>
-  <path fill="#172229" d="M342 349h332v17H342zm0 33h332v6H342Z"/>
-  <path fill="#303e45" d="M344 347h327v3H344zm0 39h327v3H344Z"/>
-  <path fill="none" stroke="#252a2e" stroke-width="20" stroke-linejoin="round" d="M383 279v-16l21-26h242m-166 42v-12l18-21h148m-69 33 18-24h51"/>
-  <path fill="none" stroke="#5c4a42" stroke-width="12" stroke-linejoin="round" d="M383 279v-16l21-26h242m-166 42v-12l18-21h148m-69 33 18-24h51"/>
-  <path fill="none" stroke="#74645b" stroke-width="2" stroke-linejoin="round" d="M379 277v-16l23-28h242m-168 44v-12l20-23h148m-72 35 20-26h52"/>
-  <use href="#insulator" x="383" y="278"/>
-  <use href="#insulator" x="480" y="278"/>
-  <use href="#insulator" x="577" y="278"/>
-  <path fill="#151f27" d="M624 257h48l17 19v93l-13 24h-52Z"/>
-  <path fill="url(#fascia)" d="M630 263h40l13 15v90l-11 19h-42Z"/>
-  <path fill="url(#louver)" d="M639 288h34v67h-34Z"/>
-  <path fill="#50463f" d="M637 368h28v4h-28Z"/>
-  <path fill="url(#tread)" d="M322 424h114v8H322zm290 0h80v8h-80Z"/>
-  <use href="#fastener" x="304" y="244"/>
-  <use href="#fastener" x="730" y="262"/>
-  <use href="#fastener" x="306" y="403"/>
-  <use href="#fastener" x="711" y="425"/>
+  <!-- 馈电设备的壳体与绝缘子受暖色检修灯照亮，通电灯由场景绘制。 -->
+  <ellipse cx="470" cy="396" rx="364" ry="97" fill="url(#shadow)"/>
+  <path fill="#19232a" d="M212 390v-92q0-44 42-60 69-26 206-25l203 10q76 4 86 46l13 98q4 53-49 67l-405 18q-96 3-96-62Z"/>
+  <path fill="url(#steel)" d="M225 385v-85q0-41 37-55 65-24 200-24l198 10q70 4 80 43l12 91q6 49-43 62l-401 16q-83 3-83-58Z"/>
+  <path fill="none" stroke="#b1a389" stroke-width="2" opacity=".39" d="M225 374v-74q0-41 37-55 65-24 200-24l197 10q70 4 80 43"/>
+  <path fill="url(#recess)" d="M258 379v-74q0-29 27-39 60-20 181-20l174 7q65 3 74 36l11 79q4 30-28 39l-373 17q-66 3-66-45Z"/>
+  <path fill="none" stroke="#1b2024" stroke-width="7" d="M263 375v-68q0-23 21-34 59-22 181-21l174 7q63 3 70 30"/>
+  <path fill="none" stroke="#807260" stroke-width="2" opacity=".43" d="M237 380q0 49 68 51l400-15q39-5 36-46m-478 15q6 36 60 32l373-15"/>
+  <ellipse cx="423" cy="324" rx="156" ry="109" fill="url(#worklight)"/>
+  <path d="M276 396q34 4 80 3l266-11" fill="none" stroke="#747369" stroke-width="6" opacity=".42"/>
+  <path d="M330 311v-17q0-17 27-21 62-10 175-12m-97 45v-16q0-17 31-19l127-3m-51 36v-16q0-13 27-14l56 1" fill="none" stroke="#24252a" stroke-width="17" stroke-linecap="round"/>
+  <path d="M329 308v-18q0-16 27-21 62-10 175-12m-97 45v-16q0-16 31-19l127-3m-51 36v-16q0-13 27-14l56 1" fill="none" stroke="url(#copper)" stroke-width="10" stroke-linecap="round"/>
+  <use href="#insulator" x="329" y="289"/>
+  <use href="#insulator" x="434" y="286"/>
+  <use href="#insulator" x="541" y="282"/>
+  <rect x="616" y="288" width="75" height="106" rx="14" fill="#21282c"/>
+  <rect x="622" y="292" width="64" height="96" rx="11" fill="url(#steel)"/>
+  <path fill="none" stroke="#263133" stroke-width="3" stroke-linecap="round" d="M635 308h39m-39 8h39m-39 8h39m-39 8h39m-39 8h39m-39 8h24"/>
+  <rect x="633" y="364" width="36" height="13" rx="4" fill="#293534"/>
+  <rect x="637" y="368" width="28" height="4" rx="1" fill="#5a6354"/>
+  <use href="#bolt" x="242" y="298"/>
+  <use href="#bolt" x="712" y="267"/>
+  <use href="#bolt" x="267" y="414"/>
+  <use href="#bolt" x="724" y="404"/>
+  <path fill="url(#wear)" d="M230 291q4-31 59-44l343-17q90 2 106 46l9 103q-2 31-44 42l-396 19q-81-2-80-58Z"/>
 
-  <path fill="#17232c" d="M827 237h310l26 25v156l-28 32H827l-20-32V261Z"/>
-  <path fill="url(#fascia)" d="M831 244h302l23 22v150l-25 27H831l-17-27V264Z"/>
-  <path fill="#202d35" d="M840 266h284l15 15v117l-21 21H843l-15-18V279Z"/>
-  <path fill="#344248" d="M841 265h283v2H841zm-8 54h299v2H833zm0 36h299v2H833Z"/>
-  <path fill="#19252d" d="M833 322h299v3H833zm0 36h299v3H833Z"/>
-  <path fill="url(#louver)" d="M855 378h116v20H855Z"/>
-  <path fill="#3c474b" d="M868 287h52v5h-52Zm0 10h35v2h-35Z"/>
-  <use href="#fastener" x="829" y="268"/>
-  <use href="#fastener" x="1144" y="272"/>
-  <use href="#fastener" x="836" y="423"/>
-  <use href="#fastener" x="1139" y="423"/>
-
-  <path fill="#16212a" d="M89 451h1110v10H89Z"/>
-  <path fill="#35434b" d="M89 451h1110v2H89Z"/>
-  <rect width="1280" height="520" fill="url(#worklight)"/>
-  <rect y="345" width="1280" height="175" fill="url(#bottom-shade)"/>
+  <!-- 左侧常亮检修灯提供环境光。下方留给角色、配重和动量开关。 -->
+  <ellipse cx="216" cy="282" rx="198" ry="121" fill="url(#spill)"/>
+  <ellipse cx="194" cy="272" rx="92" ry="51" fill="url(#worklight)"/>
+  <path d="M149 272h81" stroke="#432f2a" stroke-width="13" stroke-linecap="round"/>
+  <path d="M154 272h74" stroke="#a77d5d" stroke-width="5" stroke-linecap="round"/>
+  <path d="M158 272h66" stroke="#c29a73" stroke-width="1.8" stroke-linecap="round"/>
+  <path fill="url(#wear)" opacity=".76" d="M0 141h202v195H0zm759-7h62v296h-62zm473 14h48v295h-48Z"/>
+  <path fill="none" stroke="#5d6760" stroke-width="2" opacity=".44" d="M27 443q123 3 227 18 120 15 282 3l258-15 461 4"/>
+  <rect y="360" width="1280" height="160" fill="url(#floor-shade)"/>
 </svg>
