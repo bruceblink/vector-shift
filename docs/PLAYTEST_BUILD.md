@@ -57,6 +57,7 @@ P4 本地验收使用 Windows 和 macOS 的本机运行记录，详见 [开发�
 
 - WSL Ubuntu 24.04 使用官方 Godot `4.7.2.stable.official.ed1daf0bf` 从 `220681399b86ce68a6aa9ac437c369413011ffaa` 导出三平台归档。文件树为 `be84e84e6a02b2d5ab81405afae9d4a4e5d34596`。各资源包通过 182 项内容检查，三份归档均通过 SHA-256 校验。归档和证据位于 `.export/playtest/220681399b86ce68a6aa9ac437c369413011ffaa/`。[源提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53248415465)
 - Linux 最终归档通过无头启动。在 Xvfb 和 Mesa 环境中，测试脚本以默认速度用系统键鼠完成四个实验室房间，并通过游戏按钮保存报告。报告通过身份及结构校验。重试 0 次，模拟用时 12.1 秒，最低离场耐久 100。证据见 `linux-blackbox/`。
+- Linux 最终归档在 WSL Ubuntu 24.04 的 Xvfb 实窗以默认速度运行。游戏使用 PulseAudio 驱动，测试只录取游戏进程写入独立虚拟输出的双声道 44.1 kHz、16 位 PCM。环境声峰值为 1178，鼠标冲击后升至 19633。装配菜单、暂停和静音时采样均为零。恢复后有环境声，游戏界面将音量设为 40% 并保存，测得的均方根幅度从 383.93 降至 188.96。测试结束后移除了临时输出。同期 Windows 没有活动音频输出设备，WSLg 默认的 `RDPSink` 两次均未能持续提供采样。实际扬声器或耳机播放仍待验收。证据见 `linux-wslg-audio/`。
 - Windows 从最终 ZIP 解包运行 `VectorShift.exe`。在 1920×1080 OpenGL 实窗以系统键鼠验证 D 短按、跳跃、闪避和冲击。暂停期间重复短按 D，恢复后角色保持原位。分别从活动教学房和暂停中的装配站收料区用 Alt+F4 退出。两次进程均结束，日志无对象泄漏警告，隔离目录未生成通关记录。默认 WASAPI 无法打开本机输出设备，游戏回退至虚拟音频驱动。暂停退出检查直接指定虚拟驱动。日志见 `windows-native-keyboard/`、`windows-native-active-close/` 和 `windows-native-paused-close/`。
 - Windows 从同一 ZIP 重新解包，在隔离存档目录运行 `VectorShift.exe`，使用 1920×1080 OpenGL 实窗、虚拟音频驱动和标准装备。Computer Use 以系统键鼠和默认速度完成实验室四房间。教学房点击运动中的配重边缘，实际消耗能量并完成折轨。动量中继房通过刚体碰撞激活开关。综合房用左键冲量将弹体打回悬空守卫并清场。
 - 通过游戏按钮保存的 JSON 已通过构建身份与结构检查。报告记录最低离场耐久 64、整房重试 0 次，综合房曾用空格复活。墙钟时间 1044.873 秒包含工具等待，暂停时间为 78.999 秒。这次运行用于检查通关和报告保存。日志无对象泄漏警告。证据见 `windows-native-laboratory-20270102-125630/`。
