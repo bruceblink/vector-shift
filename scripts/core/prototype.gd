@@ -14,7 +14,8 @@ const Suspension = preload("res://scripts/core/station_suspension.gd")
 const Unlocks = preload("res://scripts/equipment/station_unlocks.gd")
 const Catalog = preload("res://scripts/equipment/equipment_catalog.gd")
 const AudioRelease = preload("res://scripts/audio/audio_release.gd")
-const TimeTrial = preload("res://scripts/core/crossfeed_time_trial.gd")
+const TimeTrial = preload("res://scripts/core/time_trial.gd")
+const TrialClock = preload("res://scripts/ui/trial_clock.gd")
 const MIN_WINDOW_SIZE := Vector2i(1920, 1080)
 enum RunMode { LABORATORY, STATION, TIME_TRIAL }
 
@@ -61,6 +62,9 @@ var _reward_offer: Array[Driver.Upgrade] = []
 var station_progress_path := Progress.PATH
 var station_suspension_path := Suspension.PATH
 var time_trial_path := TimeTrial.PATH
+var sprint_path := TimeTrial.SPRINT_PATH
+var _trial: TimeTrial
+var _clock: TrialClock
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
@@ -92,11 +96,11 @@ func _close_game() -> void:
 # 只统计实际房间内的物理步，不包含装配菜单等待时间。
 func _physics_process(_delta: float) -> void:
 	if is_instance_valid(active_room) and not _transition_pending:
-		if _run_mode == RunMode.TIME_TRIAL and is_instance_valid(return_button):
+		if _trial and is_instance_valid(return_button):
 			return
 		_trial_ticks += 1
-		if _run_mode == RunMode.TIME_TRIAL:
-			active_room.get_node("Interface/Footer").text = tr("TIME  %.3f s") % elapsed_trial_seconds()
+		if _trial:
+			_clock.set_time(elapsed_trial_seconds())
 
 func elapsed_trial_seconds() -> float:
 	return float(_trial_ticks) / float(Engine.physics_ticks_per_second)
@@ -110,6 +114,7 @@ func _on_pause_changed(paused: bool) -> void:
 		_pause_started_msec = -1
 
 func _show_menu() -> void:
+	_trial = null
 	_upgrade = Driver.Upgrade.NONE
 	_followup_upgrade = Driver.Upgrade.NONE
 	_dispatch_route = Station.DispatchRoute.FREIGHT
@@ -123,15 +128,17 @@ func _show_menu() -> void:
 	menu.start_requested.connect(_request_start)
 	menu.station_requested.connect(_request_start.bind(RunMode.STATION))
 	menu.time_trial_requested.connect(_request_time_trial)
+	menu.sprint_requested.connect(_request_time_trial.bind(true))
 	menu.station_continue_requested.connect(_continue_station.bind(menu))
 	menu.station_discard_requested.connect(_discard_suspension.bind(menu))
 	add_child(menu)
 	menu.set_station_progress(Progress.load_record(station_progress_path))
 	menu.set_station_suspension(Suspension.load_checkpoint(station_suspension_path))
-	menu.set_time_trial_best(TimeTrial.best_time_ms(time_trial_path))
+	menu.set_time_trial_best(TimeTrial.best_time_ms(time_trial_path), TimeTrial.best_time_ms(sprint_path, true))
 
-func _request_time_trial() -> void:
-	if is_instance_valid(menu):
+func _request_time_trial(sprint := false) -> void:
+	if is_instance_valid(menu) and not _transition_pending:
+		_trial = TimeTrial.new(sprint, sprint_path if sprint else time_trial_path)
 		_request_start(Driver.new(), menu.selected_indices(), RunMode.TIME_TRIAL)
 
 func _request_start(driver: Driver, indices: Array[int], mode: RunMode = RunMode.LABORATORY) -> void:
@@ -177,7 +184,11 @@ func _request_start(driver: Driver, indices: Array[int], mode: RunMode = RunMode
 	_enter_room.call_deferred(0)
 
 func _enter_room(index: int, retry: bool = false) -> void:
-	var next_room := TimeTrial.create_room(_run_driver) if _run_mode == RunMode.TIME_TRIAL else Route.create(index, _run_driver, _run_mode == RunMode.STATION, _dispatch_route, _freight_encounter, _reward_seed)
+	var next_room: Node2D
+	if _trial:
+		next_room = _trial.create_room(_run_driver, index)
+	else:
+		next_room = Route.create(index, _run_driver, _run_mode == RunMode.STATION, _dispatch_route, _freight_encounter, _reward_seed)
 	if next_room == null:
 		_transition_pending = false
 		if is_instance_valid(retry_button):
@@ -204,7 +215,8 @@ func _enter_room(index: int, retry: bool = false) -> void:
 	_close_upgrade_menu()
 	_dispose_room()
 	room_index = index
-	if _run_mode == RunMode.TIME_TRIAL:
+	if _trial and retry:
+		_trial.splits.clear()
 		_trial_ticks = 0
 	if not retry:
 		_room_started_tick = _trial_ticks
@@ -221,6 +233,11 @@ func _enter_room(index: int, retry: bool = false) -> void:
 	var objective := active_room.get_node("CombatRoom")
 	objective.room_cleared.connect(_show_return)
 	add_child(active_room)
+	if _trial:
+		active_room.get_node("Interface/Footer").hide()
+		_clock = TrialClock.new(_trial, index)
+		active_room.get_node("Interface").add_child(_clock)
+		_clock.set_time(elapsed_trial_seconds())
 	if _upgrade != Driver.Upgrade.NONE:
 		var footer: Label = active_room.get_node("Interface/Footer")
 		var names := tr(UpgradeMenu.TITLES[_upgrade])
@@ -229,8 +246,7 @@ func _enter_room(index: int, retry: bool = false) -> void:
 		footer.text = tr("UPGRADE  /  %s") % names
 		footer.add_theme_color_override("font_color", Color("65DACE"))
 	_update_contract_footer()
-	_add_abort_button()
-	_add_retry_button()
+	_add_trial_buttons()
 	pause_layer = TrialPause.new()
 	pause_layer.location_name = active_room.location_name
 	pause_layer.name = "TrialPause"
@@ -258,29 +274,25 @@ func _update_contract_footer() -> void:
 	var footer: Label = active_room.get_node("Interface/Footer")
 	footer.text = tr("UPGRADE  /  %s") % tr(UpgradeMenu.TITLES[_upgrade]) + "  |  " + tr("CONTRACT ACTIVE" if _risk_eligible else "CONTRACT FAILED")
 
-func _add_abort_button() -> void:
-	# 放弃整轮会清除所有进度，不是房间内补能或跳关；二次点击确认。
-	_abort_armed = false
-	abort_button = Button.new()
-	abort_button.name = "AbortTrial"
-	abort_button.focus_mode = Control.FOCUS_NONE
-	abort_button.text = "ABANDON TRIAL"
-	abort_button.position = Vector2(752, 642)
-	abort_button.size = Vector2(206, 44)
+# 计时赛重开整轮。普通模式仅重试当前房间。
+func _add_trial_buttons() -> void:
+	abort_button = _trial_button("AbortTrial", 752, 206, "ABANDON TRIAL")
 	abort_button.pressed.connect(_request_abort)
-	active_room.get_node("Interface").add_child(abort_button)
-
-func _add_retry_button() -> void:
-	# 整房重试丢弃当前房间全部状态，不保留伤害、教学进度、锁定或回复资格。
-	_retry_armed = false
-	retry_button = Button.new()
-	retry_button.name = "RetryRoom"
-	retry_button.focus_mode = Control.FOCUS_NONE
-	retry_button.text = "RETRY ROOM"
-	retry_button.position = Vector2(540, 642)
-	retry_button.size = Vector2(200, 44)
+	retry_button = _trial_button("RetryRoom", 540, 200, _retry_caption())
 	retry_button.pressed.connect(_request_retry)
-	active_room.get_node("Interface").add_child(retry_button)
+
+func _retry_caption() -> String:
+	return "RESTART SPRINT" if _trial and _trial.sprint else "RETRY ROOM"
+
+func _trial_button(id: String, x: int, width: int, caption: String) -> Button:
+	var button := Button.new()
+	button.name = id
+	button.focus_mode = Control.FOCUS_NONE
+	button.text = caption
+	button.position = Vector2(x, 642)
+	button.size = Vector2(width, 44)
+	active_room.get_node("Interface").add_child(button)
+	return button
 
 func _request_retry() -> void:
 	if get_tree().paused or _transition_pending or not is_instance_valid(active_room) or not is_instance_valid(retry_button):
@@ -296,14 +308,14 @@ func _request_retry() -> void:
 	_transition_pending = true
 	pause_layer.disable_for_transition()
 	retry_button.disabled = true
-	_enter_room.call_deferred(room_index, true)
+	_enter_room.call_deferred(0 if _trial else room_index, true)
 
 func _request_abort() -> void:
 	if get_tree().paused or _transition_pending or not is_instance_valid(active_room):
 		return
 	_retry_armed = false
 	if is_instance_valid(retry_button):
-		retry_button.text = "RETRY ROOM"
+		retry_button.text = _retry_caption()
 	if not _abort_armed:
 		_abort_armed = true
 		abort_button.text = "CONFIRM ABANDON"
@@ -334,23 +346,20 @@ func _show_return() -> void:
 	if not is_instance_valid(active_room) or is_instance_valid(return_button):
 		return
 	completed_rooms = room_index + 1
+	if _trial:
+		_trial.splits.append(roundi(elapsed_trial_seconds() * 1000.0))
+		_clock.show_split(_trial.splits.back())
 	_retry_armed = false
 	if is_instance_valid(retry_button):
 		retry_button.hide()
 		retry_button.disabled = true
 	var final_room: bool = completed_rooms == active_room.get_node("CombatRoom").room_total
-	return_button = Button.new()
-	return_button.name = "AdvanceRoom"
-	return_button.focus_mode = Control.FOCUS_NONE
-	return_button.text = "FINISH / LOADOUT" if final_room else "NEXT ROOM  >"
+	return_button = _trial_button("AdvanceRoom", 970, 238, "FINISH / LOADOUT" if final_room else "NEXT ROOM  >")
 	if _run_mode == RunMode.STATION and room_index == 0:
 		return_button.text = "CHOOSE UPGRADE  >"
 	elif _run_mode == RunMode.STATION and room_index == 1:
 		return_button.text = "CHOOSE REWARD  >"
-	return_button.position = Vector2(970, 642)
-	return_button.size = Vector2(238, 44)
 	return_button.pressed.connect(_request_return)
-	active_room.get_node("Interface").add_child(return_button)
 
 func _request_return() -> void:
 	if get_tree().paused or _transition_pending or not is_instance_valid(active_room) or not is_instance_valid(return_button):
@@ -361,7 +370,7 @@ func _request_return() -> void:
 	pause_layer.disable_for_transition()
 	return_button.disabled = true
 	# 计时挑战使用清场时冻结的计时。连续路线在确认离开时记录工段。
-	if _run_mode != RunMode.TIME_TRIAL:
+	if not _trial:
 		_record_room_result()
 	if _run_mode == RunMode.STATION and room_index in [0, 1]:
 		_open_upgrade_menu.call_deferred()
@@ -530,19 +539,21 @@ func _dispose_room() -> void:
 	abort_button = null
 	retry_button = null
 	pause_layer = null
+	_clock = null
 	_abort_armed = false
 	_retry_armed = false
 
 func _finish_route() -> void:
 	if not is_instance_valid(active_room):
 		return
-	var report := {} if _run_mode == RunMode.TIME_TRIAL else _completed_trial_report()
+	var report := {} if _trial else _completed_trial_report()
 	# 只在玩家确认离开已完成的最后工段后结算，不保存中途重试或放弃。
 	var progress := {}
 	var milliseconds := roundi(elapsed_trial_seconds() * 1000.0)
 	var time_trial_result := TimeTrial.Result.UNCHANGED
-	if _run_mode == RunMode.TIME_TRIAL:
-		time_trial_result = TimeTrial.record_clear(milliseconds, time_trial_path)
+	var sprint := _trial != null and _trial.sprint
+	if _trial:
+		time_trial_result = _trial.save()
 	elif _run_mode == RunMode.STATION:
 		var route_id := String(Station.DispatchRoute.keys()[_dispatch_route]).to_lower()
 		progress = Progress.record_completion(milliseconds, retry_count, route_id, station_progress_path)
@@ -552,7 +563,7 @@ func _finish_route() -> void:
 	_run_driver = null
 	_show_menu()
 	if _run_mode == RunMode.TIME_TRIAL:
-		menu.set_time_trial_result(milliseconds, time_trial_result)
+		menu.set_time_trial_result(milliseconds, time_trial_result, sprint)
 	elif _run_mode == RunMode.STATION:
 		menu.set_station_complete(progress)
 		menu.set_station_report(report)

@@ -10,7 +10,8 @@ const AudioSettings = preload("res://scripts/ui/audio_settings.gd")
 const AudioSettingsPanel = preload("res://scripts/ui/audio_settings_panel.gd")
 const MenuArt = preload("res://scripts/ui/menu_art.gd")
 const ProgressDialog = preload("res://scripts/ui/station_progress_dialog.gd")
-const TimeTrial = preload("res://scripts/core/crossfeed_time_trial.gd")
+const TimeTrial = preload("res://scripts/core/time_trial.gd")
+const TrialButton = preload("res://scripts/ui/trial_button.gd")
 const SLOT_ICONS := [MenuArt.IMPULSE, MenuArt.RANGE, MenuArt.REACTION, MenuArt.CAPACITY]
 const ACCENT := Color("65DACE")
 const INK := Color("DEE5DF")
@@ -22,6 +23,7 @@ signal station_requested(driver: Driver, indices: Array[int])
 signal station_continue_requested
 signal station_discard_requested
 signal time_trial_requested
+signal sprint_requested
 
 var initial_indices: Array[int] = [0, 0, 0, 0]
 var slot_selectors: Array[OptionButton] = []
@@ -30,8 +32,8 @@ var start_button: Button
 var station_button: Button
 var station_continue_button: Button
 var station_discard_button: Button
-var time_trial_button: Button
-var _time_trial_best := 0
+var time_trial_button: TrialButton
+var sprint_button: TrialButton
 var _time_trial_summary: Array[int] = []
 var _station_has_suspension := false
 var _discard_suspension_armed := false
@@ -97,15 +99,20 @@ func _build_interface() -> void:
 	audio_settings_button.text = tr("AUDIO SETTINGS")
 	audio_settings_button.pressed.connect(_open_audio_settings)
 	heading.add_child(audio_settings_button)
-	time_trial_button = Button.new()
-	time_trial_button.pressed.connect(time_trial_requested.emit)
-	heading.add_child(time_trial_button)
-	set_time_trial_best(_time_trial_best)
 	station_button = Button.new()
 	station_button.text = "ENTER ABANDONED ASSEMBLY STATION  >"
 	station_button.pressed.connect(_start.bind(true))
 	heading.add_child(station_button)
-	_add_label(page, "Configure your vector driver", 32, INK)
+	var challenges := HBoxContainer.new()
+	challenges.add_theme_constant_override("separation", 12)
+	page.add_child(challenges)
+	_add_label(challenges, "Configure your vector driver", 32, INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	time_trial_button = TrialButton.new(false)
+	sprint_button = TrialButton.new(true)
+	time_trial_button.pressed.connect(time_trial_requested.emit)
+	sprint_button.pressed.connect(sprint_requested.emit)
+	challenges.add_child(time_trial_button)
+	challenges.add_child(sprint_button)
 	# 与原操作说明同一行，避免新增纵向空间挤出底部按钮。
 	var options := HBoxContainer.new()
 	page.add_child(options)
@@ -198,8 +205,9 @@ func _toggle_language() -> void:
 	if not _completed_summary.is_empty():
 		set_completion_message(_completed_summary[0], _completed_summary[1], _completed_summary[2])
 	if not _time_trial_summary.is_empty():
-		set_time_trial_result(_time_trial_summary[0], _time_trial_summary[1])
-	set_time_trial_best(_time_trial_best)
+		set_time_trial_result(_time_trial_summary[0], _time_trial_summary[1], bool(_time_trial_summary[2]))
+	time_trial_button.refresh()
+	sprint_button.refresh()
 	_refresh_report_text()
 	_refresh_station_progress()
 
@@ -471,18 +479,16 @@ func set_completion_message(completed: int, elapsed: float, retries: int) -> voi
 func set_abandoned_message() -> void:
 	_run_note.text = "TRIAL ABANDONED  /  Start a new trial."
 
-func set_time_trial_best(milliseconds: int) -> void:
-	_time_trial_best = milliseconds
-	time_trial_button.text = tr("Crossfeed time trial")
-	if milliseconds > 0:
-		time_trial_button.text = tr("Crossfeed time trial  |  Best %.3f s") % (milliseconds / 1000.0)
-	time_trial_button.tooltip_text = tr("Use the standard driver. Clear both switches and the guard.")
-	if milliseconds < 0:
-		time_trial_button.tooltip_text += "\n" + tr("Personal best is unavailable.")
+func set_time_trial_best(milliseconds: int, sprint_ms: int = 0) -> void:
+	time_trial_button.best_ms = milliseconds
+	sprint_button.best_ms = sprint_ms
+	time_trial_button.refresh()
+	sprint_button.refresh()
 
-func set_time_trial_result(milliseconds: int, result: TimeTrial.Result) -> void:
-	_time_trial_summary.assign([milliseconds, result])
-	_run_note.text = tr("CROSSFEED CLEAR  |  %.3f s") % (milliseconds / 1000.0)
+func set_time_trial_result(milliseconds: int, result: TimeTrial.Result, sprint := false) -> void:
+	_time_trial_summary.assign([milliseconds, result, int(sprint)])
+	var title := "SPRINT CLEAR  |  %.3f s" if sprint else "CROSSFEED CLEAR  |  %.3f s"
+	_run_note.text = tr(title) % (milliseconds / 1000.0)
 	if result == TimeTrial.Result.IMPROVED:
 		_run_note.text += "  |  " + tr("New personal best")
 	elif result == TimeTrial.Result.SAVE_FAILED:

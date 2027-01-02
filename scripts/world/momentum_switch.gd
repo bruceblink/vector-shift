@@ -5,7 +5,7 @@ signal activated(body: RigidBody2D, momentum: float)
 const CAP_TEXTURE := preload("res://assets/assembly_station/switch-cap.png")
 
 @export var required_momentum := 180.0
-# 双路供电舱各开关只接收分配给它的配重。
+# 双路和校准开关只接受指定的配重，制动和再冲击也须来自同一配重。
 @export var assigned_cargo: RigidBody2D
 @export var switch_label := ""
 # 回流舱需要同一刚体已经实际反弹并向左通过；其他开关维持原规则。
@@ -41,7 +41,7 @@ func _on_body_entered(node: Node) -> void:
 		if rail == null or not rail.has_rebounded(body) or body.linear_velocity.x >= -80.0:
 			return
 	if require_brake_recovery:
-		if body != get_parent().get_node_or_null("MassA") or not recovery_observed or body.linear_velocity.x < 80.0:
+		if not recovery_observed or body.linear_velocity.x < 80.0:
 			return
 	var momentum := body.mass * body.linear_velocity.length()
 	if not is_finite(momentum) or not is_finite(required_momentum) or required_momentum <= 0.0 or momentum < required_momentum:
@@ -54,7 +54,7 @@ func _on_body_entered(node: Node) -> void:
 
 # 只有实际减速事件才建立资格；再次进入制动场会重置再加速状态。
 func _on_calibration_brake(body: RigidBody2D, before: Vector2, after: Vector2) -> void:
-	if is_activated or body != get_parent().get_node_or_null("MassA"):
+	if is_activated or body != assigned_cargo:
 		return
 	brake_observed = before.is_finite() and after.is_finite() and before.x >= 80.0 and after.x > 0.0 and before.length() - after.length() > 0.01
 	recovery_observed = false
@@ -62,7 +62,7 @@ func _on_calibration_brake(body: RigidBody2D, before: Vector2, after: Vector2) -
 
 # Vector System 仅在成功施加冲量后发出信号；其他物体或反向冲量不能完成校准。
 func _on_calibration_impulse(body: RigidBody2D, impulse: Vector2) -> void:
-	if is_activated or not brake_observed or body != get_parent().get_node_or_null("MassA"):
+	if is_activated or not brake_observed or body != assigned_cargo:
 		return
 	recovery_observed = impulse.is_finite() and impulse.x > 0.01
 	queue_redraw()

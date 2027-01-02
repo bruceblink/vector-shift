@@ -86,7 +86,8 @@ func _draw_hud_background() -> void:
 		if objective.room_total > 0:
 			heading += " / %02d" % objective.room_total
 		draw_string(ThemeDB.fallback_font, Vector2(1000, 35), heading, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, PLAYER)
-		draw_string(ThemeDB.fallback_font, Vector2(1000, 57), tr("TRIAL ACTIVE"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, VECTOR)
+		var status := tr("COMPLETE") if objective.room_is_cleared else tr("TRIAL ACTIVE")
+		draw_string(ThemeDB.fallback_font, Vector2(1000, 57), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, VECTOR)
 		for i in range(objective.room_total if objective.room_total > 0 else 4):
 			draw_rect(Rect2(1136 + i * 22, 22, 15, 5), VECTOR if i < objective.room_number else STRUCTURE)
 	var pulse := 0.55 + 0.25 * sin(elapsed * 2.0)

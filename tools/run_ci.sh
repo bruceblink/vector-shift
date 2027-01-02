@@ -82,6 +82,7 @@ cases=(
   "station_calibration_smoke.gd|90|fixed|en|both"
   "station_crossfeed_smoke.gd|90|fixed|en|both"
   "crossfeed_time_trial_smoke.gd|60|fixed|en|both"
+  "bay_sprint_smoke.gd|60|fixed|en|both"
   "warden_reaim_smoke.gd|90|fixed|en|both"
   "audio_runtime_smoke.gd|45|fixed|en|both"
   "audio_settings_smoke.gd|45|fixed|en|both"

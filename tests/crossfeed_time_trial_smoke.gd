@@ -1,6 +1,6 @@
 extends "res://tests/station_crossfeed_smoke.gd"
 ## 从装配菜单实际挑战两路供电，核对计时、个人最佳和装配站数据隔离。
-const TimeTrial = preload("res://scripts/core/crossfeed_time_trial.gd")
+const TimeTrial = preload("res://scripts/core/time_trial.gd")
 var _time_path := _directory.path_join("personal-best.json")
 var _menu_selection: Array[int] = [1, 0, 0, 0]
 

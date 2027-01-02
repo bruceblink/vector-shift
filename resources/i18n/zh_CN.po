@@ -828,6 +828,51 @@ msgstr "地面开关 B"
 msgid "CROSSFEED TIME TRIAL"
 msgstr "双路供电计时挑战"
 
+msgid "THREE-BAY SPRINT"
+msgstr "三舱冲刺"
+
+msgid "Three-bay sprint"
+msgstr "三舱冲刺"
+
+msgid "Three-bay sprint  |  Best %.3f s"
+msgstr "三舱冲刺  |  最佳 %.3f 秒"
+
+msgid "Standard driver. Race through return, calibration and dual brake. Restart from bay one."
+msgstr "使用标准驱动器，依次挑战弹性回流、制动校准和双路制动。重开从第一舱开始。"
+
+msgid "DUAL BRAKE BAY"
+msgstr "双路制动舱"
+
+msgid "Redirect A high. Boost B after braking to hit the switch and guard."
+msgstr "将 A 折轨送入高处开关。B 减速后再次冲击，穿过开关撞击守卫。"
+
+msgid "BOOST B"
+msgstr "再冲击 B"
+
+msgid "FEED A"
+msgstr "A 路供电"
+
+msgid "FEED B"
+msgstr "B 路供电"
+
+msgid "RESTART SPRINT"
+msgstr "重开三舱冲刺"
+
+msgid "SPRINT CLEAR  |  %.3f s"
+msgstr "三舱冲刺完成  |  %.3f 秒"
+
+msgid "Target  %.3f s"
+msgstr "目标  %.3f 秒"
+
+msgid "On pace"
+msgstr "与最佳持平"
+
+msgid "%.3f s ahead"
+msgstr "领先 %.3f 秒"
+
+msgid "%.3f s behind"
+msgstr "落后 %.3f 秒"
+
 msgid "Crossfeed time trial"
 msgstr "双路供电计时挑战"
 

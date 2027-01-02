@@ -36,8 +36,12 @@ func _draw() -> void:
 		for i in range(4):
 			var axis := Vector2.RIGHT.rotated(PI * float(i) / 2.0)
 			draw_line(axis * 16.0, axis * 22.0, body_tint, 2.0, true)
+	# 高处飞出的配重经过提示面板时，暂时收起质量标签。贴墙时让读数留在视口内。
+	if global_position.y + label_baseline_y < 282.0:
+		return
 	draw_set_transform(Vector2.ZERO, -global_rotation)
 	var label := "%s  /  M %.1f" % [tr(label_text), mass]
 	var width := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-	draw_string(ThemeDB.fallback_font, Vector2(-width * 0.5, label_baseline_y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, body_tint)
+	var left := clampf(global_position.x - width * 0.5, 6.0, get_viewport_rect().size.x - width - 6.0)
+	draw_string(ThemeDB.fallback_font, Vector2(left - global_position.x, label_baseline_y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, body_tint)
 	draw_set_transform(Vector2.ZERO)

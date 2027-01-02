@@ -8,6 +8,7 @@ const RELAY_BAY := "RELAY SERVICE BAY"
 const REBOUND_BAY := "ELASTIC RETURN BAY"
 const CALIBRATION_BAY := "BRAKE CALIBRATION BAY"
 const CROSSFEED_BAY := "CROSSFEED BAY"
+const SPLIT_BRAKE_BAY := "DUAL BRAKE BAY"
 const ReboundLayout = preload("res://scripts/world/rebound_layout.gd")
 const REBOUND_RAIL = preload("res://scenes/world/rebound_rail.tscn")
 const ELASTIC_PUCK = preload("res://scenes/physics/elastic_puck.tscn")
@@ -256,6 +257,7 @@ static func _configure_calibration_bay(room: Node2D, layout: Dictionary) -> void
 	var receiver := SWITCH.instantiate() as Area2D
 	receiver.position = Vector2(layout.cargo_x + 220, 552)
 	receiver.required_momentum = 350.0
+	receiver.assigned_cargo = cargo
 	receiver.require_brake_recovery = true
 	room.add_child(receiver)
 
@@ -294,6 +296,21 @@ static func _configure_crossfeed_bay(room: Node2D) -> void:
 	ground_switch.switch_label = "GROUND SWITCH B"
 	room.add_child(ground_switch)
 
+# 冲刺末舱沿用双路接线。延长 B 路，在配重和开关之间留出制动后的再冲击距离。
+static func configure_sprint_finale(room: Node2D) -> void:
+	var objective := room.get_node("CombatRoom")
+	objective.room_name = SPLIT_BRAKE_BAY
+	objective.instruction = "Redirect A high. Boost B after braking to hit the switch and guard."
+	var field := BRAKING_FIELD.instantiate() as Area2D
+	field.position = Vector2(760, 525)
+	field.brake_ratio = 0.55
+	room.add_child(field)
+	var receiver := room.get_node("GroundMomentumSwitch")
+	receiver.position.x = 885
+	receiver.required_momentum = 350.0
+	receiver.require_brake_recovery = true
+	room.get_node("EnemyA").position.x = 1040
+
 func _ready() -> void:
 	# 收料区通电时切换信号灯；装运区进入时电源已恢复。
 	var receiver := get_parent().get_node_or_null("MomentumSwitch")
@@ -323,7 +340,11 @@ func _update_route_stages() -> void:
 		DispatchRoute.CALIBRATION:
 			stage_state = Vector4i(int(receiver.brake_observed), int(receiver.recovery_observed), switch_done, room_done)
 		DispatchRoute.CROSSFEED:
-			stage_state = Vector4i(switch_done, int(room.get_node("GroundMomentumSwitch").is_activated), room_done, 0)
+			var ground := room.get_node("GroundMomentumSwitch")
+			if ground.require_brake_recovery:
+				stage_state = Vector4i(switch_done, int(ground.recovery_observed), int(ground.is_activated), room_done)
+			else:
+				stage_state = Vector4i(switch_done, int(ground.is_activated), room_done, 0)
 	if stage_state != _route_stage_state:
 		_route_stage_state = stage_state
 		queue_redraw()
@@ -355,10 +376,31 @@ func _draw() -> void:
 		var legend := "FREIGHT LINE ONLINE" if online else "POWER FEED OFFLINE"
 		draw_string(ThemeDB.fallback_font, Vector2(82, 371), tr(legend), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, light)
 	else:
-		_draw_route_progress(ROUTE_STEPS[dispatch_route])
+		var steps: Array = ROUTE_STEPS[dispatch_route]
+		if dispatch_route == DispatchRoute.CROSSFEED:
+			var ground := get_parent().get_node("GroundMomentumSwitch")
+			if ground.require_brake_recovery:
+				steps = ["FEED A", "BOOST B", "FEED B", "CLEAR"]
+			_draw_feed_coil(Vector2(548, 320), receiver.is_activated)
+			_draw_feed_coil(Vector2(610, 317), ground.is_activated)
+		_draw_route_progress(steps)
 		if dispatch_route == DispatchRoute.RELAY:
 			var legend := "RELAY INTERLOCK ONLINE" if online else "RELAY INTERLOCK OFFLINE"
 			draw_string(ThemeDB.fallback_font, Vector2(82, 371), tr(legend), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, light)
+
+# 与双路墙面两组铜线圈对齐。每路独立从暖色待机灯切换为青色通电灯。
+func _draw_feed_coil(origin: Vector2, powered: bool) -> void:
+	var color := Color("65DACE") if powered else LAMP
+	var lamp := origin + Vector2(0, 124)
+	for radius in [36, 24, 14, 8]:
+		draw_circle(lamp, radius, Color(color, 0.035))
+	draw_line(lamp - Vector2(13, 0), lamp + Vector2(13, 0), Color("0E1A22"), 7)
+	draw_line(lamp - Vector2(10, 0), lamp + Vector2(10, 0), color, 3)
+	if powered:
+		for row in range(1, 8):
+			var line := origin + Vector2(0, 14 + 13 * row)
+			draw_line(line - Vector2(23, 0), line + Vector2(23, 0), Color(color, 0.16), 12)
+			draw_line(line - Vector2(23, 0), line + Vector2(23, 0), Color(color, 0.75), 4)
 
 # 阶段图放在参数面板下、桁架上方，为机关和动量文字留出空间。
 func _draw_route_progress(labels: Array) -> void:
