@@ -2,7 +2,17 @@
 
 ## 当前进度与接续顺序
 
-截至 2027-01-02，本轮关卡、竞速与美术增量已完成自动验收。P5 当前私有试玩候选来自 `73368e0`。本地 Quick 通过 42 项，Python 工具测试通过 38 项，[该提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53274981436) 已通过。Windows、Linux 和 macOS 归档均通过 SHA-256 与资源内容检查。[当前试玩候选](PLAYTEST_ACCEPTANCE.md#当前试玩候选)
+2027-01-02 核对本地与远端主线，起点为 `671a00e`。P4 已完成。P5 已有四房间实验室、三工段装配站、五条装运路线、龙门守卫长、模块解锁、局内强化、奖励暂存、路线记录和双路供电计时挑战。当前优先扩展关卡和竞速玩法，再根据战斗画面改善美术。完整成长、首领和声音仍在 P5 范围内。
+
+### 本轮开发与验收
+
+1. 从装配菜单加入「三舱冲刺」。标准驱动器依次挑战弹性回流舱、制动校准舱和新增的双路制动舱。末舱要求 A 路折轨到高处，B 路实际减速后再次冲击，两路均接通且守卫被击败才能离场。两路先后顺序由玩家选择。
+2. 使用整轮累计计时。每舱清场时停表并显示相对个人最佳同一位置的时间差。暂停和换舱等待不计时。重开从第一舱开始。确认完成三舱后，只有更快的整轮成绩才替换全部分段。验证单舱纪录、装配站进度、暂存和实验室相互独立。
+3. 用中英文自动渲染核对入口、分段计时和末舱机关。沿用冷色机房、暖色待机灯和青色通电提示，保证计时区避开战斗与操作按钮。验收使用 Godot 4.7.2 专项、`bash tools/run_ci.sh quick`、`python3 -m unittest discover -s tools`、`bash tools/check_release_version.sh` 和 `git diff --check`。回退时撤销本轮功能提交，保留独立冲刺纪录。
+
+### 双路供电与美术更新验收基线
+
+P5 当前私有试玩候选来自 `73368e0`。本地 Quick 通过 42 项，Python 工具测试通过 38 项，[该提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53274981436) 已通过。Windows、Linux 和 macOS 归档均通过 SHA-256 与资源内容检查。[当前试玩候选](PLAYTEST_ACCEPTANCE.md#当前试玩候选)
 
 后续开发采用自动回归。[构建与自动回归记录](PLAYTEST_BUILD.md#p5-双路供电与美术更新版私有试玩包)列出各平台的验收范围和本地报告。真人试玩与目标设备检查保留为可选活动。
 
@@ -51,7 +61,7 @@ P3 完整验收通过。六个原型模块与 36 种合法组合已实现。进�
 - S2B-2A：新增轻质弹性刚体、减速场、动量开关及真实事件反馈，中继房初始高度校正。四类原型可操控物体及三种机关已实现；中继房等待两秒后仍通过真实输入，中继开关不可绕过。已通过远端 CI 并合并（[PR #9](https://github.com/bruceblink/vector-shift/pull/9)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48725762113)）。
 - S2B-2B：新增地面冲撞守卫、悬空射击守卫、固定方向预警与受击打断、有限动态弹体及折回攻击，保持真实碰撞伤害；验证躲避、冷却、遮挡、容量、生存期、动态碰撞注册和装备反应回收。保留三套装配连续通关。已通过远端 CI 并合并（[PR #10](https://github.com/bruceblink/vector-shift/pull/10)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48736689514)）。
 - S2C-1：复现高速冲击穿墙，加入玩家主动冲量 1400 px/s 速度边界、实时物理速度报价、路线刚体形状连续碰撞检测；验证同帧多次冲击/折轨、斜向限幅、外部高速保持、真实敌人碰撞及动态弹体回收。保留三套装配连续通关；已通过远端 CI 并合并（[PR #11](https://github.com/bruceblink/vector-shift/pull/11)、[Actions](https://github.com/bruceblink/vector-shift/actions/runs/48738454686)）。
-- S2C-2A：枚举 36 套合法装配，经实际应用入口与正常输入完成 144 个房间；增幅配置使用真实守卫弹体折回，非增幅配置使用刚体折轨。增加根据实际装备参数生成的策略提示与四房间离场报告，记录生命、能量、储备、连锁、模拟耗时和重试。已通过 [PR #12](https://github.com/bruceblink/vector-shift/pull/12) 对应 [远端 CI](https://github.com/bruceblink/vector-shift/actions/runs/48742464860)，按最新本地优先规则暂不合并。
+- S2C-2A 枚举 36 套合法装配，经实际应用入口与正常输入完成 144 个房间。增幅配置使用真实守卫弹体折回，非增幅配置使用刚体折轨。增加根据实际装备参数生成的策略提示与四房间离场报告，记录生命、能量、储备、连锁、模拟耗时和重试。[PR #12](https://github.com/bruceblink/vector-shift/pull/12) 已通过[远端 CI](https://github.com/bruceblink/vector-shift/actions/runs/48742464860)并合并。
 - S2C-2B：后续真人试玩可验证手感、关卡难度、重载装配的低能量容错和实际体验时长，再根据反馈决定是否调整参数。真人试玩已从本阶段完成条件移出，记录方式见 [真人试玩清单](PLAYTEST_ACCEPTANCE.md)。
 - S3-A：本地 Windows x86-64、macOS Universal、Linux x86-64 私有试玩构建。固定导出模板及 SHA-256，按本地 Git 提交导出，校验包格式、资源边界、许可证及 Linux 实际启动。三平台导出和校验均通过，Linux 归档解包后的无头启动、1280×720 窗口、正常鼠标进入实验室与基础键盘输入通过；源提交及本地证据详见 PLAYTEST_BUILD.md。已完成本地验收，不推送、不发布。
 - S3-B1：完善连续试验暂停、有效物理时钟、输入隔离和操作指引；完成报告支持显式本地 JSON、墙钟与暂停时间、原装配和打包身份。本地专项验收通过，23/23 游戏烟雾测试、9/9 构建校验器测试通过，36 套装配与 144 房间矩阵继续通过。三平台试玩包重新构建及身份校验通过，Linux 归档实际窗口暂停/恢复通过；源提交及证据见 PLAYTEST_BUILD.md。只提交本地 Git，不向远端写入。
