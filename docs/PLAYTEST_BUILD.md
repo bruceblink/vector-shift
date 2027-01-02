@@ -53,6 +53,23 @@ macOS 宿主只接受 `--platform macos`。Windows、Linux 和三平台交叉导
 
 P4 本地验收使用 Windows 和 macOS 的本机运行记录，详见 [开发计划](DEVELOPMENT_PLAN.md#p4-原型验收)。导出和架构校验、无头启动、窗口交互及人工试玩各自记录实际覆盖范围。
 
+## P5 空轨拦截版私有试玩包
+
+WSL Ubuntu 24.04 使用 Godot `4.7.2.stable.official.ed1daf0bf` 和通过摘要检查的官方模板，从提交 `9c55c77b52fdaa2352b276ab14be955ddc9dfbf2` 导出。文件树为 `c13da56abf78506b6d023df7933b9b7cd555e9b9`。本机未签名归档、清单和验收日志位于 `.export/playtest/9c55c77b52fdaa2352b276ab14be955ddc9dfbf2/`。[远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53286863660) 通过版本核对、工程导入、无头启动和 44 项回归。
+
+三个归档均通过 `sha256sum -c SHA256SUMS.txt`。每份资源包均含 196 项，包含复盘、计时、机库墙面和守卫战斗资源。内嵌提交和文件树匹配 Git 快照，逐项摘要校验通过。三份资源包的 SHA-256 均为 `a57527fc2b2a8d071b7df2cd3230b69666834007f4bb4ec7f6323eb1d5cc9357`。
+
+| 平台 | 归档字节数 | 归档 SHA-256 |
+|---|---:|---|
+| Linux x86-64 | 32382496 | `8f4dabf15bdc7729ecd1278254167b2ea48984abbcae57f781d7e7de2458cf7d` |
+| Windows x86-64 | 41974303 | `337891c101a902d72059f87abc0b511265b7a0136b88246b6d52568ffd29f527` |
+| macOS Universal | 63608877 | `0408b8b5647ffacbfd6cbd9d05a0d1ca2171ce3c8916df2307c67b90e54b9ab8` |
+
+- Windows 和 Linux 从各自最终归档解包，可执行文件通过 `--headless --quit-after 8` 启动检查。清单仅记录导出阶段的启动结果。后续检查日志位于 `windows-automated/` 和 `linux-automated/`。
+- 两端各自使用 Godot 4.7.2 的 `--main-pack` 加载归档内的资源包。脚本取自相同提交，在包外调整测试继承路径、构建身份预期和报告保留位置。每项使用独立数据目录和 `--fixed-fps 60`。冲刺复盘与再战、空轨拦截两种顺序、双路供电计时、装配站整轮、实验室四房间与矢量反馈均通过。
+- 两端各保留一份装配站 `crossfeed.json` 和一份实验室 `lab.json`。四份报告均通过 `tools/verify_playtest_report.py` 的平台、提交、文件树和房间数据核验。装配站各重试一次，实验室均为零次重试。
+- macOS 通过 ZIP 完整性、Intel 和 Apple Silicon 架构、可执行权限、应用信息及资源检查。当前主机未运行 macOS 应用。本轮采用自动输入验收。
+
 ## P5 三舱冲刺版私有试玩包
 
 WSL Ubuntu 24.04 使用 Godot `4.7.2.stable.official.ed1daf0bf` 和通过摘要检查的官方模板，从 `047b838f719bb882b0079e4ba301a2c87dcd2be7` 导出。文件树为 `f49b74b8be2f96502e548693feb5dfd29a4ea16c`。本机未签名归档、清单和运行日志位于 `.export/playtest/047b838f719bb882b0079e4ba301a2c87dcd2be7/`。

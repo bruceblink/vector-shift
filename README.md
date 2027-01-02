@@ -130,6 +130,7 @@ Vector Shift（矢量偏移）是一款原创的 2D 物理动作 Roguelite。玩
 - [x] P5 奖励暂存与继续、五条装运路线和各路线最佳用时
 - [x] P5 双路供电舱、独立计时挑战、场景与战斗反馈更新（[自动验收与接续计划](docs/DEVELOPMENT_PLAN.md#当前进度与接续顺序)）
 - [x] P5 三舱冲刺、双路制动舱与整轮个人最佳分段（[私有试玩包与验收记录](docs/PLAYTEST_BUILD.md#p5-三舱冲刺版私有试玩包)）
+- [x] P5 冲刺复盘与再战、空轨拦截、机库与弹体反馈（[私有试玩包与验收记录](docs/PLAYTEST_BUILD.md#p5-空轨拦截版私有试玩包)）
 - [x] 简体中文与英文切换、语言偏好本地保存（[实现提交](https://github.com/bruceblink/vector-shift/commit/e1e7e29)）
 - [ ] P5 完整垂直切片、正式美术与声音、成长、正式首领设计及存档
 - [ ] 正式版本发布
