@@ -1,6 +1,7 @@
 extends "res://tests/station_risk_smoke.gd"
 ## 真实首领通关后生成独立报告、双语展示、显式保存和种子复用；保存进度失败仍如实报告。
 const RunReport = preload("res://scripts/core/playtest_report.gd")
+const AudioRelease = preload("res://scripts/audio/audio_release.gd")
 
 func _run() -> void:
 	var rendered := OS.get_cmdline_user_args().has("--rendered")
@@ -50,8 +51,15 @@ func _run() -> void:
 	await _frames(4)
 	if not _check(_room_matches(game, 0, base) and game._reward_seed == -1, "实验室独立于报告和种子"):
 		return
+	# 实窗的混音线程可能在游戏实例销毁后短暂持有实验室音源。
+	var audio: Node = game.active_room.get_node_or_null("RoomSfx")
+	var references: Array[WeakRef] = []
+	if audio != null:
+		references = AudioRelease.capture(audio)
 	game.queue_free()
-	await _ui_frames(4)
+	await process_frame
+	if not _check(await AudioRelease.wait_for_release(self, references), "报告专项退出前应释放实验室音频"):
+		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	print("STATION REPORT ", scenarios.size(), " actual clears; snapshot, bilingual dialog, explicit JSON and seed reuse passed")
 	quit(0)
