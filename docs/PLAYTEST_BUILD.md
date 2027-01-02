@@ -53,6 +53,23 @@ macOS 宿主只接受 `--platform macos`。Windows、Linux 和三平台交叉导
 
 P4 本地验收使用 Windows 和 macOS 的本机运行记录，详见 [开发计划](DEVELOPMENT_PLAN.md#p4-原型验收)。导出和架构校验、无头启动、窗口交互及人工试玩各自记录实际覆盖范围。
 
+## P5 三舱冲刺版私有试玩包
+
+WSL Ubuntu 24.04 使用 Godot `4.7.2.stable.official.ed1daf0bf` 和通过摘要检查的官方模板，从 `047b838f719bb882b0079e4ba301a2c87dcd2be7` 导出。文件树为 `f49b74b8be2f96502e548693feb5dfd29a4ea16c`。本机未签名归档、清单和运行日志位于 `.export/playtest/047b838f719bb882b0079e4ba301a2c87dcd2be7/`。
+
+源提交的[远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53281518767) 通过版本核对、项目导入、无头启动和 43 项回归。三个归档均通过 `sha256sum -c SHA256SUMS.txt`。每份资源包均含 192 项，内嵌提交及文件树与 Git 快照一致。包内包含计时逻辑、挑战入口、时钟和双路机关。三个资源包的 SHA-256 均为 `403d63d85d67a5a616129234eb5f6f4a187341b42c759d2e29e830ba039e9643`。
+
+| 平台 | 归档字节数 | 归档 SHA-256 |
+|---|---:|---|
+| Linux x86-64 | 32232171 | `d04313ea833d49de1f0b4c5b27cd004bf7325580007b0abd70d52f09c8d5977d` |
+| Windows x86-64 | 41824214 | `0ee218f6a8ce51ab0b7c3c47fa847a64538e8860403fbd041ff5758b78225875` |
+| macOS Universal | 63458788 | `4f1ac8a336d5f75e3a7d7c2316090e9f8f52ce55c4a1bac58c9f2c5a63e70a99` |
+
+- Windows 和 Linux 分别从最终归档解包，运行可执行文件并通过 `--headless --quit-after 8` 启动检查。清单中的启动记录来自导出阶段。后续两端日志分别位于 `windows-automated/` 和 `linux-automated/`。
+- 两端使用各自的 Godot 4.7.2，通过 `--main-pack` 加载最终归档资源。测试脚本取自相同提交，在归档外调整继承路径、构建身份预期与报告保留位置。每项测试隔离数据目录并使用 `--fixed-fps 60`。单舱计时和三舱冲刺均通过。两端冲刺专项最佳一轮的累计毫秒数均为 1133、1767、4500。这些数值来自自动输入。
+- 装配站专项经双路供电舱完成首领战，实验室专项完成四个房间，矢量反馈专项也通过。两端各保留一份 `crossfeed.json` 和一份 `lab.json`。四份报告均通过 `tools/verify_playtest_report.py` 的平台、提交、文件树和房间数据检查。
+- macOS 检查了 ZIP 完整性、Intel 与 Apple Silicon 架构、可执行权限、应用信息及资源。当前主机未运行 macOS 应用。本轮按自动回归验收。
+
 ## P5 双路供电与美术更新版私有试玩包
 
 ### 构建来源与归档检查
