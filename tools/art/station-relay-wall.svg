@@ -1,67 +1,58 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520">
   <defs>
     <linearGradient id="wall" x2="0" y2="1">
-      <stop stop-color="#1b2832"/>
-      <stop offset=".39" stop-color="#2d3c45"/>
-      <stop offset="1" stop-color="#16212a"/>
+      <stop stop-color="#293d44"/><stop offset=".52" stop-color="#3c5151"/><stop offset="1" stop-color="#1a2730"/>
     </linearGradient>
-    <linearGradient id="steel" x2="0" y2="1">
-      <stop stop-color="#4a575e"/>
-      <stop offset=".14" stop-color="#35454f"/>
-      <stop offset=".82" stop-color="#293842"/>
-      <stop offset="1" stop-color="#1e2a33"/>
+    <linearGradient id="cabinet" x2=".24" y2="1">
+      <stop stop-color="#71817a"/><stop offset=".23" stop-color="#4b605f"/><stop offset=".79" stop-color="#34484b"/><stop offset="1" stop-color="#28353c"/>
     </linearGradient>
-    <linearGradient id="floor-shade" x2="0" y2="1">
-      <stop stop-color="#131d25" stop-opacity="0"/>
-      <stop offset="1" stop-color="#131d25"/>
+    <linearGradient id="ceramic" x2=".25" y2="1">
+      <stop stop-color="#a49a84"/><stop offset=".53" stop-color="#746f60"/><stop offset="1" stop-color="#3d4948"/>
     </linearGradient>
-    <radialGradient id="light" cx=".41" cy=".34" r=".55">
-      <stop stop-color="#78887d" stop-opacity=".15"/>
-      <stop offset="1" stop-color="#78887d" stop-opacity="0"/>
+    <linearGradient id="wire" x2="0" y2="1">
+      <stop stop-color="#b18a70"/><stop offset=".59" stop-color="#806456"/><stop offset="1" stop-color="#534742"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#13212a" stop-opacity="0"/><stop offset="1" stop-color="#13212a" stop-opacity=".94"/>
+    </linearGradient>
+    <radialGradient id="warm">
+      <stop stop-color="#d4a381" stop-opacity=".38"/><stop offset="1" stop-color="#cc946c" stop-opacity="0"/>
     </radialGradient>
-    <pattern id="slots" width="8" height="7" patternUnits="userSpaceOnUse">
-      <path fill="#18232b" d="M0 0h8v4H0z"/>
-      <path fill="#37444a" d="M0 4h8v1H0z"/>
-    </pattern>
-    <g id="rack">
-      <path class="c-recess" d="M0 18 20 0h137l22 22v122l-22 24H20L0 147Z"/>
-      <path fill="url(#steel)" d="M6 21 22 6h133l18 18v118l-19 20H23L6 144Z"/>
-      <path fill="#56616a" opacity=".59" d="M22 6h133l18 18H21L6 38V21Z"/>
-      <path fill="#18232a" d="M30 32h119v96H30z"/>
-      <path fill="#26343a" d="M35 37h109v86H35z"/>
-      <path fill="url(#slots)" d="M44 57h91v52H44z"/>
-      <path fill="#66554a" d="M44 48h25v3H44zm66 0h25v3h-25z"/>
-      <path class="c-edge" d="M43 116h92v2H43zm2 21h36v2H45zm53 0h35v2H98z"/>
-      <path fill="#19262e" d="M66 152h46v16H66z"/>
-      <path class="c-edge" d="M73 155h32v13H73z"/>
-      <path fill="#7b6757" opacity=".55" d="M79 156h3v12h-3zm8 0h3v12h-3zm8 0h3v12h-3z"/>
+    <radialGradient id="cold">
+      <stop stop-color="#a6c0b1" stop-opacity=".32"/><stop offset="1" stop-color="#8bb1ac" stop-opacity="0"/>
+    </radialGradient>
+    <g id="socket">
+      <ellipse rx="31" ry="24" fill="#273237"/>
+      <ellipse cy="-2" rx="27" ry="20" fill="url(#ceramic)"/>
+      <ellipse cy="-2" rx="17" ry="12" fill="#39474a"/>
+      <path d="M-22-8q16-14 38-5" fill="none" stroke="#c0b69b" stroke-width="1.5" opacity=".58"/>
     </g>
+    <pattern id="vent" width="6" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 0h6v4H0Z" fill="#253439"/><path d="M0 4h6v1H0Z" fill="#687776" opacity=".42"/>
+    </pattern>
   </defs>
 
+  <!-- 并排的接线壳体前方有粗铜缆，后方露出冷色通风井。 -->
   <rect width="1280" height="520" fill="url(#wall)"/>
-  <path class="c-seam" d="M0 28h1280v34H0zm0 146h1280v4H0zm0 168h1280v3H0z"/>
-  <path fill="#3a4850" d="M0 31h1280v3H0zM0 64h1280v2H0z"/>
-  <path fill="#1a2831" d="M39 70h42v412l-24 28H18v-25l21-24zm1160 0h42v391l21 24v25h-39l-24-28Z"/>
-  <path fill="#3a4952" d="M49 71h5v390l-23 30v15h-4v-18l22-29zm1172 0h5v388l22 29v18h-4v-15l-23-30z"/>
-  <path class="c-recess" d="M94 270h218l24 21v110l-22 23H94l-21-23V291zm709-9h353l19 23v122l-23 18H819l-22-22V285Z"/>
-  <path fill="url(#steel)" d="M98 275h212l21 18v106l-20 19H97l-18-19V293zm709-9h347l16 20v118l-21 15H822l-19-18V287Z"/>
-  <path fill="#26343b" d="M102 322h195v78H102zm721-17h323v97H823z"/>
-  <path fill="url(#slots)" d="M111 342h177v45H111zm904-14h115v58h-115z"/>
-  <path fill="#47565e" d="M110 334h179v2H110zm727-15h151v2H837zm0 63h151v2H837z"/>
-
-  <!-- 成对检修柜共用一条线槽。铜排延伸到联锁面板的安装位。 -->
-  <path class="c-recess" d="M310 74h475l25 26v132l-27 32H308l-28-32V105Z"/>
-  <path fill="#28363f" d="M316 82h465l22 22v126l-25 27H314l-26-27V107Z"/>
-  <path fill="#4c5a63" d="M316 82h465l22 22v4l-24-22H318l-30 25v-4Z"/>
-  <path fill="#1c2931" d="M334 103h423l23 23v91l-24 28H333l-20-24v-98Z"/>
-  <use href="#rack" x="338" y="103"/>
-  <use href="#rack" x="566" y="103"/>
-  <path fill="none" stroke="#17232c" stroke-width="22" stroke-linejoin="round" d="M427 260v19l24 23v31m204-73v17l-24 25v30M517 185h49"/>
-  <path fill="none" stroke="#57493f" stroke-width="12" stroke-linejoin="round" d="M427 260v19l24 23v31m204-73v17l-24 25v30M517 185h49"/>
-  <path fill="none" stroke="#827060" stroke-width="2" opacity=".64" stroke-linejoin="round" d="M424 260v20l24 23v30m204-73v16l-24 25v31M517 182h49"/>
-  <path fill="#1b252e" d="M342 326h360v100l-22 16H366l-24-18Z"/>
-  <path class="c-edge" d="M342 326h360v5H342zM366 437h314v5H366z"/>
-  <path class="c-rust" d="M350 344h5v58h-5zm339 0h5v58h-5z"/>
-  <rect width="1280" height="520" fill="url(#light)"/>
-  <rect y="370" width="1280" height="150" fill="url(#floor-shade)"/>
+  <path d="M0 43h1280v22H0Zm0 345 1280 5v18L0 402Z" fill="#273942"/>
+  <path d="M70 438V128q0-64 57-76 71-17 138 4 43 12 43 62v294Z" fill="#273c43"/>
+  <path d="M89 428V130q0-49 41-63 64-22 126 1 35 13 35 55v290Z" fill="#344c52"/>
+  <ellipse cx="179" cy="243" rx="160" ry="200" fill="url(#cold)"/>
+  <path d="m112 118 154-13m-154 42 154-11m-154 46 154-11m-154 49 154-12m-155 54 154-13m-154 60 154-14m-154 66 154-17" fill="none" stroke="#91a199" stroke-width="2" opacity=".32"/>
+  <path d="M314 377v-126q0-67 51-87 48-17 154-15 55 1 67 52l15 160q4 55-49 62l-179 8q-59 3-59-54Z" fill="#26363d"/>
+  <path d="M327 373V254q0-59 45-76 45-17 145-16 46 1 57 44l16 151q5 46-43 54l-174 8q-46 1-46-46Z" fill="url(#cabinet)"/>
+  <path d="M609 384V216q0-63 55-75 105-23 203 5 43 12 52 77l21 153q7 59-53 65l-210 7q-68 1-68-64Z" fill="#23343b"/>
+  <path d="M623 380V219q0-52 44-65 104-22 193 5 37 10 45 65l20 151q7 48-41 54l-205 7q-56 2-56-56Z" fill="url(#cabinet)"/>
+  <path d="M328 266q1-69 42-86 52-18 151-18m103 73q0-66 43-80 105-23 196 4" fill="none" stroke="#a6aaa0" stroke-width="2" opacity=".47"/>
+  <path d="M356 327V249q0-42 41-50l99-5q41-2 47 37l10 92q4 30-19 40l-134 13q-44 4-44-49Zm295-12v-97q0-39 37-46l115-3q44-1 51 38l14 104q4 29-31 38l-154 5q-32 0-32-39Z" fill="#263840"/>
+  <path d="M376 253q0-28 28-34l97-5q22-2 26 27l4 45-155-2Zm299-33q0-28 28-32l103-1q25 0 30 29l7 55-168 5Z" fill="url(#vent)"/>
+  <ellipse cx="578" cy="346" rx="266" ry="133" fill="url(#warm)"/>
+  <use href="#socket" x="457" y="326"/>
+  <use href="#socket" x="758" y="312"/>
+  <path d="M457 329v41q0 40 59 43l161-2q81-1 81-45v-54m-278 16v39q0 22 45 25l139-1q70-1 70-32v-43" fill="none" stroke="#303638" stroke-width="14" stroke-linecap="round"/>
+  <path d="M457 326v41q0 40 59 43l161-2q81-1 81-45v-54m-278 16v39q0 22 45 25l139-1q70-1 70-32v-43" fill="none" stroke="url(#wire)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M996 281q42-28 154-12l13 103-167 22Z" fill="#263941"/>
+  <path d="m1013 304 112-15m-112 26 112-15m-112 26 112-14m-112 25 112-12" fill="none" stroke="#6c807d" stroke-width="2" opacity=".55"/>
+  <path d="m326 252 42-6m-28 118 17-2m554-90 23 1m-63 112 40-5m-791-63 23-2 22 1" fill="none" stroke="#a2ac97" opacity=".29"/>
+  <rect y="365" width="1280" height="155" fill="url(#shade)"/>
 </svg>

@@ -1,87 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520">
   <defs>
-    <linearGradient id="wall" x2="0" y2="1">
-      <stop stop-color="#1c2a35"/>
-      <stop offset=".49" stop-color="#2d414c"/>
-      <stop offset="1" stop-color="#151f27"/>
+    <linearGradient id="wall" x2=".16" y2="1">
+      <stop stop-color="#202f3b"/><stop offset=".39" stop-color="#2e4650"/><stop offset="1" stop-color="#1a2731"/>
     </linearGradient>
-    <linearGradient id="frame" x2="0" y2="1">
-      <stop stop-color="#4c626c"/>
-      <stop offset=".12" stop-color="#364c58"/>
-      <stop offset=".85" stop-color="#2c3f48"/>
-      <stop offset="1" stop-color="#19282f"/>
+    <linearGradient id="frame" x2=".22" y2="1">
+      <stop stop-color="#6c8180"/><stop offset=".32" stop-color="#425e62"/><stop offset="1" stop-color="#283d48"/>
     </linearGradient>
-    <linearGradient id="glass" x2="0" y2="1">
-      <stop stop-color="#263d4b"/>
-      <stop offset=".45" stop-color="#1b2d38"/>
-      <stop offset="1" stop-color="#121f28"/>
+    <linearGradient id="room" x2=".62" y2="1">
+      <stop stop-color="#28434e"/><stop offset=".41" stop-color="#4c6c70"/><stop offset="1" stop-color="#263d49"/>
     </linearGradient>
-    <linearGradient id="floor-shade" x2="0" y2="1">
-      <stop stop-color="#131d25" stop-opacity="0"/>
-      <stop offset="1" stop-color="#131d25"/>
+    <linearGradient id="glass" x2=".38" y2="1">
+      <stop stop-color="#4e6f77" stop-opacity=".17"/><stop offset=".28" stop-color="#364f59" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#213742" stop-opacity=".66"/>
     </linearGradient>
-    <clipPath id="glazing"><path d="M284 151h708l27 26v92l-27 27H283l-26-27v-92Z"/></clipPath>
-    <pattern id="vents" width="8" height="6" patternUnits="userSpaceOnUse">
-      <path fill="#172730" d="M0 0h8v4H0z"/>
-      <path fill="#384a53" d="M0 4h8v1H0z"/>
-    </pattern>
-    <g id="wall-support">
-      <path class="c-recess" d="M-14 0h28v414l13 22v53h-54v-53l13-22Z"/>
-      <path fill="#2e434e" d="M-12 0h24v411l13 24v50H-25v-49l13-25Z"/>
-      <path fill="#41545e" d="M-11 0h5v412l-12 25v47h-5v-48l12-24Z"/>
-      <path fill="#23323a" d="M-9 56h18v3H-9zm0 294h18v3H-9zm-8 125h34v4h-34z"/>
-    </g>
-    <g id="window-mullion">
-      <path fill="#15232c" d="M-8 145h16v153H-8z"/>
-      <path fill="#3d535d" d="M-6 146h4v148h-4z"/>
-      <path fill="#2d414b" d="M4 146h2v148H4z"/>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#121e28" stop-opacity="0"/><stop offset="1" stop-color="#121e28" stop-opacity=".93"/>
+    </linearGradient>
+    <radialGradient id="air">
+      <stop stop-color="#aec3b9" stop-opacity=".42"/><stop offset="1" stop-color="#8da9b2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="desk-light">
+      <stop stop-color="#c3aa88" stop-opacity=".36"/><stop offset="1" stop-color="#c3aa88" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="observation"><path d="M233 347V248q0-73 101-92 223-43 638-25 109 5 133 64l5 99q0 69-104 84l-678 39q-95 4-95-70Z"/></clipPath>
+    <g id="desk">
+      <path d="M0 30 27-11l100-8 27 37-12 48-132 10Z" fill="#203742"/>
+      <path d="m0 30 27-41 100-8 27 37Z" fill="url(#frame)"/>
+      <path d="m21 22 19-24 66-5 17 18Z" fill="#2d4d57"/>
+      <path d="m45 8 28-3m-31 10 57-7" fill="none" stroke="#8eaa9e" stroke-width="1.5" opacity=".62"/>
     </g>
   </defs>
 
+  <!-- 观察窗后方从近到远排列操作台、走道和通风设备。玻璃反光避开界面上方。 -->
   <rect width="1280" height="520" fill="url(#wall)"/>
-  <!-- 线槽位于提示文字后方，用暗色保持文字区域平整。 -->
-  <path fill="#1b2934" d="M0 29h1280v26H0zm0 70h1280v7H0z"/>
-  <path fill="#354955" d="M844 29h436v2H844zm0 53h436v1H844z"/>
-  <path fill="none" stroke="#23343e" stroke-width="2" d="M0 333h1280M0 427h1280M200 105v415m480-414v414m481-414v414"/>
-  <use href="#wall-support" x="50" y="19"/>
-  <use href="#wall-support" x="1229" y="19"/>
-
-  <!-- 观察室向里凹入一层。玻璃后的设备只保留低对比度轮廓。 -->
-  <g transform="translate(0 42)">
-    <path class="c-recess" d="M271 131h733l36 36v113l-35 35H269l-34-35V167Z"/>
-    <path fill="url(#frame)" d="M275 135h727l33 33v111l-32 31H272l-33-31V169Z"/>
-    <path fill="#4c6069" d="M275 135h727l33 33v4l-35-32H277l-38 35v-6Z"/>
-    <path fill="#192830" d="M277 145h722l26 29v98l-29 29H279l-29-28v-98Z"/>
-    <g clip-path="url(#glazing)">
-      <rect x="257" y="151" width="762" height="145" fill="url(#glass)"/>
-      <path fill="#263941" d="M256 176h764v8H256zm0 76h764v50H256z"/>
-      <path fill="#1d2e37" d="M293 199h158v53H293zm186 0h111v53H479zm402 3h106v50H881z"/>
-      <path fill="#344c56" d="M295 208h151v2H295zm190 3h97v2h-97zm398 5h99v2h-99z"/>
-      <path fill="#192932" d="m599 246 15-41h189l30 41v54H599Z"/>
-      <path fill="#314650" d="m605 246 14-36h180l25 36H605Z"/>
-      <path fill="#253a43" d="M634 217h65l-7 21h-65zm87 0h61l14 21h-72z"/>
-      <path fill="#455e67" opacity=".5" d="M643 222h12v2h-12zm18 0h20v2h-20zm71 7h46v2h-46z"/>
-      <path fill="#48616a" opacity=".16" d="m407 151-89 145h18l89-145zm18 0-89 145h4l89-145zm378 0-91 145h48l91-145z"/>
-    </g>
-    <use href="#window-mullion" x="506"/>
-    <use href="#window-mullion" x="768"/>
-    <path fill="#405760" d="M283 298h710l14-13v5l-14 12H283l-15-13v-5z"/>
-    <path fill="#223640" d="M341 315h578v11H341z"/>
-    <path fill="#3d515a" d="M360 318h82v2h-82zm528 0h16v2h-16z"/>
+  <path d="M0 53h1280v21H0Zm0 362 1280-20v11L0 429Z" fill="#233642"/>
+  <path d="M0 77h1280m-34 365L29 454m48-271v186m1133-221v222" fill="none" stroke="#6c8790" stroke-width="2" opacity=".32"/>
+  <path d="M203 352V247q0-96 122-120 234-45 644-25 128 6 153 77l9 112q2 84-117 104l-687 43q-124 5-124-86Z" fill="#1d303d"/>
+  <path d="M214 351V248q0-88 114-111 226-44 643-25 120 5 144 72l8 108q1 77-114 95l-682 43q-113 6-113-79Z" fill="url(#frame)"/>
+  <path d="M214 342v-94q0-88 114-111 226-44 643-25 113 5 141 65" fill="none" stroke="#9bb2b0" stroke-width="2" opacity=".47"/>
+  <g clip-path="url(#observation)">
+    <rect x="225" y="118" width="900" height="315" fill="url(#room)"/>
+    <ellipse cx="792" cy="256" rx="350" ry="164" fill="url(#air)"/>
+    <path d="m251 341 692-132 179 52v124l-871 58Z" fill="#405c65"/>
+    <path d="m256 384 690-162m-411 184 411-184m-113 177 113-177m77 147-77-147" fill="none" stroke="#6e8d92" stroke-width="2" opacity=".59"/>
+    <path d="M258 180q433-26 855-7m-857 16q433-26 855-7" fill="none" stroke="#294650" stroke-width="5" opacity=".75"/>
+    <path d="M476 153v151m353-180v139m150-132 17 111" fill="none" stroke="#2a4653" stroke-width="8" opacity=".6"/>
+    <path d="M918 191q75-28 145-20l45 26-9 64-183-7Z" fill="#2b4751"/>
+    <path d="m940 201 111-16m-111 30 112-16m-112 28 113-14" fill="none" stroke="#789390" stroke-width="2" opacity=".52"/>
+    <use href="#desk" x="325" y="324"/>
+    <use href="#desk" x="579" y="299" transform="rotate(-4 650 320)"/>
+    <use href="#desk" x="827" y="273" transform="rotate(-6 898 293) scale(1 .98)"/>
+    <ellipse cx="677" cy="302" rx="210" ry="96" fill="url(#desk-light)"/>
+    <path d="M295 388 537 132l62-8-245 278Zm514-3 238-251 46 7-228 243Z" fill="#d6e2d0" opacity=".12"/>
+    <path d="M538 130v291m267-310 5 294" fill="none" stroke="#294651" stroke-width="7"/>
+    <path d="M542 130v291m267-310 5 294" fill="none" stroke="#7a9b9f" stroke-width="1.5" opacity=".53"/>
+    <rect x="225" y="118" width="900" height="315" fill="url(#glass)"/>
   </g>
-
-  <!-- 两侧维护面板留在靠墙处，下部保持连续暗底。 -->
-  <path fill="#1a2a33" d="M110 231h81l17 17v145l-17 17h-81l-17-17V248z"/>
-  <path fill="url(#frame)" d="M112 237h77l13 14v139l-13 14h-77l-13-14V251z"/>
-  <path fill="#243740" d="M111 258h82v84h-82z"/>
-  <path fill="url(#vents)" d="M120 271h64v52h-64z"/>
-  <path fill="#405760" d="M119 360h63v2h-63zm0 11h27v2h-27z"/>
-  <g transform="translate(0 -80)">
-    <path fill="#1a2a33" d="M1089 225h80l17 17v153l-17 17h-80l-16-17V242z"/>
-    <path fill="url(#frame)" d="M1091 231h76l13 13v148l-13 14h-76l-12-14V244z"/>
-    <path fill="#243740" d="M1091 252h77v112h-77z"/>
-    <path fill="url(#vents)" d="M1101 267h57v77h-57z"/>
-    <path fill="#405760" d="M1101 381h55v2h-55z"/>
-  </g>
-  <rect y="372" width="1280" height="148" fill="url(#floor-shade)"/>
+  <path d="M102 317q42-24 80-7l4 66-92 24Z" fill="#273d49"/>
+  <path d="m114 321 55-9m-57 19 57-8m-59 19 60-9m-61 20 61-10" fill="none" stroke="#6c8788" stroke-width="2" opacity=".48"/>
+  <path d="m51 375 33-4m26 41 40-6m864-6 41-4m69-75 47-7m-14 54 52-7" fill="none" stroke="#899fa2" opacity=".24"/>
+  <rect y="345" width="1280" height="175" fill="url(#shade)"/>
 </svg>

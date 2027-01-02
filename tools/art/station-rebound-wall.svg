@@ -1,74 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520">
   <defs>
-    <linearGradient id="wall" x2="0" y2="1">
-      <stop stop-color="#1a2730"/>
-      <stop offset=".46" stop-color="#2e3a42"/>
-      <stop offset="1" stop-color="#171f27"/>
+    <linearGradient id="wall" x2=".12" y2="1">
+      <stop stop-color="#2f414b"/><stop offset=".47" stop-color="#435357"/><stop offset="1" stop-color="#1c2932"/>
     </linearGradient>
-    <linearGradient id="steel" x2="0" y2="1">
-      <stop stop-color="#4d5b63"/>
-      <stop offset=".24" stop-color="#3c4b54"/>
-      <stop offset=".64" stop-color="#2a3842"/>
-      <stop offset="1" stop-color="#202c35"/>
+    <linearGradient id="cradle" x2=".24" y2="1">
+      <stop stop-color="#88928b"/><stop offset=".31" stop-color="#586767"/><stop offset="1" stop-color="#2b3a40"/>
+    </linearGradient>
+    <linearGradient id="barrel" x2="0" y2="1">
+      <stop stop-color="#303b40"/><stop offset=".19" stop-color="#666e69"/><stop offset=".4" stop-color="#727872"/><stop offset=".69" stop-color="#415051"/><stop offset="1" stop-color="#293a41"/>
     </linearGradient>
     <linearGradient id="rod" x2="0" y2="1">
-      <stop stop-color="#3d4b54"/>
-      <stop offset=".27" stop-color="#667179"/>
-      <stop offset=".52" stop-color="#4b5b63"/>
-      <stop offset="1" stop-color="#293740"/>
+      <stop stop-color="#46585e"/><stop offset=".28" stop-color="#91a09c"/><stop offset=".42" stop-color="#788884"/><stop offset="1" stop-color="#354952"/>
     </linearGradient>
-    <linearGradient id="floor-shade" x2="0" y2="1">
-      <stop stop-color="#131d25" stop-opacity="0"/>
-      <stop offset="1" stop-color="#131d25"/>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#14212a" stop-opacity="0"/><stop offset="1" stop-color="#14212a" stop-opacity=".96"/>
     </linearGradient>
-    <pattern id="tread" width="18" height="10" patternUnits="userSpaceOnUse">
-      <path fill="#5c524c" d="M0 0h7l10 10h-7z"/>
+    <radialGradient id="light">
+      <stop stop-color="#d5a582" stop-opacity=".37"/><stop offset="1" stop-color="#b69477" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="air">
+      <stop stop-color="#a2bdb3" stop-opacity=".29"/><stop offset="1" stop-color="#84a2a9" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="bellows" width="14" height="78" patternUnits="userSpaceOnUse">
+      <path d="M0 0h14v78H0Z" fill="url(#barrel)"/>
+      <path d="M0 0h5v78H0Z" fill="#2c383b"/><path d="M6 0h2v78H6Z" fill="#9c9a88" opacity=".34"/>
     </pattern>
-    <pattern id="bellows" width="17" height="64" patternUnits="userSpaceOnUse">
-      <path fill="#25323a" d="M0 0h17v64H0z"/>
-      <path fill="#141e26" d="M1 0h6v64H1z"/>
-      <path fill="#45535a" d="M7 0h3v64H7z"/>
-    </pattern>
-    <g id="brace">
-      <path class="c-recess" d="M0 34 35 0h68v51l-30 63-7 160H10L0 92Z"/>
-      <path fill="url(#steel)" d="M7 37 38 7h58v42l-29 64-7 154H17L7 91Z"/>
-      <path class="c-edge" d="M38 7h58v4H40L10 39v53H7V37z"/>
-      <path fill="#202d35" d="M19 76h44l-15 36v94H24Z"/>
-      <path fill="url(#tread)" d="M23 54h59v10H23zm3 156h21v9H26Z"/>
-      <path fill="#19262e" d="M15 252h49v11H15z"/>
-    </g>
   </defs>
 
+  <!-- 液压杆、密封波纹和筒体位于上方。下方回流路径保持开阔。 -->
   <rect width="1280" height="520" fill="url(#wall)"/>
-  <path class="c-seam" d="M0 31h1280v24H0zm0 127h1280v4H0zm0 190h1280v4H0z"/>
-  <path fill="#3a474f" d="M0 32h1280v2H0zM0 56h1280v2H0z"/>
-  <path class="c-recess" d="M78 274h267l27 25v113l-21 22H78l-23-23V299zm897 27h226l24 24v91l-21 21H979l-24-21v-92Z"/>
-  <path fill="#2b3943" d="M82 281h260l24 21v107l-18 19H81l-20-20V302zm897 25h219l22 23v85l-19 18H981l-21-19v-86Z"/>
-  <path fill="#233039" d="M82 324h259v73H82zm902 9h210v66H984Z"/>
-  <path class="c-edge" d="M100 330h226v2H100zm899 8h179v2H999z"/>
-  <path class="c-seam" d="M100 378h226v4H100zm899 0h179v4H999z"/>
-
-  <!-- 缓冲器主体在桁架下方，实机反弹板在前景轨道上。 -->
-  <g transform="translate(0 96)">
-    <path class="c-recess" d="M398 89h565l43 41v130l-41 58H401l-52-55V142Z"/>
-    <path fill="url(#steel)" d="M402 96h557l40 38v124l-38 54H405l-49-51V145Z"/>
-    <path fill="#595d59" opacity=".62" d="M402 96h557l40 38v5l-42-38H404l-48 49v-5Z"/>
-    <path fill="#1c272d" d="M423 114h510l37 30v99l-31 38H417l-36-38V150Z"/>
-    <path fill="#232e33" d="M439 126h483l31 25v83l-24 31H432l-34-31v-73Z"/>
-    <path fill="#333f44" d="M430 133h503v3H430zm-7 121h512v3H423z"/>
-    <path fill="none" stroke="#473f3b" stroke-width="8" stroke-linejoin="round" d="M458 151v-8l17-14h392l16 16v19m38 65v13l-18 15H471l-19-16v-19"/>
-    <path class="c-recess" d="M431 169h538v72H431z"/>
-    <path fill="url(#rod)" d="M433 182h511v43H433z"/>
-    <path fill="url(#bellows)" d="M526 170h119v64H526z"/>
-    <path fill="#1a252d" d="M510 167h17v70h-17zm134 0h22v70h-22Z"/>
-    <path fill="url(#steel)" d="M663 154h216l27 19v57l-27 20H663l-12-15v-66Z"/>
-    <path fill="#59666b" d="M667 158h209l23 16H667z"/>
-    <path class="c-rust" d="M678 179h176v7H678z"/>
-    <path fill="#22313a" d="M675 204h198v24H675Z"/>
-    <path class="c-edge" d="M682 207h184v3H682Z"/>
-    <use href="#brace" x="379" y="116"/>
-    <use href="#brace" transform="translate(984 116) scale(-1 1)"/>
-    <path fill="#3e3837" d="M486 326h90l-18 12h-83zM875 326h-90l18 12h83z"/>
-  </g>
-  <rect y="350" width="1280" height="170" fill="url(#floor-shade)"/>
+  <path d="M0 72q276-28 525 0 261 29 755-7v22q-438 35-756 2Q268 64 0 91Z" fill="#253840"/>
+  <path d="M114 431V275q0-70 51-105 26-18 88-26l657 10q114 4 144 65l50 153-34 72Z" fill="#28373f"/>
+  <path d="M128 422V279q0-64 48-94 25-16 79-25l646 11q105 4 136 58l50 137-31 68Z" fill="url(#cradle)"/>
+  <path d="M158 419V281q0-57 49-79 20-12 57-17l626 9q93 5 119 54l44 117-22 47Z" fill="#25363e"/>
+  <path d="M159 291q0-73 48-89 22-14 58-17l624 9q86 4 114 48" fill="none" stroke="#9ea49a" stroke-width="2" opacity=".39"/>
+  <ellipse cx="730" cy="336" rx="371" ry="140" fill="url(#air)"/>
+  <path d="M189 371q45 3 70-13l642-8q37 16 118 11m-821-33 59-23 643-1q64 21 106 12" fill="none" stroke="#15262e" stroke-width="17" opacity=".53"/>
+  <path d="M209 262q4-24 29-24h722q28 1 35 34l4 63q-4 31-30 34H236q-25-2-28-26Z" fill="#202b31"/>
+  <path d="M220 266q9-20 27-19h696q25 0 37 23l4 55q-6 24-27 27H243q-17-2-22-22Z" fill="url(#cradle)"/>
+  <rect x="245" y="279" width="220" height="39" rx="11" fill="url(#rod)"/>
+  <path d="M254 287h177m-179 16h165" stroke="#a9b7ac" stroke-width="1.5" stroke-linecap="round" opacity=".41"/>
+  <path d="M374 266q4-8 15-7h142v78H387q-12-1-13-8Z" fill="url(#bellows)"/>
+  <path d="M512 261q17-11 46-11l365 2q31 3 35 24l3 50q-7 21-40 23l-368-3q-30-1-41-14Z" fill="url(#barrel)"/>
+  <path d="M539 264q11-5 25-5l355 2q28 2 30 17m-406 52 375 3q15-1 22-5" fill="none" stroke="#9b9a89" stroke-width="2" opacity=".49"/>
+  <path d="M527 272v55m27-56v55m353-57v60m28-58v53" fill="none" stroke="#2e393c" stroke-width="4"/>
+  <ellipse cx="467" cy="319" rx="223" ry="116" fill="url(#light)"/>
+  <path d="M286 378q26-17 66-16h470q63 2 124-4" fill="none" stroke="#503f3a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M285 375q26-17 66-16h470q63 2 124-4" fill="none" stroke="#9a7c67" stroke-width="2" stroke-linecap="round"/>
+  <path d="M203 335l54-4m61 57 69-5m135-31 27-2m198-64 84 2m206 102 32 3" fill="none" stroke="#b8b6a1" opacity=".32"/>
+  <path d="M16 337q35-15 78-6l-3 81-76 14Zm1103-11q74-19 123 6l16 55-134 16Z" fill="#273840"/>
+  <rect y="352" width="1280" height="168" fill="url(#shade)"/>
 </svg>

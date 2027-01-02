@@ -1,106 +1,65 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520">
   <defs>
-    <linearGradient id="wall" x2="0" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#151e26"/>
-      <stop offset=".32" stop-color="#26343e"/>
-      <stop offset=".68" stop-color="#1f2b34"/>
-      <stop offset="1" stop-color="#141e27"/>
+    <linearGradient id="wall" x2=".12" y2="1">
+      <stop stop-color="#293d48"/><stop offset=".48" stop-color="#405053"/><stop offset="1" stop-color="#1b2932"/>
     </linearGradient>
-    <linearGradient id="plate" x2="0" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#354652"/>
-      <stop offset=".16" stop-color="#2c3b46"/>
-      <stop offset=".68" stop-color="#26343f"/>
-      <stop offset="1" stop-color="#202c35"/>
+    <linearGradient id="frame" x2=".2" y2="1">
+      <stop stop-color="#647575"/><stop offset=".25" stop-color="#46595c"/><stop offset=".75" stop-color="#2f4148"/><stop offset="1" stop-color="#1e2a33"/>
     </linearGradient>
-    <linearGradient id="post" x2="1" y2="0" gradientUnits="objectBoundingBox">
-      <stop stop-color="#1b252e"/>
-      <stop offset=".27" stop-color="#42525d"/>
-      <stop offset=".4" stop-color="#303f49"/>
-      <stop offset=".77" stop-color="#273640"/>
-      <stop offset="1" stop-color="#17222b"/>
+    <linearGradient id="recess" x2=".46" y2="1">
+      <stop stop-color="#19272f"/><stop offset=".58" stop-color="#354e55"/><stop offset="1" stop-color="#202d34"/>
     </linearGradient>
-    <linearGradient id="shade" x2="0" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#101922" stop-opacity="0"/>
-      <stop offset=".64" stop-color="#101922" stop-opacity=".12"/>
-      <stop offset="1" stop-color="#101922" stop-opacity=".72"/>
+    <linearGradient id="shutter" x2="0" y2="1">
+      <stop stop-color="#24343d"/><stop offset=".7" stop-color="#4a5c60"/><stop offset="1" stop-color="#34464c"/>
     </linearGradient>
-    <radialGradient id="haze" cx=".5" cy=".28" r=".66">
-      <stop stop-color="#5a7683" stop-opacity=".18"/>
-      <stop offset="1" stop-color="#5a7683" stop-opacity="0"/>
+    <linearGradient id="lower" x2="0" y2="1">
+      <stop stop-color="#14202a" stop-opacity="0"/><stop offset="1" stop-color="#14202a" stop-opacity=".95"/>
+    </linearGradient>
+    <radialGradient id="worklight">
+      <stop stop-color="#d7a179" stop-opacity=".42"/><stop offset="1" stop-color="#b58a6e" stop-opacity="0"/>
     </radialGradient>
-    <pattern id="vent" width="12" height="5" patternUnits="userSpaceOnUse">
-      <path fill="#101922" d="M0 0h12v3H0z"/>
-      <path fill="#3a4a54" d="M0 3h12v1H0z"/>
+    <radialGradient id="haze">
+      <stop stop-color="#a0b9af" stop-opacity=".36"/><stop offset="1" stop-color="#8caeb7" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="joint" width="135" height="28" patternUnits="userSpaceOnUse">
+      <path d="M0 0h135v2H0Z" fill="#1f3037"/>
+      <path d="M0 2h135v1H0Z" fill="#778887" opacity=".48"/>
+      <path d="m8 18 38-2m26-4 21-1m19 12 16-1" fill="none" stroke="#97a09a" stroke-width=".7" opacity=".25"/>
     </pattern>
-    <pattern id="shutter" width="510" height="24" patternUnits="userSpaceOnUse">
-      <path fill="#26343d" d="M0 0h510v17H0z"/>
-      <path fill="#32404a" d="M0 1h510v2H0z"/>
-      <path fill="#1d2931" d="M0 17h510v7H0z"/>
-    </pattern>
-    <pattern id="stripe" width="19" height="8" patternUnits="userSpaceOnUse">
-      <path fill="#4e4742" d="M0 0h7l8 8H8z"/>
-    </pattern>
-    <g id="wall-panel">
-      <path class="c-recess" d="M0 15 16 0h267l17 17v325l-14 17H14L0 344Z"/>
-      <path fill="url(#plate)" d="M5 18 20 5h259l16 15v319l-12 15H17L5 340Z"/>
-      <path class="c-edge" d="M21 5h258l16 15v6L276 8H22L5 24v-6z"/>
-      <path class="c-seam" d="M7 135h286v2H7zm0 149h286v2H7z"/>
-      <path class="c-recess" d="M34 155h232v111H34z"/>
-      <path class="c-inset" d="M38 160h224v101H38z"/>
-      <path class="c-seam" d="M45 164h210v92H45z"/>
-      <path class="c-inset" d="M46 166h207v88H46z"/>
-      <path class="c-edge" d="M48 245h203v2H48z"/>
-      <path class="c-edge" d="M19 18h6v4h-6zm256 0h6v4h-6zM19 336h6v4h-6zm256 0h6v4h-6z"/>
-    </g>
-    <g id="jamb">
-      <path class="c-recess" d="M0 0h38v382l14 22v45H-14v-45l14-23Z"/>
-      <path fill="url(#post)" d="M3 0h32v383l14 24v39h-60v-39l14-24Z"/>
-      <path class="c-edge" d="M9 0h2v389l-14 21v30h-2v-31l14-21z"/>
-      <path class="c-seam" d="M26 0h4v382l14 24v33h-6v-32l-12-23z"/>
-      <path class="c-rust" d="M3 124h32v3H3zm0 242h32v3H3z"/>
-      <path class="c-inset" d="M-7 419h51v9H-7z"/>
-    </g>
-    <g id="sleeve">
-      <path class="c-recess" d="M0 0h57v34H0z"/>
-      <path fill="url(#post)" d="M2 2h53v30H2z"/>
-      <path class="c-edge" d="M7 2h4v30H7zm39 0h4v30h-4z"/>
-      <path class="c-rust" d="M13 5h31v3H13z"/>
-    </g>
+    <clipPath id="loading-dock"><path d="M301 437V235q0-107 98-119 228-26 484 18 71 12 71 93v181Z"/></clipPath>
   </defs>
+
+  <!-- 半开的货门、低亮度货箱和后方梁架分出三个距离层。 -->
   <rect width="1280" height="520" fill="url(#wall)"/>
-  <path class="c-seam" d="M0 30h1280v26H0zm0 134h1280v2H0zm0 294h1280v38H0z"/>
-  <use href="#wall-panel" x="43" y="82"/>
-  <use href="#wall-panel" x="943" y="82"/>
-  <path class="c-recess" d="M179 64H1104l18 14v36l-19 13H178l-14-13V79z"/>
-  <path fill="url(#plate)" d="M180 67h922l16 13v32l-17 11H180l-13-11V80Z"/>
-  <path class="c-edge" d="M180 67h922l16 13v4l-17-14H180l-13 13v-3Z"/>
-  <path fill="url(#vent)" d="M217 81h198v24H217zm238 0h178v24H455zm220 0h157v24H675zm199 0h181v24H874z"/>
-  <use href="#sleeve" x="411" y="78"/>
-  <use href="#sleeve" x="625" y="78"/>
-  <use href="#sleeve" x="824" y="78"/>
-  <use href="#jamb" x="20" y="57"/>
-  <use href="#jamb" x="1224" y="57"/>
-  <!-- 货运闸门的内槽低于外框亮度，让悬空守卫及制动场保留清楚的边缘。 -->
-  <path class="c-recess" d="M316 156h652v296l-19 20H333l-17-20Z"/>
-  <path fill="url(#plate)" d="M322 163h640v287l-16 16H337l-15-16Z"/>
-  <path fill="#46555d" d="M322 163h640v4H326v283h-4Z"/>
-  <path class="c-recess" d="M342 183h600v253H342Z"/>
-  <path fill="#1c2932" d="M351 193h580v231H351Z"/>
-  <path fill="url(#shutter)" d="M388 209h505v201H388Z"/>
-  <path fill="#19252c" d="M388 238h505v4H388zm0 144h505v4H388zm0 26h505v8H388Z"/>
-  <path fill="#18242b" d="M383 207h10v207h-10zm503 0h10v207h-10z"/>
-  <path fill="#3b474c" d="M393 209h493v3H393zm-32 2h3v208h-3zm558 0h3v208h-3Z"/>
-  <path fill="#17232b" d="M350 291h39v55h-39Z"/>
-  <path fill="url(#plate)" d="M354 296h31v45h-31Z"/>
-  <path fill="#4e4742" d="M360 309h17v4h-17zm0 7h17v2h-17Z"/>
-  <path fill="#39474d" d="M491 272h63v3h-63zm16 6h31v2h-31zM725 272h63v3h-63zm16 6h32v2h-32Z"/>
-  <path fill="url(#stripe)" d="M345 444h160v8H345zm437 0h158v8H782Z"/>
-  <path class="c-seam" d="M107 330h168v78H107zm907-10h168v78h-168z"/>
-  <path fill="url(#vent)" d="M119 343h144v50H119zm907-10h144v50h-144Z"/>
-  <path fill="#43505a" d="M119 338h144v3H119zm907-10h144v3h-144Z"/>
-  <path class="c-rust" d="M121 398h33v3h-33zm907-10h33v3h-33Z"/>
-  <path class="c-seam" d="M101 471h1078v4H101zM101 484h1078v4H101z"/>
-  <path class="c-edge" d="M101 469h1078v2H101z"/>
-  <rect width="1280" height="520" fill="url(#haze)"/>
-  <rect width="1280" height="520" fill="url(#shade)"/>
+  <path d="M0 69q176 7 321-8 283-25 640 6l319 4v16l-316-2q-370-29-644-5L0 91Zm0 333 288 25 696-17 296-32v14l-296 32-697 18L0 417Z" fill="#283640"/>
+  <path d="M57 0v178q0 69 31 98v112M1190 0v139q0 47 24 76v191" fill="none" stroke="#22343c" stroke-width="20"/>
+  <path d="M52 0v178q0 69 31 98v112M1186 0v139q0 47 24 76v191" fill="none" stroke="#6d8180" stroke-width="2" opacity=".52"/>
+  <path d="M267 458V235q0-131 122-147 250-31 511 17 84 16 84 118v207Z" fill="#202b34"/>
+  <path d="M278 448V235q0-122 113-137 245-29 505 17 75 14 75 110v193Z" fill="url(#frame)"/>
+  <path d="M280 419V235q0-118 112-136 245-29 506 17 74 14 74 110" fill="none" stroke="#a1aaa0" stroke-width="2" opacity=".38"/>
+  <g clip-path="url(#loading-dock)">
+    <rect x="297" y="101" width="660" height="348" fill="url(#recess)"/>
+    <path d="m300 328 470-44 189 36v101H304Z" fill="#293b43"/>
+    <path d="m311 390 478-94m-135 119 132-117m126 111-123-111" fill="none" stroke="#678184" stroke-width="2" opacity=".48"/>
+    <path d="M739 267v90l132 22v-85l-31-23Z" fill="#223137"/>
+    <path d="m739 267 32-18 102 20 28 22-30 3Z" fill="#546663"/>
+    <path d="m871 294 30-3v71l-30 17Z" fill="#394f51"/>
+    <path d="M585 353v47l109 8v-47l-36-19Z" fill="#34464a"/>
+    <path d="m585 353 36-20 77 9 23 20-27-1Z" fill="#61716c"/>
+    <path d="m694 361 27 1v34l-27 12Z" fill="#273840"/>
+    <path d="M681 275v79m254-100v101M312 329l645-20" fill="none" stroke="#3c555b" stroke-width="7"/>
+    <ellipse cx="839" cy="325" rx="209" ry="98" fill="url(#haze)"/>
+    <path d="M299 106h658v168q-4 25-37 24l-618 31Z" fill="url(#shutter)"/>
+    <path d="M299 106h658v168q-4 25-37 24l-618 31Z" fill="url(#joint)"/>
+    <path d="m303 327 620-31q26-1 32-22" fill="none" stroke="#17262e" stroke-width="12"/>
+    <path d="m307 323 615-31q22-1 29-18" fill="none" stroke="#8e8c76" stroke-width="2" opacity=".63"/>
+  </g>
+  <path d="M1030 320q23-54 88-58 50-2 57 42v90l-153 3Z" fill="#23343b"/>
+  <path d="M1039 324q21-50 83-52 44-1 47 36v78l-141 4Z" fill="url(#frame)"/>
+  <path d="M1052 329h90m-93 9h93m-95 9h95m-98 9h98" fill="none" stroke="#26373d" stroke-linecap="round" stroke-width="4"/>
+  <ellipse cx="221" cy="349" rx="189" ry="133" fill="url(#worklight)"/>
+  <path d="M149 310h106" fill="none" stroke="#413937" stroke-width="11" stroke-linecap="round"/>
+  <path d="M154 309h94" fill="none" stroke="#b7977b" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M39 346l120-4m-83 31 56-3m923 40 68-5m44-180 57-8m-201 28 46-2" fill="none" stroke="#8d988a" stroke-width="1" opacity=".32"/>
+  <rect y="378" width="1280" height="142" fill="url(#lower)"/>
 </svg>

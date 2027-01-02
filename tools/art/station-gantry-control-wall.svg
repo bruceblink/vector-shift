@@ -1,80 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520">
   <defs>
-    <linearGradient id="wall" x2="0" y2="1">
-      <stop stop-color="#17232d"/>
-      <stop offset=".36" stop-color="#2d3a43"/>
-      <stop offset="1" stop-color="#141e26"/>
+    <linearGradient id="wall" x2=".17" y2="1">
+      <stop stop-color="#253942"/><stop offset=".5" stop-color="#3b4e52"/><stop offset="1" stop-color="#1b2a34"/>
     </linearGradient>
-    <linearGradient id="mount" x2="0" y2="1">
-      <stop stop-color="#3b4a53"/>
-      <stop offset=".21" stop-color="#33424b"/>
-      <stop offset=".68" stop-color="#25323b"/>
-      <stop offset="1" stop-color="#1c2830"/>
+    <linearGradient id="arch" x2=".7" y2="1">
+      <stop stop-color="#708178"/><stop offset=".35" stop-color="#4c6061"/><stop offset=".83" stop-color="#34474f"/><stop offset="1" stop-color="#27363f"/>
     </linearGradient>
-    <linearGradient id="well" x2="0" y2="1">
-      <stop stop-color="#19252e"/>
-      <stop offset=".46" stop-color="#121d25"/>
-      <stop offset="1" stop-color="#1a2730"/>
-    </linearGradient>
-    <linearGradient id="pillar" x2="1" y2="0">
-      <stop stop-color="#202d36"/>
-      <stop offset=".22" stop-color="#405058"/>
-      <stop offset=".38" stop-color="#303f48"/>
-      <stop offset="1" stop-color="#17232b"/>
+    <linearGradient id="shaft" x2=".2" y2="1">
+      <stop stop-color="#263d47"/><stop offset=".5" stop-color="#1d2d38"/><stop offset="1" stop-color="#18232e"/>
     </linearGradient>
     <linearGradient id="shade" x2="0" y2="1">
-      <stop stop-color="#101922" stop-opacity="0"/>
-      <stop offset="1" stop-color="#101922" stop-opacity=".86"/>
+      <stop stop-color="#101c25" stop-opacity="0"/><stop offset="1" stop-color="#101c25" stop-opacity=".92"/>
     </linearGradient>
-    <pattern id="grille" width="12" height="9" patternUnits="userSpaceOnUse">
-      <path fill="#35434b" d="M0 0h12v2H0z"/>
-      <path fill="#19262d" d="M0 3h12v5H0z"/>
+    <radialGradient id="cool">
+      <stop stop-color="#9fb7b6" stop-opacity=".35"/><stop offset=".55" stop-color="#7a9eaa" stop-opacity=".17"/><stop offset="1" stop-color="#6e8a9b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warm">
+      <stop stop-color="#d1a17a" stop-opacity=".31"/><stop offset="1" stop-color="#c3916f" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="lift-well"><path d="M444 446V284q0-131 128-154 135-26 329-2 130 21 130 153v165Z"/></clipPath>
+    <pattern id="slots" width="6" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 3h6v5H0Z" fill="#263840"/><path d="M0 8h6v1H0Z" fill="#647a7a" opacity=".44"/>
     </pattern>
-    <g id="pylon">
-      <path class="c-recess" d="M4 0h105v322l17 67v41H-16v-41l20-67Z"/>
-      <path fill="url(#pillar)" d="M10 0h92v323l18 66v37H-10v-35l20-66Z"/>
-      <path fill="#46555c" d="M27 0h3v313L8 396v24H5v-25l22-82Z"/>
-      <path fill="#23313b" d="M46 90h46v181H46Z"/>
-      <path fill="url(#grille)" d="M52 96h34v166H52Z"/>
-      <path fill="#5a4b46" opacity=".65" d="M16 194h82v4H16zm0 8h82v2H16z"/>
-      <path class="c-seam" d="M10 301h91v8H10zm-15 103h120v5H-5Z"/>
-    </g>
-    <g id="bolt">
-      <path class="c-recess" d="M-5-3 0-6l5 3v6L0 6l-5-3Z"/>
-      <path fill="#526068" d="M-3-3 0-5l3 2v2h-6Z"/>
-    </g>
   </defs>
 
+  <!-- 将机房深井留在首领后方，预警颜色和地面读数由游戏绘制。 -->
   <rect width="1280" height="520" fill="url(#wall)"/>
-  <path class="c-seam" d="M0 122h1280v4H0zm0 69h1280v27H0zm0 104h1280v3H0zm0 147h1280v6H0Z"/>
-  <path fill="#39484e" d="M0 125h1280v2H0zm0 90h1280v2H0zm0 293h1280v2H0Z"/>
-  <path class="c-recess" d="M0 41h1280v32H0z"/>
-  <path fill="url(#mount)" d="M0 44h1280v26H0z"/>
-  <path fill="url(#grille)" d="M50 47h269v17H50zm950 0h230v17h-230Z"/>
-  <use href="#pylon" x="25" y="59"/>
-  <use href="#pylon" x="1150" y="59"/>
-  <path class="c-recess" d="M171 157h177l27 27v235l-21 21H171Z"/>
-  <path fill="url(#mount)" d="M177 161h169l24 25v231l-18 17H177Z"/>
-  <path class="c-seam" d="M192 245h146v77H192zm0 94h146v53H192Z"/>
-  <path fill="url(#grille)" d="M201 253h128v59H201Z"/>
-  <path fill="#39494f" d="M202 344h106v3H202Z"/>
-
-  <!-- 承重结构围住首领，机位内侧保持暗色，衬托预警文字、弹体和瞄准线。 -->
-  <path class="c-recess" d="M519 107h441l129 99v214l-43 44H424l-42-45V207Z"/>
-  <path fill="url(#mount)" d="M526 114h428l128 96v208l-39 40H427l-38-41V210Z"/>
-  <path fill="#4a585e" d="M526 114h428l128 96v7l-129-99H528l-139 98v-6Z"/>
-  <path fill="#1b252e" d="M554 144h367l116 82v168l-39 44H480l-43-44V225Z"/>
-  <path fill="#46555c" opacity=".54" d="M552 147h371l112 82v5l-114-84H553l-115 84v-5Z"/>
-  <path fill="url(#well)" d="M565 161h347l104 76v152l-30 32H492l-34-34V237Z"/>
-  <path fill="#29363e" d="M485 270h17v111l-14-13zm504 0h-17v111l14-13z"/>
-  <path fill="#223039" d="M503 390h467l12 14H492Z"/>
-  <path fill="#4d433f" opacity=".65" d="M411 237h12v149l-5 7-7-7zm646 0h12v149l-6 7-6-7Z"/>
-  <path class="c-seam" d="M519 436h429v4H519zm-65 7h126v4H454zm437 0h127v4H891Z"/>
-  <use href="#bolt" x="529" y="133"/>
-  <use href="#bolt" x="949" y="133"/>
-  <use href="#bolt" x="410" y="409"/>
-  <use href="#bolt" x="1060" y="409"/>
-  <use href="#bolt" x="175" y="167"/>
-  <path fill="#34424a" d="M135 472h1010v2H135zm45 13h920v2H180Z"/>
-  <rect y="344" width="1280" height="176" fill="url(#shade)"/>
+  <path d="M0 35h1280v37H0Zm0 136q189-26 337-15l943 12v18l-940-16q-150-10-340 16Z" fill="#2b3d45"/>
+  <path d="M392 464V287q0-170 167-198 150-29 352-4 171 27 176 196v175Z" fill="#24323b"/>
+  <path d="M409 460V284q0-156 155-181 145-26 346-4 155 24 160 182v169Z" fill="url(#arch)"/>
+  <path d="M409 430V284q0-153 151-180 147-28 347-4 110 13 145 94" fill="none" stroke="#a6b1a1" stroke-width="2" opacity=".39"/>
+  <g clip-path="url(#lift-well)">
+    <rect x="430" y="107" width="615" height="352" fill="url(#shaft)"/>
+    <ellipse cx="802" cy="166" rx="253" ry="119" fill="url(#cool)"/>
+    <path d="M449 402q198-70 288-66 135 6 295 48v81H448Z" fill="#253743" opacity=".7"/>
+    <path d="M475 234q79-50 153-50m275-1q59 4 99 31m-508 168 71-19m335 3 83 26" fill="none" stroke="#6a878f" stroke-width="3" opacity=".34"/>
+    <path d="M489 426V278q0-44 46-73m420 219V287q0-41-39-77" fill="none" stroke="#3a515a" stroke-width="11" opacity=".7"/>
+    <path d="M498 424V278q0-39 34-64m413 210V287q0-39-35-70" fill="none" stroke="#779399" stroke-width="1.4" opacity=".36"/>
+    <path d="m472 420 152-35m295 5 104 35m-527 15 87-18m334 3 70 17" fill="none" stroke="#58767f" stroke-width="2" opacity=".38"/>
+  </g>
+  <path d="M70 424V275q0-52 43-73 39-20 151-10 50 4 63 53l23 170Z" fill="#25343d"/>
+  <path d="M83 419V277q0-43 38-64 41-19 141-9 41 4 53 43l22 161Z" fill="url(#arch)"/>
+  <path d="M113 340v-57q0-34 24-39l110-7q31-1 38 42l10 53Z" fill="url(#slots)"/>
+  <path d="M118 354q60-12 163-12m-157 23 113-7" fill="none" stroke="#899994" stroke-width="1.7" opacity=".35"/>
+  <path d="M1122 400V210q5-22 48-22l60 18 12 190Z" fill="#2a3d46"/>
+  <path d="M1151 231h53v136h-53Z" fill="url(#slots)"/>
+  <ellipse cx="254" cy="297" rx="166" ry="121" fill="url(#warm)"/>
+  <path d="M174 280h88" fill="none" stroke="#4b3f39" stroke-width="9" stroke-linecap="round"/>
+  <path d="M178 279h79" fill="none" stroke="#b1947b" stroke-width="2" stroke-linecap="round"/>
+  <path d="m96 376 23-3 17 1m162-140 18 6m96 162 20-4m621-9 11 4m130-31 26 4" fill="none" stroke="#96a89c" opacity=".26"/>
+  <rect y="363" width="1280" height="157" fill="url(#shade)"/>
 </svg>

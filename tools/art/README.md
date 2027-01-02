@@ -1,10 +1,10 @@
 # 游戏美术源文件
 
-`laboratory-observation-wall.svg` 绘制实验室四房间共用的观察窗、窗后的操作台和两侧通风面板。画面为 1280×520 px，从视口 y=80 到 y=600。下部压暗，衬托地面上的角色、配重和机关。烘焙 PNG 放入 `assets/laboratory/`。
+`laboratory-observation-wall.svg` 绘制实验室四房间共用的观察窗。层叠的操作台、走道和后方通风设备构成纵深，柔和反光沿玻璃斜过。画面为 1280×520 px，从视口 y=80 到 y=600。下部压暗，衬托地面上的角色、配重和机关。烘焙 PNG 放入 `assets/laboratory/`。
 
-装配站墙面宽 1280 px，高 520 px，从视口 y=80 延伸到地面。`station-wall.svg` 绘制货运线各类遭遇共用的货运闸门。`station-gantry-control-wall.svg` 绘制龙门机房的承重结构和深色机位。`station-gantry.svg` 绘制共用桁架，宽 1192 px，高 48 px。灰蓝钢材、沉暗凹槽与低饱和锈色用于背景。局内的青色、琥珀色和红色提示由 Godot 绘制。
+装配站墙面宽 1280 px，高 520 px，从视口 y=80 延伸到地面。`station-wall.svg` 绘制货运线共用的半开货门，门后可见货箱和远处轨道。`station-gantry-control-wall.svg` 绘制龙门机房的承重结构和深井，首领核心与贴地预警区域保持较暗。`station-gantry.svg` 绘制共用桁架，宽 1192 px，高 48 px，边缘采用低亮度反光。局内的青色、琥珀色和红色提示由 Godot 绘制。
 
-`station-relay-wall.svg` 用成对检修柜与铜排衬托中继联锁面板。`station-rebound-wall.svg` 用高处的液压缓冲器区分弹性回流舱。`station-calibration-wall.svg` 用观察窗、测量转鼓和传感器区分制动校准舱。三张墙面的下部压暗，给配重、动量开关、减速场和反弹板留出清楚的背景。
+`station-relay-wall.svg` 绘制双接线柜、陶瓷插座和弯曲铜缆。`station-rebound-wall.svg` 绘制错层的液压杆、密封波纹和筒体。`station-calibration-wall.svg` 绘制厚观察窗与窗后的测量转鼓。三张墙面的下部压暗，衬托配重、动量开关、减速场和反弹板。
 
 `station-crossfeed-wall.svg` 绘制双路供电舱的检修井和变压器。冷色井壁衬出两侧不同高度的铜制管线，下部压暗以便辨认配重和开关。管线上的检修灯常亮，两个开关的提示由游戏根据实际状态绘制。
 
