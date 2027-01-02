@@ -53,6 +53,14 @@ macOS 宿主只接受 `--platform macos`。Windows、Linux 和三平台交叉导
 
 P4 本地验收使用 Windows 和 macOS 的本机运行记录，详见 [开发计划](DEVELOPMENT_PLAN.md#p4-原型验收)。导出和架构校验、无头启动、窗口交互及人工试玩各自记录实际覆盖范围。
 
+## P5 输入与退出修复版私有试玩包
+
+- WSL Ubuntu 24.04 使用官方 Godot `4.7.2.stable.official.ed1daf0bf` 从 `220681399b86ce68a6aa9ac437c369413011ffaa` 导出三平台归档。文件树为 `be84e84e6a02b2d5ab81405afae9d4a4e5d34596`。各资源包通过 182 项内容检查，三份归档均通过 SHA-256 校验。归档和证据位于 `.export/playtest/220681399b86ce68a6aa9ac437c369413011ffaa/`。[源提交的远端 Quick](https://github.com/bruceblink/vector-shift/actions/runs/53248415465)
+- Linux 最终归档通过无头启动。在 Xvfb 和 Mesa 环境中，测试脚本以默认速度用系统键鼠完成四个实验室房间，并通过游戏按钮保存报告。报告通过身份及结构校验。重试 0 次，模拟用时 12.1 秒，最低离场耐久 100。证据见 `linux-blackbox/`。
+- Windows 从最终 ZIP 解包运行 `VectorShift.exe`。在 1920×1080 OpenGL 实窗以系统键鼠验证 D 短按、跳跃、闪避和冲击。暂停期间重复短按 D，恢复后角色保持原位。分别从活动教学房和暂停中的装配站收料区用 Alt+F4 退出。两次进程均结束，日志无对象泄漏警告，隔离目录未生成通关记录。默认 WASAPI 无法打开本机输出设备，游戏回退至虚拟音频驱动。暂停退出检查直接指定虚拟驱动。日志见 `windows-native-keyboard/`、`windows-native-active-close/` 和 `windows-native-paused-close/`。
+- Windows 使用同版本 Godot 加载最终 ZIP 内的 `VectorShift.pck`。包外自动回归在 OpenGL 实窗以默认速度用游戏输入事件完成实验室四房间，并验证暂停、显式报告保存和音频释放。报告通过身份和结构检查，重试 0 次，最低离场耐久 100。日志无对象泄漏警告。证据见 `windows-packed-regression/`。
+- macOS 归档通过 Intel 与 Apple Silicon 双架构、应用包信息、可执行权限及资源内容检查。当前 Windows 自动化接口支持点击右键。完整折轨需要按住右键、移动指针并在另一位置释放。Windows 最终 EXE 的系统键鼠四房间整轮通关、macOS 目标设备运行、实际音频输出和真人试玩仍待验收。
+
 ## P5 贴地脉冲版私有试玩包
 
 - WSL Ubuntu 24.04 使用官方 Godot `4.7.2.stable.official.ed1daf0bf` 从 `9318a91bcd58a3747e2d6e8d5768b321d76bd2e5` 导出三平台归档。文件树为 `779bf3914e9f8db6f8758f976135ee0c62858ed5`。每个平台的资源包通过 180 项内容检查，归档均通过 SHA-256 校验。源提交的远端 Quick 通过 40 项。归档、清单和证据位于 `.export/playtest/9318a91bcd58a3747e2d6e8d5768b321d76bd2e5/`。[远端 Quick 记录](https://github.com/bruceblink/vector-shift/actions/runs/53095359212)
