@@ -13,6 +13,7 @@ const Progress = preload("res://scripts/core/station_progress.gd")
 const Suspension = preload("res://scripts/core/station_suspension.gd")
 const Unlocks = preload("res://scripts/equipment/station_unlocks.gd")
 const Catalog = preload("res://scripts/equipment/equipment_catalog.gd")
+const AudioRelease = preload("res://scripts/audio/audio_release.gd")
 const MIN_WINDOW_SIZE := Vector2i(1920, 1080)
 
 signal room_entered(index: int)
@@ -41,6 +42,7 @@ var completed_rooms := 0
 var _selection: Array[int] = [0, 0, 0, 0]
 var _run_driver: Driver
 var _transition_pending := false
+var _closing := false
 var _station_run := false
 var _upgrade := Driver.Upgrade.NONE
 var _followup_upgrade := Driver.Upgrade.NONE
@@ -58,9 +60,31 @@ var station_progress_path := Progress.PATH
 var station_suspension_path := Suspension.PATH
 
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
+	get_window().close_requested.connect(_request_close)
 	# 保证试玩窗口始终满足 1080P 最低尺寸，逻辑视口仍由 project.godot 负责缩放。
 	DisplayServer.window_set_min_size(MIN_WINDOW_SIZE)
 	_show_menu()
+
+# 在窗口事件处理完后再移除房间，避免在通知传播期间修改场景树。
+func _request_close() -> void:
+	if _closing:
+		return
+	_closing = true
+	_close_game.call_deferred()
+
+# 直接关闭窗口不结算通关。房间销毁会停止播放，混音线程可能仍短暂持有音源。
+func _close_game() -> void:
+	var tree := get_tree()
+	if is_instance_valid(active_room):
+		var audio := active_room.get_node_or_null("RoomSfx")
+		var references: Array[WeakRef] = []
+		if audio != null:
+			references = AudioRelease.capture(audio)
+		_dispose_room()
+		if not await AudioRelease.wait_for_release(tree, references):
+			push_warning("Room audio release timed out during shutdown.")
+	tree.quit()
 
 # 只统计实际房间内的物理步，不包含装配菜单等待时间。
 func _physics_process(_delta: float) -> void:

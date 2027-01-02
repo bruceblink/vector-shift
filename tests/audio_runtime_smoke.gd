@@ -3,9 +3,10 @@ extends SceneTree
 
 const Library = preload("res://scripts/audio/sfx_library.gd")
 const RoomSfx = preload("res://scripts/audio/room_sfx.gd")
-const AudioRelease = preload("res://tests/audio_release.gd")
+const AudioRelease = preload("res://scripts/audio/audio_release.gd")
 const Route = preload("res://scripts/world/laboratory_route.gd")
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
+const Main = preload("res://scenes/core/prototype.tscn")
 const MAX_VOICES := 6
 
 var _failed := false
@@ -97,8 +98,43 @@ func _run() -> void:
 	if not await _check_boss_events():
 		quit(1)
 		return
+	await _check_window_close()
+
+# 最后通过窗口关闭信号退出，保留正常关闭路径对 SceneTree 的控制权。
+func _check_window_close() -> void:
+	var game := Main.instantiate()
+	root.add_child(game)
+	await process_frame
+	var start: Vector2 = game.menu.start_button.get_global_rect().get_center()
+	_mouse(MOUSE_BUTTON_LEFT, true, start)
+	_mouse(MOUSE_BUTTON_LEFT, false, start)
+	await _frames(3)
+	if not _check(not auto_accept_quit and is_instance_valid(game.active_room), "关闭请求由游戏处理，且实验室应已打开"):
+		quit(1)
+		return
+	var room: Node = game.active_room
+	var audio := _ensure_room_audio(room)
+	await _frames(2)
+	_mouse(MOUSE_BUTTON_LEFT, true, room.get_node("MassA").position)
+	await _frames(2)
+	var refs := AudioRelease.capture(audio)
+	if not _check(refs.size() >= 4 and audio._ambience.playing, "关闭前应有环境声与冲击音效"):
+		quit(1)
+		return
+	game.pause_layer.pause_button.pressed.emit()
+	if not _check(paused, "从暂停中的房间关闭窗口"):
+		quit(1)
+		return
+	root.close_requested.emit()
+	root.close_requested.emit()
+	await process_frame
+	if not _check(not paused and game.active_room == null and not is_instance_valid(room), "关闭窗口应销毁房间并解除暂停"):
+		quit(1)
+		return
+	if not _check(await AudioRelease.wait_for_release(self, refs), "关闭窗口应释放音源和播放实例"):
+		quit(1)
+		return
 	print("P5_AUDIO_RUNTIME_SMOKE_OK")
-	quit(0)
 
 func _check_unique_streams() -> bool:
 	var streams: Array[PackedByteArray] = []

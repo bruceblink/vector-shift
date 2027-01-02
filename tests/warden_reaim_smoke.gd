@@ -2,7 +2,7 @@ extends "res://tests/assembly_station_smoke.gd"
 ## 验证真实首领伤害、独立瞄准快照、实际发射方向与六种双强化构筑。
 const Route = preload("res://scripts/world/laboratory_route.gd")
 const Rewards = preload("res://scripts/equipment/station_rewards.gd")
-const AudioRelease = preload("res://tests/audio_release.gd")
+const AudioRelease = preload("res://scripts/audio/audio_release.gd")
 
 # 仅承载实际场景；继承的输入助手只读取 active_room。
 class RoomHarness extends Node:

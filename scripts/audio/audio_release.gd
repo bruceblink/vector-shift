@@ -1,5 +1,5 @@
 extends RefCounted
-## 仅用弱引用观察房间音源和播放实例，避免测试本身延长对象寿命。
+## 仅用弱引用观察房间音源和播放实例，避免等待本身延长对象寿命。
 
 static func capture(audio: Node) -> Array[WeakRef]:
 	var references: Array[WeakRef] = []
@@ -20,6 +20,8 @@ static func wait_for_release(tree: SceneTree, references: Array[WeakRef]) -> boo
 		while is_instance_valid(reference.get_ref()):
 			if Time.get_ticks_msec() >= deadline:
 				return false
-			OS.delay_msec(5)
+			# 无头固定帧率回归需要让出时间给混音线程，窗口运行只等待下一帧。
+			if DisplayServer.get_name() == "headless":
+				OS.delay_msec(5)
 			await tree.process_frame
 	return true
