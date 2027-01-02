@@ -12,7 +12,7 @@
 | macOS Intel / Apple Silicon | `VectorShift-0.1.0-macos-universal.zip` | `--target macos` |
 | Linux x86-64 | `VectorShift-0.1.0-linux-x86_64.tar.gz` | `--target linux` |
 
-三平台归档的 SHA-256 已核验。Linux 归档以默认速度通过系统键鼠完成实验室四房间。Windows 最终 EXE 通过 D 短按、跳跃、闪避、暂停恢复和从两种房间状态关闭窗口的检查。Windows 资源包自动回归以游戏输入事件完成实验室四房间，并通过音频释放检查。macOS 完成双架构和应用包结构检查。Windows 最终 EXE 的系统键鼠四房间整轮通关、macOS 目标设备运行、实际音频输出和真人试玩仍待验收。[输入与退出修复版构建记录](PLAYTEST_BUILD.md#p5-输入与退出修复版私有试玩包)
+三平台归档的 SHA-256 已核验。Linux 和 Windows 最终可执行文件均以默认速度通过系统键鼠完成实验室四房间，并保存通过核验的报告。Windows 最终 EXE 还通过 D 短按、跳跃、闪避、暂停恢复和从两种房间状态关闭窗口的检查。Windows 资源包自动回归也通过音频释放检查。macOS 完成双架构和应用包结构检查。Windows 右键拖动瞄准、macOS 目标设备运行、实际音频输出和真人试玩仍待验收。[输入与退出修复版构建记录](PLAYTEST_BUILD.md#p5-输入与退出修复版私有试玩包)
 
 上一个候选 `9318a91` 的记录保留了 Windows 货运线系统键鼠通关、路线切换和暂存恢复，以及 Linux 制动校准路线与路线记录升级的证据。[贴地脉冲版构建记录](PLAYTEST_BUILD.md#p5-贴地脉冲版私有试玩包)
 
