@@ -119,10 +119,14 @@ func _clear_ground(room: Node, encounter: int) -> bool:
 
 # 移动进入射程，等敌人真实发射，通过普通右键输入支付折轨成本并回击。
 func _clear_air(room: Node, approach_frames: int = 55) -> bool:
-	var air: RigidBody2D = room.get_node("EnemyB")
+	if not await _return_guard_shot(room, room.get_node("EnemyB"), approach_frames):
+		return false
+	return _check(room.get_node("CombatRoom").room_is_cleared, "两类敌人均须由真实物理伤害清除")
+
+# 中继舱允许先清空中守卫，回击本身与整房清场分开检查。
+func _return_guard_shot(room: Node, air: RigidBody2D, approach_frames: int) -> bool:
 	var player: CharacterBody2D = room.get_node("Player")
 	var vector: Node = room.get_node("VectorSystem")
-	var objective: Node = room.get_node("CombatRoom")
 	var hits: Array[Dictionary] = []
 	var air_id := air.get_instance_id()
 	room.get_node("CombatSystem").enemy_impact.connect(func(source, enemy, damage):
@@ -158,7 +162,7 @@ func _clear_air(room: Node, approach_frames: int = 55) -> bool:
 	if not _check(vector.feedback == "REDIRECT APPLIED" and shot.player_controlled and is_equal_approx(energy - vector.control_energy, float(quote.cost)), "折轨真实扣费且转为玩家弹体"):
 		return false
 	await _frames(100)
-	return _check(not is_instance_valid(air) and hits.size() == 1 and hits[0].id == shot_id and is_equal_approx(float(hits[0].damage), 24.0) and objective.room_is_cleared and not player.is_disabled, "两类敌人均须由真实物理伤害清除")
+	return _check(not is_instance_valid(air) and hits.size() == 1 and hits[0].id == shot_id and is_equal_approx(float(hits[0].damage), 24.0) and not player.is_disabled, "空中守卫应被折回的真实弹体击败")
 
 func _clear_patrol(room: Node, encounter: int) -> bool:
 	if not _check(_fresh_patrol(room, encounter), "新巡逻房间的敌人及布局必须正确"):

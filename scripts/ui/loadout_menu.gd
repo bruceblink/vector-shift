@@ -22,8 +22,7 @@ signal start_requested(driver: Driver, indices: Array[int])
 signal station_requested(driver: Driver, indices: Array[int])
 signal station_continue_requested
 signal station_discard_requested
-signal time_trial_requested
-signal sprint_requested
+signal time_trial_requested(course: TimeTrial.Course)
 
 var initial_indices: Array[int] = [0, 0, 0, 0]
 var slot_selectors: Array[OptionButton] = []
@@ -34,6 +33,7 @@ var station_continue_button: Button
 var station_discard_button: Button
 var time_trial_button: TrialButton
 var sprint_button: TrialButton
+var intercept_button: TrialButton
 var _time_trial_summary: Array[int] = []
 var _station_has_suspension := false
 var _discard_suspension_armed := false
@@ -106,13 +106,13 @@ func _build_interface() -> void:
 	var challenges := HBoxContainer.new()
 	challenges.add_theme_constant_override("separation", 12)
 	page.add_child(challenges)
-	_add_label(challenges, "Configure your vector driver", 32, INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	time_trial_button = TrialButton.new(false)
-	sprint_button = TrialButton.new(true)
-	time_trial_button.pressed.connect(time_trial_requested.emit)
-	sprint_button.pressed.connect(sprint_requested.emit)
-	challenges.add_child(time_trial_button)
-	challenges.add_child(sprint_button)
+	_add_label(challenges, "Vector driver", 28, INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	time_trial_button = TrialButton.new(TimeTrial.Course.CROSSFEED)
+	sprint_button = TrialButton.new(TimeTrial.Course.SPRINT)
+	intercept_button = TrialButton.new(TimeTrial.Course.INTERCEPT)
+	for button in [time_trial_button, sprint_button, intercept_button]:
+		button.pressed.connect(time_trial_requested.emit.bind(button.course))
+		challenges.add_child(button)
 	# 与原操作说明同一行，避免新增纵向空间挤出底部按钮。
 	var options := HBoxContainer.new()
 	page.add_child(options)
@@ -205,9 +205,9 @@ func _toggle_language() -> void:
 	if not _completed_summary.is_empty():
 		set_completion_message(_completed_summary[0], _completed_summary[1], _completed_summary[2])
 	if not _time_trial_summary.is_empty():
-		set_time_trial_result(_time_trial_summary[0], _time_trial_summary[1], bool(_time_trial_summary[2]))
-	time_trial_button.refresh()
-	sprint_button.refresh()
+		set_time_trial_result(_time_trial_summary[0], _time_trial_summary[1], _time_trial_summary[2])
+	for button in [time_trial_button, sprint_button, intercept_button]:
+		button.refresh()
 	_refresh_report_text()
 	_refresh_station_progress()
 
@@ -479,16 +479,14 @@ func set_completion_message(completed: int, elapsed: float, retries: int) -> voi
 func set_abandoned_message() -> void:
 	_run_note.text = "TRIAL ABANDONED  /  Start a new trial."
 
-func set_time_trial_best(milliseconds: int, sprint_ms: int = 0) -> void:
-	time_trial_button.best_ms = milliseconds
-	sprint_button.best_ms = sprint_ms
-	time_trial_button.refresh()
-	sprint_button.refresh()
+func set_time_trial_best(milliseconds: int, sprint_ms: int = 0, intercept_ms: int = 0) -> void:
+	time_trial_button.refresh(milliseconds)
+	sprint_button.refresh(sprint_ms)
+	intercept_button.refresh(intercept_ms)
 
-func set_time_trial_result(milliseconds: int, result: TimeTrial.Result, sprint := false) -> void:
-	_time_trial_summary.assign([milliseconds, result, int(sprint)])
-	var title := "SPRINT CLEAR  |  %.3f s" if sprint else "CROSSFEED CLEAR  |  %.3f s"
-	_run_note.text = tr(title) % (milliseconds / 1000.0)
+func set_time_trial_result(milliseconds: int, result: TimeTrial.Result, course: TimeTrial.Course) -> void:
+	_time_trial_summary.assign([milliseconds, result, course])
+	_run_note.text = tr(TrialButton.RESULTS[course]) % (milliseconds / 1000.0)
 	if result == TimeTrial.Result.IMPROVED:
 		_run_note.text += "  |  " + tr("New personal best")
 	elif result == TimeTrial.Result.SAVE_FAILED:

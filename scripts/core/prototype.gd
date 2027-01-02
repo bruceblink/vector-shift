@@ -64,6 +64,7 @@ var station_progress_path := Progress.PATH
 var station_suspension_path := Suspension.PATH
 var time_trial_path := TimeTrial.PATH
 var sprint_path := TimeTrial.SPRINT_PATH
+var intercept_path := TimeTrial.INTERCEPT_PATH
 var _trial: TimeTrial
 var _clock: TrialClock
 
@@ -129,17 +130,17 @@ func _show_menu() -> void:
 	menu.start_requested.connect(_request_start)
 	menu.station_requested.connect(_request_start.bind(RunMode.STATION))
 	menu.time_trial_requested.connect(_request_time_trial)
-	menu.sprint_requested.connect(_request_time_trial.bind(true))
 	menu.station_continue_requested.connect(_continue_station.bind(menu))
 	menu.station_discard_requested.connect(_discard_suspension.bind(menu))
 	add_child(menu)
 	menu.set_station_progress(Progress.load_record(station_progress_path))
 	menu.set_station_suspension(Suspension.load_checkpoint(station_suspension_path))
-	menu.set_time_trial_best(TimeTrial.best_time_ms(time_trial_path), TimeTrial.best_time_ms(sprint_path, true))
+	menu.set_time_trial_best(TimeTrial.best_time_ms(time_trial_path), TimeTrial.best_time_ms(sprint_path, true), TimeTrial.best_time_ms(intercept_path))
 
-func _request_time_trial(sprint := false) -> void:
+func _request_time_trial(course: TimeTrial.Course) -> void:
 	if is_instance_valid(menu) and not _transition_pending:
-		_trial = TimeTrial.new(sprint, sprint_path if sprint else time_trial_path)
+		var paths := {TimeTrial.Course.CROSSFEED: time_trial_path, TimeTrial.Course.SPRINT: sprint_path, TimeTrial.Course.INTERCEPT: intercept_path}
+		_trial = TimeTrial.new(course, paths[course])
 		_request_start(Driver.new(), menu.selected_indices(), RunMode.TIME_TRIAL)
 
 func _request_start(driver: Driver, indices: Array[int], mode: RunMode = RunMode.LABORATORY) -> void:
@@ -564,7 +565,7 @@ func _finish_route() -> void:
 	_run_driver = null
 	_show_menu()
 	if _run_mode == RunMode.TIME_TRIAL:
-		menu.set_time_trial_result(milliseconds, time_trial_result, finished.sprint)
+		menu.set_time_trial_result(milliseconds, time_trial_result, finished.course)
 		if finished.sprint:
 			menu.add_child(SprintReview.new(finished, time_trial_result, menu.sprint_button))
 	elif _run_mode == RunMode.STATION:

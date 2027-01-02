@@ -12,8 +12,8 @@ msgstr "矢量偏移"
 msgid "ENTER ABANDONED ASSEMBLY STATION  >"
 msgstr "进入废弃装配站  >"
 
-msgid "Configure your vector driver"
-msgstr "配置矢量驱动器"
+msgid "Vector driver"
+msgstr "矢量驱动器"
 
 msgid "Select one module per slot, then enter the station or the four-room laboratory."
 msgstr "每个槽位可选一个模块。装配后可进入装配站，或前往实验室挑战四个房间。"
@@ -827,6 +827,24 @@ msgstr "地面开关 B"
 
 msgid "CROSSFEED TIME TRIAL"
 msgstr "双路供电计时挑战"
+
+msgid "AERIAL RELAY"
+msgstr "空轨拦截"
+
+msgid "Aerial relay"
+msgstr "空轨拦截"
+
+msgid "Aerial relay  |  Best %.3f s"
+msgstr "空轨拦截  |  最佳 %.3f 秒"
+
+msgid "Strike A into B to power the switch. Return a shot to defeat the air guard."
+msgstr "用 A 撞击 B，让 B 穿过开关供电。折回弹体击败空中守卫。"
+
+msgid "RELAY SWITCH B"
+msgstr "中继开关 B"
+
+msgid "INTERCEPT CLEAR  |  %.3f s"
+msgstr "拦截完成  |  %.3f 秒"
 
 msgid "THREE-BAY SPRINT"
 msgstr "三舱冲刺"

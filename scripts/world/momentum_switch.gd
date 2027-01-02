@@ -10,6 +10,8 @@ const CAP_TEXTURE := preload("res://assets/assembly_station/switch-cap.png")
 @export var switch_label := ""
 # 回流舱需要同一刚体已经实际反弹并向左通过；其他开关维持原规则。
 @export var require_rebound := false
+# 空轨拦截要求两件配重先碰撞。直接冲击 B 经过开关不能预先通电。
+@export var require_relay := false
 # 校准舱只接受指定货物在真实减速后的主动向右冲量；其他开关不受影响。
 @export var require_brake_recovery := false
 var brake_observed := false
@@ -35,6 +37,8 @@ func _on_body_entered(node: Node) -> void:
 	if body.get_parent() != get_parent() or not body.is_in_group("kinetic_objects"):
 		return
 	if assigned_cargo != null and body != assigned_cargo:
+		return
+	if require_relay and not get_parent().get_node("CombatRoom").relayed:
 		return
 	if require_rebound:
 		var rail := get_parent().get_node_or_null("ReboundRail")

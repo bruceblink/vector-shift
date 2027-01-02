@@ -1,34 +1,47 @@
 extends RefCounted
-## 两种固定赛程共用物理步计时。冲刺只比较同一轮个人最佳的累计用时。
+## 固定赛程共用物理步计时。冲刺只比较同一轮个人最佳的累计用时。
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const Route = preload("res://scripts/world/laboratory_route.gd")
 const Station = preload("res://scripts/world/assembly_station.gd")
 const LocalJson = preload("res://scripts/core/local_json_file.gd")
 const PATH := "user://crossfeed_time_trial_v1.json"
 const SPRINT_PATH := "user://bay_sprint_v1.json"
+const INTERCEPT_PATH := "user://aerial_relay_v1.json"
 const SPRINT_ROOMS := [Station.DispatchRoute.REBOUND, Station.DispatchRoute.CALIBRATION, Station.DispatchRoute.CROSSFEED]
 const MAX_TIME_MS := 2147483647
 enum Result { UNCHANGED, IMPROVED, SAVE_FAILED }
+enum Course { CROSSFEED, SPRINT, INTERCEPT }
 
-var sprint: bool
+var course: Course
+var sprint: bool:
+	get: return course == Course.SPRINT
 var splits: Array[int] = []
 var previous: Array[int]
 var _path: String
 
-func _init(is_sprint: bool, path: String) -> void:
-	sprint = is_sprint
+func _init(selected: Course, path: String) -> void:
+	course = selected
 	_path = path
 	previous = _read_times(path, sprint)
 
-# 两个入口都使用固定布局。末舱只在冲刺中加入制动，不改变原单舱纪录条件。
+# 独立赛程复用基础房间的碰撞和目标组件，在入树前设置各自的布局。
 func create_room(driver: Driver, index: int) -> Node2D:
 	var branch: int = SPRINT_ROOMS[index] if sprint else Station.DispatchRoute.CROSSFEED
+	if course == Course.INTERCEPT:
+		branch = Station.DispatchRoute.RELAY
 	var room := Route.create(1, driver, true, branch)
 	if room == null:
 		return null
-	if sprint and index == SPRINT_ROOMS.size() - 1:
-		Station.configure_sprint_finale(room)
-	room.location_name = "THREE-BAY SPRINT" if sprint else "CROSSFEED TIME TRIAL"
+	match course:
+		Course.SPRINT:
+			room.location_name = "THREE-BAY SPRINT"
+			if index == SPRINT_ROOMS.size() - 1:
+				Station.configure_sprint_finale(room)
+		Course.INTERCEPT:
+			room.location_name = "AERIAL RELAY"
+			Station.configure_aerial_relay(room)
+		Course.CROSSFEED:
+			room.location_name = "CROSSFEED TIME TRIAL"
 	var objective := room.get_node("CombatRoom")
 	objective.room_number = index + 1
 	objective.room_total = SPRINT_ROOMS.size() if sprint else 1

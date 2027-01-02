@@ -5,6 +5,7 @@ enum DispatchRoute { FREIGHT, RELAY, REBOUND, CALIBRATION, CROSSFEED }
 enum FreightEncounter { STANDARD, BRAKE_FIELD, MIXED_PATROL, MIXED_BRAKE }
 const BAYS = ["RECEIVING / POWER FEED", "DISPATCH / FREIGHT LINE", "GANTRY CONTROL"]
 const RELAY_BAY := "RELAY SERVICE BAY"
+const AERIAL_BAY := "AERIAL RELAY"
 const REBOUND_BAY := "ELASTIC RETURN BAY"
 const CALIBRATION_BAY := "BRAKE CALIBRATION BAY"
 const CROSSFEED_BAY := "CROSSFEED BAY"
@@ -151,12 +152,7 @@ static func configure(room: Node2D, index: int, branch: int, encounter: int, lay
 		cargo.label_text = "FREIGHT MASS"
 		if use_patrol:
 			# 新布局保留地面刚体进攻路径，悬空守卫使用已有预警、发射和碰撞机制。
-			var air := room.get_node("EnemyB") as RigidBody2D
-			air.position = Vector2(layout.air_x, layout.air_y)
-			air.gravity_scale = 0.0
-			air.max_health = 24.0
-			air.behavior = air.Behavior.AIR_SHOOTER
-			air.enemy_label = "AIR GUARD"
+			_place_air_guard(room.get_node("EnemyB"), Vector2(layout.air_x, layout.air_y))
 			objective.room_name = PATROL_BAY
 		if has_brake(encounter):
 			# 真实减速场作用于货物；不改变守卫伤害结算、能量或通关规则。
@@ -205,6 +201,31 @@ static func _configure_relay_bay(room: Node2D) -> void:
 	var receiver := SWITCH.instantiate() as Area2D
 	receiver.position = Vector2(565, 575)
 	room.add_child(receiver)
+
+# 计时挑战的中继轨道比检修区更长。守卫开场即可瞄准，玩家可先处理任一侧。
+static func configure_aerial_relay(room: Node2D) -> void:
+	var objective := room.get_node("CombatRoom")
+	objective.room_name = AERIAL_BAY
+	objective.instruction = "Strike A into B to power the switch. Return a shot to defeat the air guard."
+	room.get_node("Player").position.x = 405
+	room.get_node("MassA").position.x = 565
+	room.get_node("MassB").position.x = 715
+	# 开关读数下方留两行，配重经过开关时避开底部计时和重试按钮。
+	room.get_node("MassA").label_baseline_y = 46.0
+	room.get_node("MassB").label_baseline_y = 59.0
+	var receiver := room.get_node("MomentumSwitch")
+	receiver.position = Vector2(920, 552)
+	receiver.assigned_cargo = room.get_node("MassB")
+	receiver.require_relay = true
+	receiver.switch_label = "RELAY SWITCH B"
+	_place_air_guard(room.get_node("EnemyA"), Vector2(835, 396))
+
+static func _place_air_guard(guard: RigidBody2D, point: Vector2) -> void:
+	guard.position = point
+	guard.gravity_scale = 0.0
+	guard.max_health = 24.0
+	guard.behavior = guard.Behavior.AIR_SHOOTER
+	guard.enemy_label = "AIR GUARD"
 
 # 回流舱利用已有弹性刚体和真实静态碰撞，开关须等待同一刚体反弹后通过。
 static func _configure_rebound_bay(room: Node2D, layout: Dictionary) -> void:
@@ -334,6 +355,8 @@ func _update_route_stages() -> void:
 	match dispatch_route:
 		DispatchRoute.RELAY:
 			stage_state = Vector4i(int(objective.relayed), switch_done, room_done, 0)
+			if receiver.require_relay:
+				stage_state.z = int(objective.active_enemy_count == 0)
 		DispatchRoute.REBOUND:
 			var rail := room.get_node("ReboundRail")
 			stage_state = Vector4i(int(rail.has_rebounded(room.get_node_or_null("ElasticPuck"))), switch_done, room_done, 0)
@@ -377,6 +400,8 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(82, 371), tr(legend), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, light)
 	else:
 		var steps: Array = ROUTE_STEPS[dispatch_route]
+		if dispatch_route == DispatchRoute.RELAY and receiver.require_relay:
+			steps = ["CONTACT", "SWITCH", "AIR GUARD"]
 		if dispatch_route == DispatchRoute.CROSSFEED:
 			var ground := get_parent().get_node("GroundMomentumSwitch")
 			if ground.require_brake_recovery:

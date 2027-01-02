@@ -50,7 +50,7 @@ func _run() -> void:
 		return
 	if not _check(best.back() < first.back() and _read_splits() == best and game.menu._run_note.text.contains(tr("New personal best")), "换序跑出更快总成绩，替换同一轮的全部分段"):
 		return
-	var tie := TimeTrial.new(true, _sprint_path)
+	var tie := TimeTrial.new(TimeTrial.Course.SPRINT, _sprint_path)
 	tie.splits.assign([best[0] - 1, best[1], best[2]])
 	if not _check(tie.save() == TimeTrial.Result.UNCHANGED and _read_splits() == best, "即使首舱更快，同总成绩也不能拼接分段"):
 		return

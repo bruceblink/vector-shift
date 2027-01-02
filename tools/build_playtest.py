@@ -80,6 +80,9 @@ Three-bay sprint links Elastic return, Brake calibration and Dual brake.
 In the last bay, redirect A high and boost B after braking. Either order works.
 Each split compares cumulative time with the same bay in your best run.
 Restart returns to bay one. Confirm the last clear to save the entire run.
+Review the time gained or lost in each bay, then choose Race again or Back to loadout.
+In Aerial relay, strike A into B and send B through the switch.
+Return a shot to defeat the air guard. Either objective can be completed first.
 At either reward screen, use Save run and return to save a local checkpoint.
 Continue station run restores that reward screen, seed and offered upgrades.
 In Gantry Control, redirect or impulse the orbs back into the Warden.
