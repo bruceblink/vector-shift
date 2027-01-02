@@ -1,12 +1,13 @@
 class_name AssemblyStation
 extends Node2D
 ## 装配站的工段布局和起重设备外观。机关激活与守卫伤害均由现有物理组件结算。
-enum DispatchRoute { FREIGHT, RELAY, REBOUND, CALIBRATION }
+enum DispatchRoute { FREIGHT, RELAY, REBOUND, CALIBRATION, CROSSFEED }
 enum FreightEncounter { STANDARD, BRAKE_FIELD, MIXED_PATROL, MIXED_BRAKE }
 const BAYS = ["RECEIVING / POWER FEED", "DISPATCH / FREIGHT LINE", "GANTRY CONTROL"]
 const RELAY_BAY := "RELAY SERVICE BAY"
 const REBOUND_BAY := "ELASTIC RETURN BAY"
 const CALIBRATION_BAY := "BRAKE CALIBRATION BAY"
+const CROSSFEED_BAY := "CROSSFEED BAY"
 const ReboundLayout = preload("res://scripts/world/rebound_layout.gd")
 const REBOUND_RAIL = preload("res://scenes/world/rebound_rail.tscn")
 const ELASTIC_PUCK = preload("res://scenes/physics/elastic_puck.tscn")
@@ -27,6 +28,7 @@ const DISPATCH_WALL_TEXTURES = {
 	DispatchRoute.RELAY: preload("res://assets/assembly_station/station-relay-wall.png"),
 	DispatchRoute.REBOUND: preload("res://assets/assembly_station/station-rebound-wall.png"),
 	DispatchRoute.CALIBRATION: preload("res://assets/assembly_station/station-calibration-wall.png"),
+	DispatchRoute.CROSSFEED: preload("res://assets/assembly_station/station-crossfeed-wall.png"),
 }
 const GANTRY_TEXTURE = preload("res://assets/assembly_station/station-gantry.png")
 const DECK_TEXTURE = preload("res://assets/assembly_station/station-deck.png")
@@ -41,6 +43,7 @@ const ROUTE_STEPS := {
 	DispatchRoute.RELAY: ["CONTACT", "SWITCH", "CLEAR"],
 	DispatchRoute.REBOUND: ["REBOUND", "SWITCH", "CLEAR"],
 	DispatchRoute.CALIBRATION: ["BRAKE", "BOOST", "SWITCH", "CLEAR"],
+	DispatchRoute.CROSSFEED: ["HIGH FEED", "GROUND FEED", "CLEAR"],
 }
 
 var receiving_bay := false
@@ -48,7 +51,7 @@ var dispatch_route := DispatchRoute.FREIGHT
 var _route_stage_state := Vector4i.ZERO
 
 static func is_valid_dispatch_route(branch: int) -> bool:
-	return branch in [DispatchRoute.FREIGHT, DispatchRoute.RELAY, DispatchRoute.REBOUND, DispatchRoute.CALIBRATION]
+	return DispatchRoute.values().has(branch)
 
 static func is_valid_encounter(encounter: int) -> bool:
 	return encounter in [FreightEncounter.STANDARD, FreightEncounter.BRAKE_FIELD, FreightEncounter.MIXED_PATROL, FreightEncounter.MIXED_BRAKE]
@@ -83,6 +86,7 @@ static func dispatch_instruction(branch: int, encounter: int) -> String:
 		DispatchRoute.RELAY: return "Transfer momentum, activate the switch and defeat the guard."
 		DispatchRoute.REBOUND: return "Bounce the puck off the rail, activate the return switch and defeat the guard."
 		DispatchRoute.CALIBRATION: return "Brake the cargo, impulse it again, pass the switch and defeat the guard."
+		DispatchRoute.CROSSFEED: return "Redirect A to the high switch. Send B through the ground switch into the guard."
 		_: return freight_instruction(encounter)
 
 # 房间和奖励预览共用同一张墙面，货运线的四种遭遇保留同一座闸门。
@@ -102,12 +106,13 @@ static func configure(room: Node2D, index: int, branch: int, encounter: int, lay
 	room.deck_texture = DECK_TEXTURE
 	room.ambience = SfxLibrary.Ambience.STATION
 	var use_relay := index == 1 and branch == DispatchRoute.RELAY
+	var use_crossfeed := index == 1 and branch == DispatchRoute.CROSSFEED
 	var use_patrol := index == 1 and branch == DispatchRoute.FREIGHT and has_patrol(encounter)
 	for unused in ["EnemyProjectile", "HazardZone", "Platform"]:
 		room.get_node(unused).free()
 	if not use_patrol:
 		room.get_node("EnemyB").free()
-	if not use_relay:
+	if not use_relay and not use_crossfeed:
 		room.get_node("MassB").free()
 	room.get_node("Player").position = Vector2(180, 575)
 	var cargo := room.get_node("MassA") as RigidBody2D
@@ -130,6 +135,8 @@ static func configure(room: Node2D, index: int, branch: int, encounter: int, lay
 		_configure_rebound_bay(room, layout)
 	elif index == 1 and branch == DispatchRoute.CALIBRATION:
 		_configure_calibration_bay(room, layout)
+	elif use_crossfeed:
+		_configure_crossfeed_bay(room)
 	elif index == 1:
 		objective.instruction = dispatch_instruction(branch, encounter)
 		# 只应用经过生成门禁的坐标；布局快照用于复验，不参与战斗结算。
@@ -252,6 +259,41 @@ static func _configure_calibration_bay(room: Node2D, layout: Dictionary) -> void
 	receiver.require_brake_recovery = true
 	room.add_child(receiver)
 
+# A 路开关高于地面行程，B 路经过地面开关后仍有空间撞击守卫。
+static func _configure_crossfeed_bay(room: Node2D) -> void:
+	var objective := room.get_node("CombatRoom")
+	objective.room_name = CROSSFEED_BAY
+	objective.instruction = dispatch_instruction(DispatchRoute.CROSSFEED, FreightEncounter.STANDARD)
+	objective.require_momentum_switch = true
+	objective.momentum_switch_paths.append(^"../GroundMomentumSwitch")
+	room.get_node("Player").position = Vector2(520, 575)
+	var high_cargo := room.get_node("MassA") as RigidBody2D
+	high_cargo.position = Vector2(392, 575)
+	high_cargo.label_text = "FEED A CARGO"
+	var ground_cargo := room.get_node("MassB") as RigidBody2D
+	ground_cargo.position = Vector2(650, 575)
+	ground_cargo.mass = 1.0
+	ground_cargo.gravity_scale = 0.0
+	ground_cargo.linear_damp_mode = RigidBody2D.DAMP_MODE_REPLACE
+	ground_cargo.linear_damp = 0.0
+	ground_cargo.label_text = "FEED B CARGO"
+	var guard := room.get_node("EnemyA") as RigidBody2D
+	guard.position = Vector2(945, 575)
+	guard.gravity_scale = 0.0
+	guard.max_health = 20.0
+	guard.enemy_label = "CROSSFEED GUARD"
+	var high_switch := SWITCH.instantiate() as Area2D
+	high_switch.position = Vector2(256, 446)
+	high_switch.assigned_cargo = high_cargo
+	high_switch.switch_label = "HIGH SWITCH A"
+	room.add_child(high_switch)
+	var ground_switch := SWITCH.instantiate() as Area2D
+	ground_switch.name = "GroundMomentumSwitch"
+	ground_switch.position = Vector2(795, 552)
+	ground_switch.assigned_cargo = ground_cargo
+	ground_switch.switch_label = "GROUND SWITCH B"
+	room.add_child(ground_switch)
+
 func _ready() -> void:
 	# 收料区通电时切换信号灯；装运区进入时电源已恢复。
 	var receiver := get_parent().get_node_or_null("MomentumSwitch")
@@ -280,13 +322,15 @@ func _update_route_stages() -> void:
 			stage_state = Vector4i(int(rail.has_rebounded(room.get_node_or_null("ElasticPuck"))), switch_done, room_done, 0)
 		DispatchRoute.CALIBRATION:
 			stage_state = Vector4i(int(receiver.brake_observed), int(receiver.recovery_observed), switch_done, room_done)
+		DispatchRoute.CROSSFEED:
+			stage_state = Vector4i(switch_done, int(room.get_node("GroundMomentumSwitch").is_activated), room_done, 0)
 	if stage_state != _route_stage_state:
 		_route_stage_state = stage_state
 		queue_redraw()
 
 func _draw() -> void:
 	var receiver := get_parent().get_node_or_null("MomentumSwitch")
-	var online: bool = receiver == null or receiver.is_activated
+	var online: bool = receiver == null or get_parent().get_node("CombatRoom").switch_activated
 	var light := Color("65dace") if online else LAMP
 	# 无配电柜的工段将吊钩放在右侧，避开减速场标签和首领的核心。
 	var hook_x := 980 if receiver != null else 1115

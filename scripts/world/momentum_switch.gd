@@ -5,6 +5,9 @@ signal activated(body: RigidBody2D, momentum: float)
 const CAP_TEXTURE := preload("res://assets/assembly_station/switch-cap.png")
 
 @export var required_momentum := 180.0
+# 双路供电舱各开关只接收分配给它的配重。
+@export var assigned_cargo: RigidBody2D
+@export var switch_label := ""
 # 回流舱需要同一刚体已经实际反弹并向左通过；其他开关维持原规则。
 @export var require_rebound := false
 # 校准舱只接受指定货物在真实减速后的主动向右冲量；其他开关不受影响。
@@ -30,6 +33,8 @@ func _on_body_entered(node: Node) -> void:
 	if is_activated or body == null or body.is_queued_for_deletion() or body.freeze:
 		return
 	if body.get_parent() != get_parent() or not body.is_in_group("kinetic_objects"):
+		return
+	if assigned_cargo != null and body != assigned_cargo:
 		return
 	if require_rebound:
 		var rail := get_parent().get_node_or_null("ReboundRail")
@@ -71,6 +76,8 @@ func _draw() -> void:
 		draw_texture_rect(CAP_TEXTURE, Rect2(-18, y, 36, 12), false)
 		draw_line(Vector2(-10, y + 6), Vector2(10, y + 6), tint, 2.0)
 	var message := "SWITCH ONLINE" if is_activated else ("RETURN SWITCH" if require_rebound else "MOMENTUM SWITCH")
+	if not is_activated and not switch_label.is_empty():
+		message = switch_label
 	if require_brake_recovery and not is_activated:
 		message = "CALIBRATION: PASS" if recovery_observed else ("CALIBRATION: BOOST" if brake_observed else "CALIBRATION: BRAKE")
 	draw_string(ThemeDB.fallback_font, Vector2(-59, -51), tr(message), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, tint)

@@ -88,7 +88,7 @@ func _begin_relay(game: Node, base: Dictionary, first: Driver.Upgrade) -> bool:
 		return false
 	var menu: Node = game.upgrade_menu
 	var selector: TabBar = menu.route_selector
-	if not _check(selector != null and selector.tab_count == 4 and selector.has_focus() and menu.selected_dispatch_route() == Station.DispatchRoute.FREIGHT and Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(selector.get_global_rect()), "第一奖励应显示四条路线并聚焦默认货运线"):
+	if not _check(selector != null and selector.tab_count == ProgressStore.ROUTE_IDS.size() and selector.has_focus() and menu.selected_dispatch_route() == Station.DispatchRoute.FREIGHT and Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(selector.get_global_rect()), "第一奖励应显示全部路线并聚焦默认货运线"):
 		return false
 	if not _check(menu.route_thumbnail.texture.resource_path.get_file() == "station-wall.png" and menu.route_instruction.text == Station.freight_instruction(menu.freight_encounter), "初始预览显示本轮货运线"):
 		return false

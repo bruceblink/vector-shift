@@ -8,6 +8,7 @@ const MenuArt = preload("res://scripts/ui/menu_art.gd")
 const ROUTE_NAMES := {
 	"freight": Station.BAYS[1], "relay": Station.RELAY_BAY,
 	"rebound": Station.REBOUND_BAY, "calibration": Station.CALIBRATION_BAY,
+	"crossfeed": Station.CROSSFEED_BAY,
 }
 
 var _progress: Dictionary = {}

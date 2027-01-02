@@ -19,6 +19,7 @@ STATION_BRANCHES = {
     "relay": "RELAY SERVICE BAY",
     "rebound": "ELASTIC RETURN BAY",
     "calibration": "BRAKE CALIBRATION BAY",
+    "crossfeed": "CROSSFEED BAY",
 }
 STATION_UPGRADES = ("impulse", "range", "capacity", "efficiency")
 

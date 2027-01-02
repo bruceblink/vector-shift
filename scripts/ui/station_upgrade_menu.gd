@@ -99,7 +99,7 @@ func _ready() -> void:
 func show_suspension_error() -> void:
 	_suspension_error.text = "Could not save the run. You can keep playing."
 
-# 四条路线在同一视口显示，使用原生页签响应鼠标和左右方向键。
+# 路线在同一视口显示，使用原生页签响应鼠标和左右方向键。
 func _add_route_selector() -> void:
 	route_thumbnail = TextureRect.new()
 	route_thumbnail.position = Vector2(76, 174)
@@ -118,8 +118,8 @@ func _add_route_selector() -> void:
 	route_selector.add_theme_color_override("font_unselected_color", INK)
 	var normal := _style(Color("202E39"), Color("405965"))
 	normal.set_content_margin_all(8)
-	normal.content_margin_left = 16
-	normal.content_margin_right = 16
+	normal.content_margin_left = 10
+	normal.content_margin_right = 10
 	var selected := normal.duplicate() as StyleBoxFlat
 	selected.bg_color = Color("263D46")
 	selected.border_color = ACCENT
@@ -130,6 +130,7 @@ func _add_route_selector() -> void:
 		Station.DispatchRoute.RELAY: "Relay service bay",
 		Station.DispatchRoute.REBOUND: "Elastic return bay",
 		Station.DispatchRoute.CALIBRATION: "Brake calibration bay",
+		Station.DispatchRoute.CROSSFEED: "Crossfeed bay",
 	}
 	for branch in route_names:
 		route_selector.add_tab(route_names[branch])

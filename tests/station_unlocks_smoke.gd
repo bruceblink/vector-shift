@@ -153,7 +153,8 @@ func _check_unlock_dialog(menu: Control, available: int, recorded_routes: int = 
 	await _ui_frames(4)
 	var route_text: String = dialog.dialog_text
 	if menu._station_progress.ok:
-		if not _check(route_text.contains(tr("Routes completed: %d / %d") % [recorded_routes, 4]) and route_text.count(tr("No recorded clear")) == 4 - recorded_routes and route_text.contains(tr("Earlier clears without route records: %d") % legacy_clears) == (legacy_clears > 0), "路线面板必须区分实际记录和未知历史路线"):
+		var route_count := ProgressStore.ROUTE_IDS.size()
+		if not _check(route_text.contains(tr("Routes completed: %d / %d") % [recorded_routes, route_count]) and route_text.count(tr("No recorded clear")) == route_count - recorded_routes and route_text.contains(tr("Earlier clears without route records: %d") % legacy_clears) == (legacy_clears > 0), "路线面板必须区分实际记录和未知历史路线"):
 			return false
 		if recorded_routes == 1 and not _check(route_text.contains(tr("Recorded clears %d  |  Best %.1f s") % [1, 12.0]), "已知货运路线应显示准确次数和最佳用时"):
 			return false

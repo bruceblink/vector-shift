@@ -792,6 +792,36 @@ msgstr "校准：再冲击"
 msgid "CALIBRATION: PASS"
 msgstr "校准：通过开关"
 
+msgid "CROSSFEED BAY"
+msgstr "双路供电舱"
+
+msgid "Crossfeed bay"
+msgstr "双路供电舱"
+
+msgid "Redirect A to the high switch. Send B through the ground switch into the guard."
+msgstr "将 A 路配重折轨送入高处开关。让 B 路配重通过地面开关并撞击守卫。"
+
+msgid "FEED A CARGO"
+msgstr "A 路配重"
+
+msgid "FEED B CARGO"
+msgstr "B 路配重"
+
+msgid "CROSSFEED GUARD"
+msgstr "供电舱守卫"
+
+msgid "HIGH FEED"
+msgstr "高处供电"
+
+msgid "GROUND FEED"
+msgstr "地面供电"
+
+msgid "HIGH SWITCH A"
+msgstr "高处开关 A"
+
+msgid "GROUND SWITCH B"
+msgstr "地面开关 B"
+
 msgid "Combat build: %s"
 msgstr "构筑：%s"
 

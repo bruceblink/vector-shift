@@ -26,9 +26,8 @@ func _ready() -> void:
 	var field := get_parent().get_node_or_null("BrakingField")
 	if field != null:
 		field.braked.connect(_on_braked)
-	var switch := get_parent().get_node_or_null("MomentumSwitch")
-	if switch != null:
-		switch.activated.connect(_on_switch_activated)
+	for receiver in get_parent().get_node("CombatRoom").momentum_switches():
+		receiver.activated.connect(_on_switch_activated)
 
 func _on_impulse(body: RigidBody2D, impulse: Vector2) -> void:
 	_add_effect(body.global_position, VECTOR, "IMPULSE", impulse.normalized())

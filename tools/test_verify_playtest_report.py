@@ -109,6 +109,7 @@ class ReportTests(unittest.TestCase):
             (11, "relay", None, "RELAY SERVICE BAY"),
             (10, "rebound", None, "ELASTIC RETURN BAY"),
             (9, "calibration", None, "BRAKE CALIBRATION BAY"),
+            (9, "crossfeed", None, "CROSSFEED BAY"),
         )
         for seed, route, encounter, name in cases:
             with self.subTest(route=route, encounter=encounter):

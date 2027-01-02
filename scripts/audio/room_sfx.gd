@@ -86,7 +86,8 @@ func _connect_room_events(room: Node) -> void:
 	var objective := room.get_node_or_null("CombatRoom")
 	if objective != null:
 		objective.room_cleared.connect(_on_room_cleared)
-	_connect_optional_event(room, "MomentumSwitch", &"activated", _on_switch_activated)
+		for receiver in objective.momentum_switches():
+			receiver.activated.connect(_on_switch_activated)
 	_connect_optional_event(room, "ReboundRail", &"rebound_confirmed", _on_rebound_confirmed)
 	_connect_optional_event(room, "BrakingField", &"braked", _on_braked)
 	for child in room.get_children():

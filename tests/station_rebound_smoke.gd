@@ -104,7 +104,7 @@ func _check_contract_run(game: Node, base: Dictionary) -> bool:
 
 func _choose_rebound(source: Control) -> bool:
 	var selector: TabBar = source.route_selector
-	if not _check(selector.tab_count == 4 and selector.current_tab == 0, "首项奖励列出四条路线且默认货运线"):
+	if not _check(selector.tab_count == ProgressStore.ROUTE_IDS.size() and selector.current_tab == 0, "首项奖励列出全部路线且默认货运线"):
 		return false
 	if OS.get_cmdline_user_args().has("--rendered") and not await _check_localized_selector(source):
 		return false

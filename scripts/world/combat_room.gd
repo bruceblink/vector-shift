@@ -8,6 +8,7 @@ signal room_cleared
 @export var require_training := false
 @export var require_relay := false
 @export var require_momentum_switch := false
+@export var momentum_switch_paths: Array[NodePath] = [^"../MomentumSwitch"]
 var instruction := ""
 
 @onready var room_status: Label = get_node("../Interface/RoomStatus")
@@ -20,6 +21,7 @@ var impulsed := false
 var redirected := false
 var relayed := false
 var switch_activated := false
+var _remaining_switches := 0
 var _start_x := 0.0
 
 func _ready() -> void:
@@ -32,13 +34,23 @@ func _ready() -> void:
 	if require_relay:
 		get_node("../CombatSystem").kinetic_contact.connect(_on_kinetic_contact)
 	if require_momentum_switch:
-		var switch := get_node_or_null("../MomentumSwitch")
-		if switch != null:
-			switch.activated.connect(_on_switch_activated)
+		_remaining_switches = momentum_switch_paths.size()
+		for receiver in momentum_switches():
+			receiver.activated.connect(_on_switch_activated, CONNECT_ONE_SHOT)
 	refresh_room_state()
 
+# 音效和视觉反馈监听本房间配置的同一组开关。
+func momentum_switches() -> Array[Area2D]:
+	var receivers: Array[Area2D] = []
+	for path in momentum_switch_paths:
+		var receiver := get_node_or_null(path) as Area2D
+		if receiver != null:
+			receivers.append(receiver)
+	return receivers
+
 func _on_switch_activated(_body: RigidBody2D, _momentum: float) -> void:
-	switch_activated = true
+	_remaining_switches -= 1
+	switch_activated = _remaining_switches == 0
 
 func _process(_delta: float) -> void:
 	refresh_room_state()

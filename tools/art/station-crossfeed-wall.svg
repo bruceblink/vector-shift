@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#2b454f"/>
+      <stop offset=".49" stop-color="#37484e"/>
+      <stop offset="1" stop-color="#151f28"/>
+    </linearGradient>
+    <linearGradient id="steel" x2=".17" y2="1">
+      <stop stop-color="#687978"/>
+      <stop offset=".28" stop-color="#485b5e"/>
+      <stop offset="1" stop-color="#202e38"/>
+    </linearGradient>
+    <linearGradient id="interior" x2="0" y2="1">
+      <stop stop-color="#18262e"/>
+      <stop offset=".62" stop-color="#354c53"/>
+      <stop offset="1" stop-color="#1c252b"/>
+    </linearGradient>
+    <linearGradient id="cable" x2="0" y2="1">
+      <stop stop-color="#b18b6f"/>
+      <stop offset=".48" stop-color="#876453"/>
+      <stop offset="1" stop-color="#53433e"/>
+    </linearGradient>
+    <linearGradient id="ground" x2="0" y2="1">
+      <stop stop-color="#111b23" stop-opacity="0"/>
+      <stop offset="1" stop-color="#111b23" stop-opacity=".92"/>
+    </linearGradient>
+    <radialGradient id="warm">
+      <stop stop-color="#d7a071" stop-opacity=".39"/>
+      <stop offset=".45" stop-color="#c19373" stop-opacity=".17"/>
+      <stop offset="1" stop-color="#c19373" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cool">
+      <stop stop-color="#9db2a7" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#819cab" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="bay">
+      <path d="M356 425V247q0-111 123-128 119-16 237 8 83 16 83 105v178q-186 35-443 15Z"/>
+    </clipPath>
+    <g id="coil">
+      <rect x="-20" y="-10" width="40" height="142" rx="11" fill="url(#steel)"/>
+      <path d="M-23 16h46m-46 13h46m-46 13h46m-46 13h46m-46 13h46m-46 13h46m-46 13h46m-46 13h46" fill="none" stroke="#332f2e" stroke-width="10" stroke-linecap="round"/>
+      <path d="M-23 14h46m-46 13h46m-46 13h46m-46 13h46m-46 13h46m-46 13h46m-46 13h46m-46 13h46" fill="none" stroke="url(#cable)" stroke-width="6" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- 中央检修井在两路管线后方，向下压暗以衬托交互物件。 -->
+  <rect width="1280" height="520" fill="url(#wall)"/>
+  <path fill="none" stroke="#829591" stroke-width="2" opacity=".35" d="M0 111q186 14 375-4l514-8q194 13 391 2M0 172l340 17m453-22 487-15M34 229V414m1148-184v181"/>
+  <path fill="#23333d" d="M0 19h1280v29H0Zm32 419 108 4V171l-108-15Zm1110-27 107-9V151l-107 13Z"/>
+  <path fill="url(#steel)" d="M322 437V248q0-129 152-154 137-20 261 10 93 23 93 120l-6 206q-216 41-500 7Z"/>
+  <path fill="none" stroke="#9aa495" stroke-width="2" opacity=".5" d="M322 423V248q0-129 152-154 137-20 261 10 93 23 93 120"/>
+  <g clip-path="url(#bay)">
+    <rect x="340" y="100" width="477" height="365" fill="url(#interior)"/>
+    <ellipse cx="608" cy="236" rx="244" ry="144" fill="url(#cool)"/>
+    <path fill="#263c44" d="M341 203q159-22 220-55l227 22 29 244-473 47Z"/>
+    <path fill="#364f56" d="M381 232q162-26 196-60l192 19 23 179-414 40Z"/>
+    <path d="m392 256 157-35m211 5-121 3m133 42-130 6m132 41-127 9" fill="none" stroke="#798d86" stroke-width="2" opacity=".45"/>
+    <path fill="#263238" d="M396 399v-26l384-37 12 64-396 38Z"/>
+    <path fill="none" stroke="#8a8c76" stroke-width="3" opacity=".42" d="m396 369 384-34m-324 54 313-29"/>
+    <ellipse cx="553" cy="332" rx="181" ry="116" fill="url(#warm)"/>
+    <path fill="#20292e" d="M492 366v-106q0-33 34-37l103-4q34-1 34 34v116q0 14-21 15l-128 7q-22 1-22-25Z"/>
+    <path fill="url(#steel)" d="M501 362V259q0-24 25-29l104-4q26-1 26 28v107q0 14-21 15l-113 6q-21 1-21-20Z"/>
+    <use href="#coil" x="548" y="240"/>
+    <use href="#coil" x="610" y="237"/>
+  </g>
+
+  <!-- 两束管线沿不同高度离开检修井，静态检修灯避开开关的动量读数。 -->
+  <path d="M74 343v-23q0-24 35-31l284-33q37-6 37-43v-32m221 212 196-20q43-5 64-28l29-32q21-22 55-24l213-10" fill="none" stroke="#23282b" stroke-width="22" stroke-linecap="round"/>
+  <path d="M74 340v-23q0-24 35-31l284-33q37-6 37-43v-32m221 212 196-20q43-5 64-28l29-32q21-22 55-24l213-10" fill="none" stroke="url(#cable)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M74 337v-20q0-24 35-31l284-33q37-6 37-43v-32m221 210 196-20q43-5 64-28l29-32q21-22 55-24l213-10" fill="none" stroke="#b2947c" stroke-width="1" opacity=".6"/>
+  <ellipse cx="125" cy="304" rx="119" ry="86" fill="url(#warm)"/>
+  <ellipse cx="1017" cy="309" rx="184" ry="126" fill="url(#cool)"/>
+  <path d="M115 289h47m835-3 38-2" stroke="#756252" stroke-width="8" stroke-linecap="round"/>
+  <path d="M115 289h47m835-3 38-2" stroke="#ba9477" stroke-width="2" stroke-linecap="round"/>
+  <path d="M56 453q122 0 228 15 179 12 354 3l349-21 225-4" fill="none" stroke="#7b8f85" stroke-width="2" opacity=".28"/>
+  <rect y="354" width="1280" height="166" fill="url(#ground)"/>
+</svg>

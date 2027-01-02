@@ -27,9 +27,9 @@ func _run() -> void:
 	if not _check(Progress.record_completion(20000, 0, "relay", _path).ok and Progress.record_completion(10000, 1, "freight", _path).ok, "连续保存应成功"):
 		return
 	var third := Progress.load_record(_path)
-	if not _check(third.ok and third.record.schema == 2 and third.record.completed_runs == 3 and third.record.best_simulation_ms == 10000 and third.record.last_simulation_ms == 10000 and third.record.last_retries == 1 and third.record.routes.freight == {"completed_runs": 2, "best_simulation_ms": 10000} and third.record.routes.relay == {"completed_runs": 1, "best_simulation_ms": 20000} and third.record.routes.rebound.completed_runs == 0, "总次数和各路线最佳用时应独立更新"):
+	if not _check(third.ok and third.record.schema == Progress.SCHEMA and third.record.completed_runs == 3 and third.record.best_simulation_ms == 10000 and third.record.last_simulation_ms == 10000 and third.record.last_retries == 1 and third.record.routes.freight == {"completed_runs": 2, "best_simulation_ms": 10000} and third.record.routes.relay == {"completed_runs": 1, "best_simulation_ms": 20000} and third.record.routes.rebound.completed_runs == 0, "总次数和各路线最佳用时应独立更新"):
 		return
-	if not _check_legacy_migration():
+	if not _check_legacy_migration() or not _check_version_two_migration(third.record):
 		return
 	var bad_records := [
 		"{invalid", "{}", "[]", JSON.stringify({"schema": 2, "completed_runs": 1, "best_simulation_ms": 10, "last_simulation_ms": 10, "last_retries": 0}),
@@ -77,7 +77,25 @@ func _check_legacy_migration() -> bool:
 	if not _check(Progress.record_completion(9000, 0, "calibration", _path).ok, "旧记录应可在实际结算时升级"):
 		return false
 	var migrated := Progress.load_record(_path)
-	return _check(migrated.ok and migrated.record.schema == 2 and migrated.record.completed_runs == 4 and migrated.record.best_simulation_ms == 5000 and migrated.record.routes.calibration == {"completed_runs": 1, "best_simulation_ms": 9000} and migrated.record.routes.freight.completed_runs == 0, "升级保留旧统计，只记录新增通关的实际路线")
+	return _check(migrated.ok and migrated.record.schema == Progress.SCHEMA and migrated.record.completed_runs == 4 and migrated.record.best_simulation_ms == 5000 and migrated.record.routes.calibration == {"completed_runs": 1, "best_simulation_ms": 9000} and migrated.record.routes.freight.completed_runs == 0, "升级保留旧统计，只记录新增通关的实际路线")
+
+func _check_version_two_migration(record: Dictionary) -> bool:
+	var old := record.duplicate(true)
+	old.schema = 2
+	old.routes.erase("crossfeed")
+	var contents := JSON.stringify(old)
+	var file := FileAccess.open(_path, FileAccess.WRITE)
+	file.store_string(contents)
+	file.close()
+	var loaded := Progress.load_record(_path)
+	if not _check(loaded.ok and loaded.record == record and FileAccess.get_file_as_string(_path) == contents, "版本 2 读取应保留四条路线和原文件"):
+		return false
+	var completed := Progress.record_completion(12000, 1, "crossfeed", _path)
+	var expected := record.duplicate(true)
+	expected.completed_runs += 1
+	expected.last_simulation_ms = 12000
+	expected.routes.crossfeed = {"completed_runs": 1, "best_simulation_ms": 12000}
+	return _check(completed.ok and Progress.load_record(_path).record == expected and FileAccess.get_file_as_string(_path) != contents, "新路线结算才写入版本 3，旧路线记录保持原值")
 
 func _reject_and_preserve(contents: String) -> bool:
 	var file := FileAccess.open(_path, FileAccess.WRITE)

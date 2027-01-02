@@ -92,7 +92,7 @@ func _generated_seed() -> int:
 func _choose_calibration(source: Control) -> bool:
 	var selector: TabBar = source.route_selector
 	var bounds := Rect2(Vector2.ZERO, root.get_visible_rect().size)
-	if not _check(selector.tab_count == 4 and selector.current_tab == 0 and bounds.encloses(selector.get_global_rect()), "第四路线默认未选且完整显示"):
+	if not _check(selector.tab_count == ProgressStore.ROUTE_IDS.size() and selector.current_tab == 0 and bounds.encloses(selector.get_global_rect()), "路线页签完整显示并默认选择货运线"):
 		return false
 	# 验证实际本地化提示；中文窗口不能退回未翻译的英文。
 	var chinese := TranslationServer.get_locale().begins_with("zh")

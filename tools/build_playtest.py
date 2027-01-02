@@ -54,7 +54,7 @@ A/D Move | Space Jump | Shift Evade
 LMB Impulse | Hold RMB, aim, release Redirect
 P Pause/resume | Esc Cancel lock, otherwise pause/resume
 Enter Abandoned Assembly Station to restore power, choose a route and an upgrade,
-clear the freight line, relay service bay, elastic return bay or brake calibration bay,
+clear the selected bay,
 choose a different offered upgrade,
 and defeat the Gantry Warden. Four upgrades form a seeded random pool;
 the first offer has three choices and the second normally has two choices
@@ -72,6 +72,8 @@ A verified physical rebound, leftward switch entry and guard defeat are
 required to clear the bay; a direct hit alone does not open the switch.
 In Brake calibration bay, slow the specified cargo in the brake field,
 apply another rightward impulse, pass the momentum switch and defeat the guard.
+In Crossfeed bay, redirect cargo A up to its switch. Send cargo B through
+its ground switch toward the guard. Power both switches in either order.
 At either reward screen, use Save run and return to save a local checkpoint.
 Continue station run restores that reward screen, seed and offered upgrades.
 In Gantry Control, redirect or impulse the orbs back into the Warden.

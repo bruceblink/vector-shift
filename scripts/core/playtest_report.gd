@@ -3,6 +3,7 @@ extends RefCounted
 const REPORT_DIRECTORY := "user://playtest_reports"
 const STATION_REPORT_DIRECTORY := "user://station_reports"
 const BUILD_IDENTITY := "res://resources/playtest_build.json"
+const Progress = preload("res://scripts/core/station_progress.gd")
 
 # 编辑器运行没有打包身份，不能冒充已验收的导出版本。
 static func build_identity() -> Dictionary:
@@ -52,7 +53,7 @@ static func _valid_station_report(report: Dictionary) -> bool:
 		return false
 	if upgrades[0] == upgrades[1] or upgrades.any(func(id): return id not in ["impulse", "range", "capacity", "efficiency"]):
 		return false
-	if report.get("dispatch_route") not in ["freight", "relay", "rebound", "calibration"] or report.get("contract") not in ["disabled", "fulfilled", "failed"] or not report.get("progress_saved") is bool:
+	if report.get("dispatch_route") not in Progress.ROUTE_IDS or report.get("contract") not in ["disabled", "fulfilled", "failed"] or not report.get("progress_saved") is bool:
 		return false
 	var encounter: Variant = report.get("freight_encounter")
 	if report.dispatch_route == "freight" and encounter not in ["standard", "brake_field", "mixed_patrol", "mixed_brake"]:
