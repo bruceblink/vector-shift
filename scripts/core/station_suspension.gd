@@ -4,6 +4,7 @@ const Catalog = preload("res://scripts/equipment/equipment_catalog.gd")
 const Driver = preload("res://scripts/equipment/vector_driver.gd")
 const Rewards = preload("res://scripts/equipment/station_rewards.gd")
 const Station = preload("res://scripts/world/assembly_station.gd")
+const LocalJson = preload("res://scripts/core/local_json_file.gd")
 const PATH := "user://station_suspension.json"
 const SCHEMA := 1
 const MAX_BYTES := 8192
@@ -29,20 +30,7 @@ static func load_checkpoint(path: String = PATH) -> Dictionary:
 
 # 在同目录写完再替换。未成功写入时由调用方保留当前奖励界面。
 static func save_checkpoint(checkpoint: Dictionary, path: String = PATH) -> Error:
-	var temporary := path + "." + Crypto.new().generate_random_bytes(8).hex_encode() + ".tmp"
-	var file := FileAccess.open(temporary, FileAccess.WRITE)
-	if file == null:
-		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(checkpoint, "\t") + "\n")
-	file.flush()
-	var result := file.get_error()
-	file.close()
-	var absolute := ProjectSettings.globalize_path(temporary)
-	if result == OK:
-		result = DirAccess.rename_absolute(absolute, ProjectSettings.globalize_path(path))
-	if result != OK:
-		DirAccess.remove_absolute(absolute)
-	return result
+	return LocalJson.write_atomic(checkpoint, path)
 
 # 调用方只有在成功移除后才可继续，防止同一暂存被反复恢复。
 static func consume_checkpoint(path: String = PATH) -> Error:

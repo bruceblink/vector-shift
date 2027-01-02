@@ -74,6 +74,8 @@ In Brake calibration bay, slow the specified cargo in the brake field,
 apply another rightward impulse, pass the momentum switch and defeat the guard.
 In Crossfeed bay, redirect cargo A up to its switch. Send cargo B through
 its ground switch toward the guard. Power both switches in either order.
+Use Crossfeed time trial in the loadout menu to run the same bay with a
+standard driver. The timer stops on clear. Confirm to save a personal best.
 At either reward screen, use Save run and return to save a local checkpoint.
 Continue station run restores that reward screen, seed and offered upgrades.
 In Gantry Control, redirect or impulse the orbs back into the Warden.

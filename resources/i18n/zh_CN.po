@@ -822,6 +822,33 @@ msgstr "高处开关 A"
 msgid "GROUND SWITCH B"
 msgstr "地面开关 B"
 
+msgid "CROSSFEED TIME TRIAL"
+msgstr "双路供电计时挑战"
+
+msgid "Crossfeed time trial"
+msgstr "双路供电计时挑战"
+
+msgid "Crossfeed time trial  |  Best %.3f s"
+msgstr "双路供电计时挑战  |  最佳 %.3f 秒"
+
+msgid "TIME  %.3f s"
+msgstr "计时  %.3f 秒"
+
+msgid "CROSSFEED CLEAR  |  %.3f s"
+msgstr "挑战完成  |  %.3f 秒"
+
+msgid "Use the standard driver. Clear both switches and the guard."
+msgstr "使用标准驱动器。接通两路开关并击败守卫。"
+
+msgid "New personal best"
+msgstr "刷新个人最佳"
+
+msgid "Personal best is unavailable."
+msgstr "暂时无法读取个人最佳。"
+
+msgid "Personal best could not be saved"
+msgstr "个人最佳未能保存"
+
 msgid "Combat build: %s"
 msgstr "构筑：%s"
 

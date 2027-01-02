@@ -14,7 +14,9 @@ const Suspension = preload("res://scripts/core/station_suspension.gd")
 const Unlocks = preload("res://scripts/equipment/station_unlocks.gd")
 const Catalog = preload("res://scripts/equipment/equipment_catalog.gd")
 const AudioRelease = preload("res://scripts/audio/audio_release.gd")
+const TimeTrial = preload("res://scripts/core/crossfeed_time_trial.gd")
 const MIN_WINDOW_SIZE := Vector2i(1920, 1080)
+enum RunMode { LABORATORY, STATION, TIME_TRIAL }
 
 signal room_entered(index: int)
 signal room_retried(index: int, retry_count: int)
@@ -43,7 +45,7 @@ var _selection: Array[int] = [0, 0, 0, 0]
 var _run_driver: Driver
 var _transition_pending := false
 var _closing := false
-var _station_run := false
+var _run_mode := RunMode.LABORATORY
 var _upgrade := Driver.Upgrade.NONE
 var _followup_upgrade := Driver.Upgrade.NONE
 var _dispatch_route := Station.DispatchRoute.FREIGHT
@@ -58,6 +60,7 @@ var _reward_offer: Array[Driver.Upgrade] = []
 # 默认写入玩家本机数据目录；隔离测试在实例加入场景前指定独立文件。
 var station_progress_path := Progress.PATH
 var station_suspension_path := Suspension.PATH
+var time_trial_path := TimeTrial.PATH
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
@@ -89,7 +92,11 @@ func _close_game() -> void:
 # 只统计实际房间内的物理步，不包含装配菜单等待时间。
 func _physics_process(_delta: float) -> void:
 	if is_instance_valid(active_room) and not _transition_pending:
+		if _run_mode == RunMode.TIME_TRIAL and is_instance_valid(return_button):
+			return
 		_trial_ticks += 1
+		if _run_mode == RunMode.TIME_TRIAL:
+			active_room.get_node("Interface/Footer").text = tr("TIME  %.3f s") % elapsed_trial_seconds()
 
 func elapsed_trial_seconds() -> float:
 	return float(_trial_ticks) / float(Engine.physics_ticks_per_second)
@@ -114,19 +121,25 @@ func _show_menu() -> void:
 	menu = MENU_SCENE.instantiate() as Menu
 	menu.initial_indices.assign(_selection)
 	menu.start_requested.connect(_request_start)
-	menu.station_requested.connect(_request_start.bind(true))
+	menu.station_requested.connect(_request_start.bind(RunMode.STATION))
+	menu.time_trial_requested.connect(_request_time_trial)
 	menu.station_continue_requested.connect(_continue_station.bind(menu))
 	menu.station_discard_requested.connect(_discard_suspension.bind(menu))
 	add_child(menu)
 	menu.set_station_progress(Progress.load_record(station_progress_path))
 	menu.set_station_suspension(Suspension.load_checkpoint(station_suspension_path))
+	menu.set_time_trial_best(TimeTrial.best_time_ms(time_trial_path))
 
-func _request_start(driver: Driver, indices: Array[int], station: bool = false) -> void:
+func _request_time_trial() -> void:
+	if is_instance_valid(menu):
+		_request_start(Driver.new(), menu.selected_indices(), RunMode.TIME_TRIAL)
+
+func _request_start(driver: Driver, indices: Array[int], mode: RunMode = RunMode.LABORATORY) -> void:
 	if _transition_pending or not is_instance_valid(menu) or is_instance_valid(active_room) or driver == null or not driver.is_valid_loadout():
 		return
 	# 装配站入口重新读取种子和已保存记录；禁止旧菜单或信号绕过约束。
 	var requested_seed := Rewards.RANDOM_SEED
-	if station:
+	if mode == RunMode.STATION:
 		var suspended := Suspension.load_checkpoint(station_suspension_path)
 		if not suspended.ok or not suspended.checkpoint.is_empty():
 			menu.reject_station_start(Progress.load_record(station_progress_path))
@@ -145,8 +158,8 @@ func _request_start(driver: Driver, indices: Array[int], station: bool = false) 
 		driver = Catalog.build(indices)
 	_transition_pending = true
 	_selection.assign(indices)
-	_station_run = station
-	if station:
+	_run_mode = mode
+	if mode == RunMode.STATION:
 		# 显式玩家输入优先；空输入保留开发测试覆盖及默认随机行为。
 		_reward_seed = requested_seed
 		if _reward_seed == Rewards.RANDOM_SEED:
@@ -164,7 +177,7 @@ func _request_start(driver: Driver, indices: Array[int], station: bool = false) 
 	_enter_room.call_deferred(0)
 
 func _enter_room(index: int, retry: bool = false) -> void:
-	var next_room := Route.create(index, _run_driver, _station_run, _dispatch_route, _freight_encounter, _reward_seed)
+	var next_room := TimeTrial.create_room(_run_driver) if _run_mode == RunMode.TIME_TRIAL else Route.create(index, _run_driver, _run_mode == RunMode.STATION, _dispatch_route, _freight_encounter, _reward_seed)
 	if next_room == null:
 		_transition_pending = false
 		if is_instance_valid(retry_button):
@@ -191,13 +204,15 @@ func _enter_room(index: int, retry: bool = false) -> void:
 	_close_upgrade_menu()
 	_dispose_room()
 	room_index = index
+	if _run_mode == RunMode.TIME_TRIAL:
+		_trial_ticks = 0
 	if not retry:
 		_room_started_tick = _trial_ticks
 		_room_retry_base = retry_count
 	active_room = next_room
 	active_room.get_node("VectorSystem").upgrade = _upgrade
 	active_room.get_node("VectorSystem").followup_upgrade = _followup_upgrade
-	if _station_run and index == 1 and _risk_contract:
+	if _run_mode == RunMode.STATION and index == 1 and _risk_contract:
 		# 重试仍以半能量开始，但不再具备奖励资格。
 		if retry:
 			_risk_eligible = false
@@ -328,9 +343,9 @@ func _show_return() -> void:
 	return_button.name = "AdvanceRoom"
 	return_button.focus_mode = Control.FOCUS_NONE
 	return_button.text = "FINISH / LOADOUT" if final_room else "NEXT ROOM  >"
-	if _station_run and room_index == 0:
+	if _run_mode == RunMode.STATION and room_index == 0:
 		return_button.text = "CHOOSE UPGRADE  >"
-	elif _station_run and room_index == 1:
+	elif _run_mode == RunMode.STATION and room_index == 1:
 		return_button.text = "CHOOSE REWARD  >"
 	return_button.position = Vector2(970, 642)
 	return_button.size = Vector2(238, 44)
@@ -345,9 +360,10 @@ func _request_return() -> void:
 	_transition_pending = true
 	pause_layer.disable_for_transition()
 	return_button.disabled = true
-	# 两条路线都仅在确认离开时记录；奖励界面等待不计入工段。
-	_record_room_result()
-	if _station_run and room_index in [0, 1]:
+	# 计时挑战使用清场时冻结的计时。连续路线在确认离开时记录工段。
+	if _run_mode != RunMode.TIME_TRIAL:
+		_record_room_result()
+	if _run_mode == RunMode.STATION and room_index in [0, 1]:
 		_open_upgrade_menu.call_deferred()
 		return
 	if room_index + 1 < active_room.get_node("CombatRoom").room_total:
@@ -381,7 +397,7 @@ func _show_station_reward(contract_earned: bool) -> void:
 
 # 仅在奖励界面暂存，文件写入成功后才释放本轮内存状态。
 func _suspend_station(source: UpgradeMenu) -> void:
-	if _transition_pending or not _station_run or not is_instance_valid(upgrade_menu) or source != upgrade_menu:
+	if _transition_pending or _run_mode != RunMode.STATION or not is_instance_valid(upgrade_menu) or source != upgrade_menu:
 		return
 	var modules: Array[String] = []
 	for module in _run_driver.modules:
@@ -425,7 +441,7 @@ func _resume_station(checkpoint: Dictionary) -> void:
 	remove_child(menu)
 	menu.queue_free()
 	menu = null
-	_station_run = true
+	_run_mode = RunMode.STATION
 	_selection.assign(checkpoint.selection)
 	_run_driver = Catalog.build(_selection)
 	_reward_seed = checkpoint.seed
@@ -455,7 +471,7 @@ func _discard_suspension(source: Menu) -> void:
 
 # 校验来源、工段和已选强化，重复信号不能再次领取或越过房间。
 func _select_upgrade(choice: Driver.Upgrade, source: UpgradeMenu) -> void:
-	if _transition_pending or not _station_run or not is_instance_valid(upgrade_menu) or source != upgrade_menu or is_instance_valid(active_room):
+	if _transition_pending or _run_mode != RunMode.STATION or not is_instance_valid(upgrade_menu) or source != upgrade_menu or is_instance_valid(active_room):
 		return
 	if not Driver.is_upgrade_choice(choice) or not _reward_offer.has(choice) or completed_rooms != room_index + 1:
 		return
@@ -520,18 +536,24 @@ func _dispose_room() -> void:
 func _finish_route() -> void:
 	if not is_instance_valid(active_room):
 		return
-	var report := _completed_trial_report()
+	var report := {} if _run_mode == RunMode.TIME_TRIAL else _completed_trial_report()
 	# 只在玩家确认离开已完成的最后工段后结算，不保存中途重试或放弃。
 	var progress := {}
-	if _station_run:
+	var milliseconds := roundi(elapsed_trial_seconds() * 1000.0)
+	var time_trial_result := TimeTrial.Result.UNCHANGED
+	if _run_mode == RunMode.TIME_TRIAL:
+		time_trial_result = TimeTrial.record_clear(milliseconds, time_trial_path)
+	elif _run_mode == RunMode.STATION:
 		var route_id := String(Station.DispatchRoute.keys()[_dispatch_route]).to_lower()
-		progress = Progress.record_completion(roundi(elapsed_trial_seconds() * 1000.0), retry_count, route_id, station_progress_path)
+		progress = Progress.record_completion(milliseconds, retry_count, route_id, station_progress_path)
 		_add_station_report_context(report, progress)
 	_dispose_room()
 	room_index = -1
 	_run_driver = null
 	_show_menu()
-	if _station_run:
+	if _run_mode == RunMode.TIME_TRIAL:
+		menu.set_time_trial_result(milliseconds, time_trial_result)
+	elif _run_mode == RunMode.STATION:
 		menu.set_station_complete(progress)
 		menu.set_station_report(report)
 	else:
