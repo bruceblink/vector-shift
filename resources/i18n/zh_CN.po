@@ -858,6 +858,45 @@ msgstr "B 路供电"
 msgid "RESTART SPRINT"
 msgstr "重开三舱冲刺"
 
+msgid "Sprint review"
+msgstr "三舱冲刺复盘"
+
+msgid "Bay"
+msgstr "舱室"
+
+msgid "This run"
+msgstr "本轮用时"
+
+msgid "Previous best run"
+msgstr "开赛前最佳轮次"
+
+msgid "Difference"
+msgstr "用时差"
+
+msgid "Longest"
+msgstr "耗时最长"
+
+msgid "First clear"
+msgstr "首次完成"
+
+msgid "Back to loadout"
+msgstr "返回装配"
+
+msgid "Race again"
+msgstr "再战一次"
+
+msgid "%.3f s"
+msgstr "%.3f 秒"
+
+msgid "%.3f s faster"
+msgstr "快 %.3f 秒"
+
+msgid "%.3f s slower"
+msgstr "慢 %.3f 秒"
+
+msgid "Even"
+msgstr "持平"
+
 msgid "SPRINT CLEAR  |  %.3f s"
 msgstr "三舱冲刺完成  |  %.3f 秒"
 

@@ -16,6 +16,7 @@ const Catalog = preload("res://scripts/equipment/equipment_catalog.gd")
 const AudioRelease = preload("res://scripts/audio/audio_release.gd")
 const TimeTrial = preload("res://scripts/core/time_trial.gd")
 const TrialClock = preload("res://scripts/ui/trial_clock.gd")
+const SprintReview = preload("res://scripts/ui/sprint_review.gd")
 const MIN_WINDOW_SIZE := Vector2i(1920, 1080)
 enum RunMode { LABORATORY, STATION, TIME_TRIAL }
 
@@ -551,7 +552,7 @@ func _finish_route() -> void:
 	var progress := {}
 	var milliseconds := roundi(elapsed_trial_seconds() * 1000.0)
 	var time_trial_result := TimeTrial.Result.UNCHANGED
-	var sprint := _trial != null and _trial.sprint
+	var finished := _trial
 	if _trial:
 		time_trial_result = _trial.save()
 	elif _run_mode == RunMode.STATION:
@@ -563,7 +564,9 @@ func _finish_route() -> void:
 	_run_driver = null
 	_show_menu()
 	if _run_mode == RunMode.TIME_TRIAL:
-		menu.set_time_trial_result(milliseconds, time_trial_result, sprint)
+		menu.set_time_trial_result(milliseconds, time_trial_result, finished.sprint)
+		if finished.sprint:
+			menu.add_child(SprintReview.new(finished, time_trial_result, menu.sprint_button))
 	elif _run_mode == RunMode.STATION:
 		menu.set_station_complete(progress)
 		menu.set_station_report(report)

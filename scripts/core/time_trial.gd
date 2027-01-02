@@ -34,6 +34,16 @@ func create_room(driver: Driver, index: int) -> Node2D:
 	objective.room_total = SPRINT_ROOMS.size() if sprint else 1
 	return room
 
+# 复盘按相邻清场时刻计算单舱耗时。首轮和旧纪录损坏时，比较栏留空。
+static func durations(times: Array[int]) -> Array[int]:
+	var segments: Array[int] = []
+	if times.size() == SPRINT_ROOMS.size():
+		var start := 0
+		for finish in times:
+			segments.append(finish - start)
+			start = finish
+	return segments
+
 # 只有确认离开最后一舱才提交整轮成绩。
 func save() -> Result:
 	if splits.size() != (SPRINT_ROOMS.size() if sprint else 1):

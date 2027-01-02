@@ -28,16 +28,33 @@ func _run() -> void:
 	if not await _race(game, true, 75):
 		return
 	var first := _observed.duplicate()
+	var review: Control = game.menu.get_node("SprintReview")
+	if not _check(review.status.text == tr("First clear") and review.total_difference == null and review.rows[0].get_child(-1).text == "—", "首轮只显示本次用时"):
+		return
+	_click(game.menu.start_button.get_global_rect().get_center())
+	await _ui_frames()
+	if not _check(game.active_room == null and review.again.has_focus(), "复盘隔离下层菜单输入"):
+		return
 	if not _check(_read_splits() == first and game.menu._run_note.text.contains(tr("New personal best")), "初次确认只保存三舱的累计时间"):
 		return
 	if not await _race(game, false, 0):
 		return
 	var best := _observed.duplicate()
+	review = game.menu.get_node("SprintReview")
+	var gain := tr("%.3f s faster") % ((first[2] - best[2]) / 1000.0)
+	if not _check(review.status.text == tr("New personal best") and review.total_difference.text == gain and review.rows[1].get_child(-2).text == tr("%.3f s") % ((first[1] - first[0]) / 1000.0), "破纪录后仍比较开赛时的最佳轮次，各舱单独计时"):
+		return
+	_key(KEY_ESCAPE)
+	await _ui_frames()
+	if not _check(not game.menu.has_node("SprintReview") and game.menu.sprint_button.has_focus(), "退出复盘后焦点回到冲刺入口"):
+		return
 	if not _check(best.back() < first.back() and _read_splits() == best and game.menu._run_note.text.contains(tr("New personal best")), "换序跑出更快总成绩，替换同一轮的全部分段"):
 		return
 	var tie := TimeTrial.new(true, _sprint_path)
 	tie.splits.assign([best[0] - 1, best[1], best[2]])
 	if not _check(tie.save() == TimeTrial.Result.UNCHANGED and _read_splits() == best, "即使首舱更快，同总成绩也不能拼接分段"):
+		return
+	if not await _check_tie(game, tie):
 		return
 	game.queue_free()
 	await _ui_frames(4)
@@ -47,8 +64,18 @@ func _run() -> void:
 		return
 	if not _check(_observed.back() > best.back() and _read_splits() == best and not game.menu._run_note.text.contains(tr("New personal best")), "重启后较慢整轮保留原成绩"):
 		return
+	review = game.menu.get_node("SprintReview")
+	if not _check(review.total_difference.text == tr("%.3f s slower") % ((_observed[2] - best[2]) / 1000.0), "落后时显示实际总差"):
+		return
+	_click(review.back.get_global_rect().get_center())
+	await _ui_frames()
 	if not await _check_invalid_record(game):
 		return
+	review = game.menu.get_node("SprintReview")
+	if not _check(review.status.text == tr("Personal best could not be saved") and review.total_difference == null, "损坏纪录不能用作复盘基准"):
+		return
+	_click(review.back.get_global_rect().get_center())
+	await _ui_frames()
 	if not _check(TimeTrial.best_time_ms(_single_path) == 3175 and FileAccess.get_file_as_string(_suspension_file) == checkpoint and FileAccess.get_file_as_string(_progress_file) == progress, "单舱、暂存与通关记录独立"):
 		return
 	if not _check(completion_count == 4 and game.menu.get_playtest_report().is_empty() and game.menu.get_station_report().is_empty(), "冲刺每轮结算一次，独立于实验室和装配站报告"):
@@ -83,9 +110,31 @@ func _read_splits() -> Array:
 
 func _start_sprint(game: Node) -> bool:
 	_observed.clear()
-	_click(game.menu.sprint_button.get_global_rect().get_center())
+	var review: Control = game.menu.get_node_or_null("SprintReview")
+	if review:
+		_click(review.again.get_global_rect().get_center())
+	else:
+		_click(game.menu.sprint_button.get_global_rect().get_center())
 	await _frames(4)
+	if not _check(game._trial != null, "冲刺入口应开始计时"):
+		return false
+	if TimeTrial.best_time_ms(_sprint_path, true) > 0:
+		if not _check(game._trial.previous == _read_splits() and game._trial.splits.is_empty(), "再战应采用新纪录并清空分段"):
+			return false
 	return _check(_room_matches_station(game, 0, Driver.new().snapshot()) and game.elapsed_trial_seconds() < 0.2 and game.active_room.has_node("ElasticPuck"), "固定标准驱动器，从弹性回流舱起计")
+
+# 用相同总成绩、前两舱各差一毫秒的样本核对复盘，不能用累计差代替单舱差。
+func _check_tie(game: Node, trial: TimeTrial) -> bool:
+	var review := game.SprintReview.new(trial, TimeTrial.Result.UNCHANGED, game.menu.sprint_button) as Control
+	game.menu.add_child(review)
+	await _ui_frames(4)
+	var correct: bool = review.total_difference.text == tr("Even") and review.rows[2].get_child(-1).text == tr("Even")
+	correct = correct and review.rows[0].get_child(-1).text == tr("%.3f s faster") % 0.001
+	correct = correct and review.rows[1].get_child(-1).text == tr("%.3f s slower") % 0.001
+	correct = correct and review.rows[2].get_child(1).get_child(1).text == tr("Longest")
+	_click(review.back.get_global_rect().get_center())
+	await _ui_frames(4)
+	return _check(correct and not game.menu.has_node("SprintReview"), "持平时显示各舱得失和最长一段，可返回装配")
 
 # 末舱预先叠加冲量能清敌，却不能绕过制动后再冲击。重开必须清除前两舱成绩。
 func _check_restart(game: Node) -> bool:
